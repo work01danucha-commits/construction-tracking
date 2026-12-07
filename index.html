@@ -437,6 +437,15 @@
   .fold-add:hover{border-color:var(--accent);color:var(--accent);background:var(--tint-gray)}
   .fold-add .plus{width:44px;height:44px;border-radius:50%;background:var(--card2);display:flex;
     align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
+  /* ปุ่มหมวดงานในโครงการ (แทนช่อง "ทุกหมวด", 7 ธ.ค. 2026) */
+  .catchips{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+  .catchip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;
+    background:var(--card);border:1.5px solid var(--line);color:var(--txt);box-shadow:var(--sh);user-select:none}
+  .catchip b{font-size:11.5px;font-weight:700;background:rgba(127,127,127,.15);border-radius:999px;padding:1px 8px}
+  .catchip.on{color:#fff;border-color:transparent}
+  .catchip.on b{background:rgba(255,255,255,.25)}
+  .catchip.c-all.on{background:#334155}.catchip.c-Structural.on{background:#2563eb}.catchip.c-Architectural.on{background:#ea580c}
+  .catchip.c-MEP.on{background:#7c3aed}.catchip.c-External.on{background:#16a34a}
   .backbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-bottom:2px}
   .backbar button{padding:7px 12px}
   .backbar b{font-size:15px}
@@ -806,7 +815,7 @@
     <input id="fSearch" class="grow" placeholder="🔍 ค้นหา หัวข้องาน / Supplier">
     <select id="fProject" class="grow"></select>
     <select id="fBuilding" class="grow" style="display:none"></select>
-    <select id="fCat" class="grow">
+    <select id="fCat" class="grow" style="display:none" aria-hidden="true">
       <option value="">ทุกหมวด</option>
       <option>Structural</option><option>Architectural</option>
       <option>MEP</option><option>External</option>
@@ -1616,7 +1625,11 @@ function refreshOwnerFilter(){
     (none?`<option value="__none__">— ยังไม่ระบุผู้รับผิดชอบ (${none})</option>`:'');
   fo.value=(keep&&[...fo.options].some(o=>o.value===keep))?keep:'';
 }
+let _lastProjForCat=null;
 function refreshProjectFilters(){
+  if(_lastProjForCat!==null&&_lastProjForCat!==fProject.value)fCat.value='';   // เปลี่ยนโครงการ = กลับไป "ทั้งหมด"
+  _lastProjForCat=fProject.value;
+  if(fCat.value&&fProject.value&&!data.some(d=>d.project===fProject.value&&d.cat===fCat.value))fCat.value='';
   const projs=[...new Set(data.map(d=>d.project).filter(Boolean))].sort();
   const fp=document.getElementById('fProject'), keep=fp.value;
   fp.innerHTML=`<option value="">ทุกโครงการ (${projs.length})</option>`+projs.map(p=>`<option>${esc(p)}</option>`).join('');
@@ -1719,6 +1732,16 @@ function toggleCatSec(c){
   if(willCollapse)collapsedCats.add(c);else collapsedCats.delete(c);
   saveCollapsedCats();
 }
+// ปุ่มหมวด: แสดงเฉพาะหมวดที่มีในโครงการนี้ · ตัวเลข = จำนวนหัวข้องานทั้งหมดของหมวดในโครงการ
+const CAT_CHIPS=[['Structural','🏗️ โครงสร้าง'],['Architectural','🏛️ สถาปัตย์'],['MEP','⚙️ งานระบบ MEP'],['External','🌳 งานภายนอก']];
+function catChipsHTML(){
+  const p=fProject.value;if(!p)return'';
+  const rows=data.filter(d=>d.project===p),cur=fCat.value;
+  const chips=CAT_CHIPS.map(([c,l])=>[c,l,rows.filter(d=>d.cat===c).length]).filter(x=>x[2]>0);
+  return '<div class="catchips">'+`<span class="catchip c-all ${!cur?'on':''}" onclick="setCatChip('')">ทั้งหมด <b>${rows.length}</b></span>`+
+    chips.map(([c,l,n])=>`<span class="catchip c-${c} ${cur===c?'on':''}" onclick="setCatChip('${c}')">${l} <b>${n}</b></span>`).join('')+'</div>';
+}
+function setCatChip(c){fCat.value=c;render();}
 function folderView(){return !fProject.value && !fSearch.value.trim() && !dueOnly && !fCat.value && fStatus.value==='' && !((document.getElementById('fOwner')||{}).value)}
 function openProject(p){fProject.value=p;render();window.scrollTo(0,0)}
 function backToFolders(){fProject.value='';const fb=document.getElementById('fBuilding');if(fb){fb.value='';fb.style.display='none'}fCat.value='';fStatus.value='';fSearch.value='';{const fo=document.getElementById('fOwner');if(fo)fo.value=''}if(dueOnly)toggleDue();render()}
@@ -1894,7 +1917,7 @@ function render(){
    </div>`;
   };
   const active=rows.filter(d=>d.status<10), done=rows.filter(d=>d.status>=10);
-  let html=backbar+active.map(cardHTML).join('');
+  let html=backbar+catChipsHTML()+active.map(cardHTML).join('');
   if(fProject.value){
     html+=`<div class="fold-add" onclick="openForm()"><div class="plus">+</div>เพิ่มหัวข้องานใหม่</div>`;
   }
