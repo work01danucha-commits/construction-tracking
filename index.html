@@ -660,14 +660,45 @@
   .usr{cursor:pointer}
   .empty{text-align:center;color:var(--muted);padding:30px}
   .menubtn{font-weight:700}
+  /* จัดหน้าให้โล่งขึ้น (23 ธ.ค. 2026) */
+  .hdr-menu{position:relative}
+  #menuBtn{width:auto;padding:0 13px;font-size:13.5px;white-space:nowrap}
+  #fileStat:empty{display:none}
+  .toolbar .grow{min-width:112px}
+  .toolbar select.grow{padding-left:9px;padding-right:4px;font-size:13px}
+  .toolbar #fSearch{flex:1.6 1 150px}
+  .toolbar button{white-space:nowrap}
+  .dash-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;font-size:13px}
+  .dash-bar>span{white-space:nowrap}
+  .dash-bar b.n{font-size:20px;font-weight:800;margin-right:6px}
+  .dash-who{display:flex;align-items:center;gap:6px;min-width:0}
+  .dash-who select{padding:5px 6px;font-size:13px;font-weight:700;max-width:190px}
+  .dash-more{margin-left:auto;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+  .pc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .pc-tab{padding:8px 4px;min-height:36px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html .pc-tab.over{color:#dc2626!important}
+  html[data-theme="dark"] .pc-tab.over,html[data-glass]:not([data-glass^="l-"]) .pc-tab.over{color:#fca5a5!important}
+  .pc-tab .pc-acc-cr{margin-left:3px}
+  .pc-nx{font-size:12px;color:#7c3aed}.pc-nx.over{color:#dc2626;font-weight:600}
+  html[data-theme="dark"] .pc-nx,html[data-glass]:not([data-glass^="l-"]) .pc-nx{color:#c4b5fd}
+  html[data-theme="dark"] .pc-nx.over,html[data-glass]:not([data-glass^="l-"]) .pc-nx.over{color:#fca5a5}
+  .pkgcard .pc-acc-b{padding-top:8px}
   /* โครงสร้าง 2 คอลัมน์: ซ้าย=ปฏิทิน+สรุปยอด (ตรึงเลื่อนตาม) / ขวา=รายการงาน */
-  .layout{display:grid;grid-template-columns:1fr;gap:16px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   .side{display:flex;flex-direction:column;gap:12px}
   #miniCal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--sh)}
   @media(min-width:900px){
     .layout{grid-template-columns:270px minmax(0,1fr)}
     .side{position:sticky;top:74px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
   }
+  /* มือถือ/จอแคบ: นัดหมายก่อน แล้วงาน ส่วนปฏิทินและสรุปยอดอยู่ล่างสุด */
+  @media(max-width:899px){
+    .side{display:contents}
+    #taskBox{order:-1}#miniCal{order:1}#totalBox{order:2}
+    .dash-more{margin-left:0;flex:1 1 100%}
+    .hdr-right{flex:1 1 auto}.hdr-menu{margin-left:auto}
+  }
+  @media(max-width:560px){.toolbar #fSearch{flex:1 1 100%}.toolbar .grow{flex:1 1 40%}.toolbar button{flex:1 1 40%}}
   .mc-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px}
   .mc-head b{font-size:12px;color:var(--txt)}
   .mc-head button{padding:3px 7px;font-size:12px}
@@ -696,9 +727,11 @@
   #agenda .ag-tmr .ag-item{border-left-color:#fbbf24}#agenda .ag-tmr .ag-gh{color:#ca8a04}
   #agenda .ag-soon .ag-item{border-left-color:#22c55e}#agenda .ag-soon .ag-gh{color:#16a34a}
   #agenda .ag-empty{color:var(--muted);font-size:11px;text-align:center;padding:6px}
-  #menuPanel{display:none;position:absolute;z-index:45;margin-top:2px;background:var(--card);
+  #menuPanel{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:45;max-height:calc(100vh - 130px);overflow:auto;background:#fff;
     border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 30px rgba(15,23,42,.18);
     min-width:230px;flex-direction:column;gap:6px}
+  html[data-theme="dark"] #menuPanel{background:#1a2436}
+  html[data-glass]:not([data-glass^="l-"]) #menuPanel{background:#17204a}
   #menuPanel.open{display:flex}
   #menuPanel button{width:100%;text-align:left;padding:9px 12px}
   .cal-head{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
@@ -811,7 +844,6 @@
     </div>
     <div class="hdr-right">
       <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด">🌙</button>
-      <button class="theme-toggle" id="palBtn" onclick="togglePal(event)" title="เลือกธีม / สี">🎨</button>
       <button class="theme-toggle" onclick="openTaskList()" title="นัดหมายทั้งหมด (ตามงาน ประชุม นัดคุย โทร ลงไซต์)">📅</button>
       <button class="theme-toggle" id="mineBtn" onclick="toggleMine()" title="ดูเฉพาะงานที่ฉันรับผิดชอบ (สลับกดอีกครั้งเพื่อดูทั้งหมด)">👤</button>
       <div class="bell" id="bellBtn" onclick="openTaskList()" title="นัด/ตามงาน ที่เลยกำหนด หรือถึงใน 3 วัน">
@@ -821,7 +853,33 @@
         <div class="usr-av">👷</div>
         <div><div class="usr-name" id="usrName">ผู้ใช้</div><div class="usr-role">กดเพื่อตั้งชื่อ</div></div>
       </div>
-      <button class="logout-btn" id="logoutBtn" onclick="logout()" title="ออกจากระบบ (ครั้งหน้าต้องกรอกรหัสใหม่)">🔒</button>
+      <div class="hdr-menu">
+      <button class="theme-toggle menubtn" id="menuBtn" onclick="toggleMenu(event)" aria-haspopup="true">☰ เมนู</button>
+  <div id="menuPanel">
+    <button class="btn-ok" onclick="pullFromSheet(false);closeMenu()">🔄 ดึงข้อมูลล่าสุดจากชีท</button>
+    <!-- ซ่อน 21 ก.ค. 2026: ย้ายขึ้นชีทครั้งแรกทำไปแล้ว + แถบเตือนด้านบนจะขึ้นปุ่มให้เองถ้าจำเป็น [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
+    <button onclick="migrateUp();closeMenu()">📤 ย้ายข้อมูลขึ้นชีท (ครั้งแรก)</button> -->
+    <button id="mnLogin" style="display:none" onclick="showGate('','login');closeMenu()">🔑 เข้าด้วยบัญชีของฉัน</button>
+    <button id="mnTeam" style="display:none" onclick="openTeam();closeMenu()">👥 จัดการทีม</button>
+    <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
+    <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
+    <button onclick="exportSheet();closeMenu()">⬇️ ส่งออกชีท (Excel)</button>
+    <button onclick="exportJSON();closeMenu()">⬇️ สำรอง (JSON)</button>
+    <button id="mnImport" onclick="document.getElementById('imp').click();closeMenu()">⬆️ นำเข้า</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
+    <!-- ซ่อน 21 ก.ค. 2026: ชีทกลาง + backup ทุกจันทร์ ทำหน้าที่นี้แทนแล้ว (ทำงานเฉพาะ Chrome บนคอม) [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
+    <button class="btn-ok" onclick="connectSaveFile();closeMenu()">💾 เซฟลงไฟล์อัตโนมัติ</button> -->
+    <!-- ซ่อน 21 ก.ค. 2026: เครื่องมือแปลงข้อมูลเก่าครั้งเดียว ใช้ไปแล้ว [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
+    <button onclick="migrateBoq();closeMenu()">🔁 ย้ายราคาเดิม→BOQ</button> -->
+    <!-- ซ่อน 21 ก.ค. 2026: ซ้ำซ้อนกับ "ล้างข้อมูลซ้ำ" ที่เก่งกว่า [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
+    <button onclick="removeDuplicates();closeMenu()">🧹 ลบรายการซ้ำ (เหมือนกันเป๊ะ)</button> -->
+    <button onclick="mergeSplitBack();closeMenu()">🔗 รวม วัสดุ+ค่าแรง ที่แยกไว้กลับ</button>
+    <button id="mnDedupe" onclick="autoFixDuplicates();closeMenu()">🧹 ล้างข้อมูลซ้ำ (รวมโฟลเดอร์+เก็บล่าสุด)</button>
+    <button id="mnDelProj" class="danger-btn" onclick="delProject();closeMenu()">🗑 ลบทั้งโครงการ</button>
+    <button id="palBtn" onclick="togglePal(event);closeMenu()">🎨 เลือกธีม / สี</button>
+    <button id="logoutBtn" onclick="closeMenu();logout()" title="ครั้งหน้าต้องกรอกรหัสใหม่">🔒 ออกจากระบบ</button>
+  </div>
+      </div>
     </div>
   </div>
 </header>
@@ -829,8 +887,8 @@
  <div id="inbox" role="status" aria-live="polite"></div>
  <div class="layout">
   <aside class="side">
-    <div id="miniCal"></div>
     <div id="taskBox"></div>
+    <div id="miniCal"></div>
     <div id="totalBox"></div>
   </aside>
   <main class="main">
@@ -865,40 +923,14 @@
       <option value="statusDesc">สถานะ: ใกล้เสร็จก่อน</option>
       <option value="pkgAsc">หัวข้องาน ก-ฮ</option>
     </select>
-    <button id="fDueBtn" onclick="toggleDue()">🔔 เฉพาะที่ต้องตามงาน</button>
-  </div>
-  <div class="toolbar">
-    <button class="menubtn" onclick="toggleMenu(event)">☰ เมนู</button>
-    <button class="btn-primary" onclick="openForm()">➕ เพิ่ม หัวข้องาน</button>
+    <button id="fDueBtn" onclick="toggleDue()" title="แสดงเฉพาะที่ต้องตามงาน">🔔 ต้องตาม</button>
+    <button class="btn-primary" onclick="openForm()" title="เพิ่มหัวข้องาน">➕ เพิ่มงาน</button>
     <span id="fileStat" style="align-self:center;font-size:12px"></span>
   </div>
-  <div id="menuPanel">
-    <button class="btn-ok" onclick="pullFromSheet(false);closeMenu()">🔄 ดึงข้อมูลล่าสุดจากชีท</button>
-    <!-- ซ่อน 21 ก.ค. 2026: ย้ายขึ้นชีทครั้งแรกทำไปแล้ว + แถบเตือนด้านบนจะขึ้นปุ่มให้เองถ้าจำเป็น [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
-    <button onclick="migrateUp();closeMenu()">📤 ย้ายข้อมูลขึ้นชีท (ครั้งแรก)</button> -->
-    <button id="mnLogin" style="display:none" onclick="showGate('','login');closeMenu()">🔑 เข้าด้วยบัญชีของฉัน</button>
-    <button id="mnTeam" style="display:none" onclick="openTeam();closeMenu()">👥 จัดการทีม</button>
-    <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
-    <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
-    <button onclick="exportSheet();closeMenu()">⬇️ ส่งออกชีท (Excel)</button>
-    <button onclick="exportJSON();closeMenu()">⬇️ สำรอง (JSON)</button>
-    <button id="mnImport" onclick="document.getElementById('imp').click();closeMenu()">⬆️ นำเข้า</button>
-    <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
-    <!-- ซ่อน 21 ก.ค. 2026: ชีทกลาง + backup ทุกจันทร์ ทำหน้าที่นี้แทนแล้ว (ทำงานเฉพาะ Chrome บนคอม) [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
-    <button class="btn-ok" onclick="connectSaveFile();closeMenu()">💾 เซฟลงไฟล์อัตโนมัติ</button> -->
-    <!-- ซ่อน 21 ก.ค. 2026: เครื่องมือแปลงข้อมูลเก่าครั้งเดียว ใช้ไปแล้ว [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
-    <button onclick="migrateBoq();closeMenu()">🔁 ย้ายราคาเดิม→BOQ</button> -->
-    <!-- ซ่อน 21 ก.ค. 2026: ซ้ำซ้อนกับ "ล้างข้อมูลซ้ำ" ที่เก่งกว่า [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
-    <button onclick="removeDuplicates();closeMenu()">🧹 ลบรายการซ้ำ (เหมือนกันเป๊ะ)</button> -->
-    <button onclick="mergeSplitBack();closeMenu()">🔗 รวม วัสดุ+ค่าแรง ที่แยกไว้กลับ</button>
-    <button id="mnDedupe" onclick="autoFixDuplicates();closeMenu()">🧹 ล้างข้อมูลซ้ำ (รวมโฟลเดอร์+เก็บล่าสุด)</button>
-    <button id="mnDelProj" class="danger-btn" onclick="delProject();closeMenu()">🗑 ลบทั้งโครงการ</button>
-  </div>
 
-  <div class="hint">💡 แตะเปลี่ยน <b>สถานะ</b> / พิมพ์ <b>ราคา</b>·<b>ผู้รับเหมา</b> ในการ์ดได้เลย บันทึกอัตโนมัติ • ปุ่ม <b>▸ ถัดไป</b> เลื่อนสถานะ +1 • ลาก <b>⠿</b> ไปวางบนปฏิทินเพื่อตั้งวันตามงาน • ✏️ แก้รายละเอียด</div>
   <div id="folderHead"></div>
   <div id="list"></div>
-  <div class="empty" id="empty" style="display:none">ยังไม่มีข้อมูล — กด “➕ เพิ่ม หัวข้องาน”</div>
+  <div class="empty" id="empty" style="display:none">ยังไม่มีข้อมูล — กด “➕ เพิ่มงาน”</div>
   </main>
  </div>
 </div>
@@ -2136,15 +2168,16 @@ function render(){
    const pr=(d.price!==''&&d.price!=null)?Number(d.price):null;
    const diff=(bq!=null&&pr!=null)?(bq-pr):null;
    const fc=fuClass(d);
-   const a1=openAcc.has(d.id+':1'), a2=openAcc.has(d.id+':2');
+   const a1=openAcc.has(d.id+':1'), a2=openAcc.has(d.id+':2'), a3=openAcc.has(d.id+':3'), tk=pkgTaskAcc(d,a3);
+   const tabBtn=(n,lbl,open,full,over)=>`<button class="pc-tab${over?' over':''}" title="${full}" onclick="toggleAcc(event,'${d.id}','${n}')">${over?'⚠️ ':''}${lbl}<span class="pc-acc-cr" id="cr_${d.id}_${n}">${open?'▾':'▸'}</span></button>`;
    const winRow=(lbl,name)=>`<div class="pc-winrow"><span class="pc-winlbl">${lbl}</span>${name?`<span class="pc-winname">${esc(name)}</span><span class="pc-wbadge ok">เลือกแล้ว</span>`:`<span class="pc-wbadge no">ยังไม่ได้เลือก</span>`}</div>`;
    const chips=(list,winner,fn)=>(list||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="winchip ${s===winner?'sel':''}" onclick="${fn}('${d.id}','${s.replace(/'/g,"\\'")}')" title="กดเพื่อเลือก">${s===winner?'🏆 ':''}${esc(s)}</span>`).join(' ');
    return `
    <div class="pkgcard cL-${d.cat} ${d.status>=10?'done':(d.status===0?'notstarted':'')}">
      <div class="pc-top">
        <div style="min-width:0">
-         <div class="pc-proj">${esc(d.project)}${newBadge(d)}</div>
-         ${String(d.detail||'').trim()?`<div class="pc-pkgsm">📂 ${esc(d.pkg)}</div><div class="pc-name pc-name-det" title="${esc(d.detail)}">${esc(String(d.detail).trim())}</div>`:`<div class="pc-name">${esc(d.pkg)}</div>`}
+         ${(!fProject.value||newBadge(d))?`<div class="pc-proj">${fProject.value?'':esc(d.project)}${newBadge(d)}</div>`:''}
+         ${String(d.detail||'').trim()?`${String(d.detail).trim()===String(d.pkg||'').trim()?'':`<div class="pc-pkgsm">📂 ${esc(d.pkg)}</div>`}<div class="pc-name pc-name-det" title="${esc(d.detail)}">${esc(String(d.detail).trim())}</div>`:`<div class="pc-name">${esc(d.pkg)}</div>`}
        </div>
        <div style="display:flex;align-items:center;gap:5px;white-space:nowrap">
          <span class="draghandle" draggable="true" ondragstart="dragStartCard(event,'${d.id}')" ondragend="dragEndCard(event)" title="ลากไปวางบนปฏิทินเพื่อกำหนดวันตามงาน">⠿</span>
@@ -2158,19 +2191,23 @@ function render(){
          STATUSES.map((s,i)=>`<option value="${i}" ${i==d.status?'selected':''}>${i+1}. ${s}</option>`).join('')}</select>
        ${d.status<10?`<button class="stepbtn" onclick="stepStatus('${d.id}')">▸ ถัดไป</button>`:''}
      </div>
-     ${(fc||d.owner)?`<div class="pc-line">${fc?`<span class="fu ${fc.c}" style="display:inline-block;margin:0">${fc.t}</span>`:''}${d.owner?`<span class="pc-owner">👤 ${esc(d.owner)}</span>`:''}</div>`:''}
+     ${(fc||d.owner||tk.sum)?`<div class="pc-line">${fc?`<span class="fu ${fc.c}" style="display:inline-block;margin:0">${fc.t}</span>`:''}${d.owner?`<span class="pc-owner">👤 ${esc(d.owner)}</span>`:''}${tk.sum}</div>`:''}
      ${(bq!=null||pr!=null)?`<div class="pc-budget">
        <div class="pc-bd-row"><span>BOQ รวม</span><b>${bq!=null?bq.toLocaleString():'—'}</b></div>
        <div class="pc-bd-row"><span>ราคาจริงรวม</span><b>${pr!=null?pr.toLocaleString():'—'}</b></div>
        ${diff!=null?`<div class="pc-bd-row"><span>ส่วนต่าง</span><b class="${diff>=0?'diffpos':'diffneg'}">${diff>=0?'ประหยัด ':'เกิน '}${Math.abs(diff).toLocaleString()}</b></div>`:''}
        ${(diff!=null&&bq>0)?`<div class="pc-bar"><i style="width:${Math.max(0,Math.min(100,Math.round(pr/bq*100)))}%;background:${pr<=bq?'#22a75a':'#ef4444'}"></i></div>`:''}
      </div>`:''}
-     <div class="pc-win">
-       ${winRow('🧱 วัสดุ',d.winner)}
-       ${winRow('🔧 ค่าแรง',d.winnerLab)}
+     ${(d.winner||d.winnerLab)?`<div class="pc-win">
+       ${d.winner?winRow('🧱 วัสดุ',d.winner):''}
+       ${d.winnerLab?winRow('🔧 ค่าแรง',d.winnerLab):''}
+     </div>`:''}
+     <div class="pc-tabs">
+       ${tabBtn(1,'รายละเอียด',a1,'รายละเอียดและงบประมาณ')}
+       ${tabBtn(2,'ผู้เสนอราคา',a2,'ผู้เสนอราคาและไฟล์')}
+       ${tabBtn(3,'นัด'+(tk.n?` (${tk.n})`:''),a3,'นัด / ตามงาน',tk.over)}
      </div>
-     <div class="pc-acc">
-       <button class="pc-acc-h" onclick="toggleAcc(event,'${d.id}','1')"><span class="pc-acc-cr" id="cr_${d.id}_1">${a1?'▾':'▸'}</span>รายละเอียดและงบประมาณ</button>
+     <div>
        <div class="pc-acc-b" id="acc_${d.id}_1" style="display:${a1?'block':'none'}">
          ${d.detail?`<div class="pc-detail"><span class="lbl">📄 รายละเอียดงาน</span>${esc(d.detail)}</div>`:'<div class="pc-meta">— ไม่มีรายละเอียด —</div>'}
          ${(d.buildings&&d.buildings.length)?`<div class="pc-meta" style="margin:4px 0"><span class="bldgchip" style="display:inline-block;background:#ede9fe;color:#6d28d9;font-size:12px;padding:2px 8px;border-radius:10px">🏢 ${d.buildings.map(esc).join(', ')}</span></div>`:''}
@@ -2187,8 +2224,7 @@ function render(){
          ${activityLabel(d)?`<div class="pc-meta pc-time">🕒 ${esc(activityLabel(d))}</div>`:''}
        </div>
      </div>
-     <div class="pc-acc">
-       <button class="pc-acc-h" onclick="toggleAcc(event,'${d.id}','2')"><span class="pc-acc-cr" id="cr_${d.id}_2">${a2?'▾':'▸'}</span>ผู้เสนอราคาและไฟล์</button>
+     <div>
        <div class="pc-acc-b" id="acc_${d.id}_2" style="display:${a2?'block':'none'}">
          <div class="pc-fld" style="margin-bottom:6px"><label>🧱 ผู้รับเหมา/ซัพพลาย ที่เลือก (วัสดุ)</label>
            <input list="wl_${d.id}" value="${esc(d.winner||'')}" placeholder="—" onchange="setField('${d.id}','winner',this.value)">
@@ -2203,7 +2239,7 @@ function render(){
          <div class="pc-meta">📎 ไฟล์แนบ ${(d.attachments||[]).length} รายการ • 📝 บันทึกติดตาม ${(d.history||[]).length} รายการ</div>
        </div>
      </div>
-     ${pkgTaskAcc(d,openAcc.has(d.id+':3'))}
+     ${tk.html}
      <div class="pc-foot">
        <button class="btn-primary" onclick="openForm('${d.id}')">✏️ แก้ไขรายละเอียด</button>
        <div class="pc-menu"><button class="pc-menu-btn" onclick="togglePcMenu(event,'${d.id}')" aria-label="ตัวเลือก">⋮</button><div class="pc-menu-pop" id="pcm_${d.id}"><button class="danger-text" onclick="delById('${d.id}')">🗑 ลบหัวข้องาน</button></div></div>
@@ -2511,7 +2547,7 @@ function pkgTasks(id){return tasks.filter(t=>t.linkId===id)}
 function pkgTaskAcc(d,open){
   const all=pkgTasks(d.id), pend=all.filter(t=>t.status<10).sort(taskSort), done=all.filter(t=>t.status>=10).sort((a,b)=>-taskSort(a,b));
   const nx=pend.find(t=>daysTo(t.followup)>=0), nOver=pend.filter(t=>daysTo(t.followup)<0).length;
-  const sum=(nx||nOver)?`<span class="pc-acc-sum ${nOver?'over':''}">${nOver?'⚠️ เลยกำหนด '+nOver+(nx?' · ':''):''}${nx?'ถัดไป '+esc(taskWhen(nx)):''}</span>`:(all.length?`<span class="pc-acc-sum" style="color:var(--muted)">✅ ครบแล้ว</span>`:'');
+  const sum=(nx||nOver)?`<span class="pc-nx ${nOver?'over':''}">${nOver?'⚠️ นัดเลยกำหนด '+nOver+(nx?' · ':''):'📅 '}${nx?'นัดถัดไป '+esc(taskWhen(nx)):''}</span>`:'';
   const showDone=ctShowDone.has(d.id);
   const row=t=>taskRow(t,true);
   let body=pend.map(row).join('');
@@ -2519,9 +2555,7 @@ function pkgTaskAcc(d,open){
   if(done.length)body+=showDone?done.map(row).join('')+`<div class="ct-more" onclick="ctToggleDone('${d.id}')">▲ ซ่อนที่เสร็จแล้ว</div>`
                                :`<div class="ct-more" onclick="ctToggleDone('${d.id}')">▼ ดูที่เสร็จแล้ว (${done.length})</div>`;
   body+=`<button class="ct-add" onclick="openTask(null,{linkId:'${d.id}'})">+ เพิ่มนัด</button>`;
-  return `<div class="pc-acc">
-    <button class="pc-acc-h" onclick="toggleAcc(event,'${d.id}','3')"><span class="pc-acc-cr" id="cr_${d.id}_3">${open?'▾':'▸'}</span>📅 นัด / ตามงาน${pend.length?` <span style="color:var(--muted);font-weight:500">(${pend.length})</span>`:''}${sum}</button>
-    <div class="pc-acc-b ct-list" id="acc_${d.id}_3" style="display:${open?'block':'none'}">${body}</div></div>`;
+  return {n:pend.length,over:nOver>0,sum,html:`<div class="pc-acc-b ct-list" id="acc_${d.id}_3" style="display:${open?'block':'none'}">${body}</div>`};
 }
 const ctShowDone=new Set();
 function ctToggleDone(id){if(ctShowDone.has(id))ctShowDone.delete(id);else ctShowDone.add(id);openAcc.add(id+':3');render();}
@@ -2803,31 +2837,50 @@ function dashCard(title,sub,inner){
     ${sub?`<div style="font-size:12px;color:${DASH_MUTE};margin-top:3px">${sub}</div>`:''}
     <div style="margin-top:8px">${inner}</div></div>`;
 }
+// Dashboard นับเฉพาะงานของคนที่เข้าใช้ — ผู้ดูแลเลือกดูของคนอื่น / ทุกคนได้ ('*' = ทุกคน, '__none__' = ยังไม่ระบุคน)
+let dashWho=null;
+function setDashWho(v){dashWho=v;renderDash()}
+function dashScope(){
+  const nm=(getUserName()||'').trim(), my=ownerKey(nm), m=getMe();
+  if(isMember())return {rows:data,label:'งานของ'+nm,pick:''};          // เซิร์ฟเวอร์ส่งมาแค่งานของเจ้าตัวอยู่แล้ว
+  const names=new Map();let none=0;
+  data.forEach(d=>{const ps=String(d.owner||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);if(!ps.length)none++;ps.forEach(l=>{if(!names.has(ownerKey(l)))names.set(ownerKey(l),l)})});
+  const admin=!!(m&&m.role==='admin');
+  let who=admin&&dashWho!=null?dashWho:my;
+  if(who!=='*'&&!(who==='__none__'?none:names.has(who)))who=names.has(my)?my:'*';
+  const rows=who==='*'?data:data.filter(d=>ownerMatch(d,who));
+  const label=who==='*'?'งานทุกคน':(who==='__none__'?'งานที่ยังไม่ระบุคน':'งานของ'+names.get(who));
+  if(!admin)return {rows,label,pick:''};
+  const op=(v,t)=>`<option value="${esc(v)}" ${v===who?'selected':''}>${esc(t)}</option>`;
+  const ls=[...names].filter(([k])=>k!==my).sort((a,b)=>a[1].localeCompare(b[1],'th'));
+  return {rows,label,pick:`<select aria-label="เลือกดูความคืบหน้าของใคร" title="เลือกดูความคืบหน้าของใคร" onchange="setDashWho(this.value)">${names.has(my)?op(my,'งานของ'+names.get(my)):''}${ls.map(([k,l])=>op(k,'งานของ'+l)).join('')}${none?op('__none__','ยังไม่ระบุคน'):''}${op('*','งานทุกคน')}</select>`};
+}
 function renderDash(){
   dashTheme();
   const host=document.getElementById('dashPanel'); if(!host)return;
   if(!data.length){host.innerHTML='';return;}
+  const sc=dashScope(), rowsAll=sc.rows;
   const CATS=[['Structural','โครงสร้าง','🏗️'],['Architectural','สถาปัตยกรรม','🏛️'],['MEP','งานระบบ MEP','⚙️'],['External','งานภายนอก','🌳']];
-  const overall=pctOfRows(data), total=data.length;
-  const catsPresent=CATS.filter(([c])=>data.some(d=>d.cat===c)).length;
-  const allBldgs=[...new Set(data.flatMap(d=>Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean))];
+  const overall=pctOfRows(rowsAll), total=rowsAll.length;
+  const catsPresent=CATS.filter(([c])=>rowsAll.some(d=>d.cat===c)).length;
+  const allBldgs=[...new Set(rowsAll.flatMap(d=>Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean))];
   // summary cards
   const sum=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-    ${dashSumCard(dashCircle(overall,58)+`<div style="min-width:0"><div style="font-size:13px;font-weight:700;color:${DASH_TXT}">ความคืบหน้ารวม</div><div style="font-size:12px;color:${DASH_MUTE};margin-top:2px">ทั้งโครงการ</div></div>`)}
+    ${dashSumCard(dashCircle(overall,58)+`<div style="min-width:0"><div style="font-size:13px;font-weight:700;color:${DASH_TXT}">ความคืบหน้ารวม</div><div style="font-size:12px;color:${DASH_MUTE};margin-top:2px">${esc(sc.label)}</div></div>`)}
     ${dashStat('📋',total,'งานทั้งหมด','orange')}
     ${dashStat('🗂️',catsPresent,'หมวดงาน','blue')}
     ${dashStat('🏢',allBldgs.length,'อาคาร','blue')}
   </div>`;
   // แยกหมวด — โครงสร้าง=น้ำเงิน, อื่น=ส้ม
-  const catRows=CATS.map(([c,th,ic])=>{const rows=data.filter(d=>d.cat===c);if(!rows.length)return'';
+  const catRows=CATS.map(([c,th,ic])=>{const rows=rowsAll.filter(d=>d.cat===c);if(!rows.length)return'';
     const isStruct=c==='Structural';
     return dashRow(ic,th,rows.length,pctOfRows(rows),isStruct?DASH_BLUE:DASH_ORANGE,DASH_TXT,isStruct?'#eaf1fe':'#fff3e9',isStruct?DASH_BLUE:DASH_ORANGE);
   }).join('');
   const catCard=dashCard('ความคืบหน้าแยกหมวดงาน','',catRows||`<div style="font-size:12px;color:${DASH_MUTE}">—</div>`);
   // แยกอาคาร — จัดกลุ่มตามโครงการ (เฉพาะที่มีชื่ออาคาร), บาร์ส้ม, %น้ำเงินเข้ม
-  const projs=[...new Set(data.map(d=>d.project).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  const projs=[...new Set(rowsAll.map(d=>d.project).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
   const secs=projs.map(p=>{
-    const pr=data.filter(d=>d.project===p);
+    const pr=rowsAll.filter(d=>d.project===p);
     const names=[...new Set(pr.flatMap(d=>Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
     if(!names.length)return null;
     const loc=projLoc(p);
@@ -2845,23 +2898,20 @@ function renderDash(){
     bldgCard=dashCard('ความคืบหน้าแยกรายอาคาร','',inner);
   }
   // แถบสถานะการคัดเลือก (ย้ายมาจาก KPI เดิม)
-  const sel=data.filter(d=>d.status>=7).length, pend=data.filter(d=>d.status===6).length,
-        cmp=data.filter(d=>d.status>=3&&d.status<=5).length, ns=data.filter(d=>d.status<=1).length;
-  const spill=(lab,val,col)=>`<div style="flex:1;min-width:130px;background:${DASH_BG};border:1px solid ${DASH_LINE};border-radius:12px;padding:9px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(16,24,40,.05)"><span style="font-size:19px;font-weight:800;color:${col}">${val}</span><span style="font-size:12.5px;color:${DASH_MUTE}">${lab}</span></div>`;
-  const statusRow=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${spill('เลือกแล้ว',sel,'#16a34a')}${spill('รออนุมัติ',pend,DASH_ORANGE)}${spill('เปรียบเทียบราคา',cmp,DASH_BLUE)}${spill('ยังไม่เริ่ม',ns,'#dc2626')}</div>`;
-  const open=localStorage.getItem('dashOpen')!=='0';
-  host.innerHTML=`<div style="background:${DASH_PANEL};border:1px solid ${DASH_LINE};border-radius:16px;padding:14px 16px;margin-bottom:14px">
-    <div onclick="toggleDashDetail()" style="cursor:pointer;display:flex;align-items:center;gap:11px;user-select:none">
-      <span style="width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:${DASH_BLUE};color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">📊</span>
-      <span style="font-size:16px;font-weight:800;color:${DASH_TXT}">Dashboard ความคืบหน้า</span>
-      <span style="font-size:12px;color:${DASH_MUTE};font-weight:400">— แตะเพื่อย่อ/ขยายรายละเอียด</span>
-      <span id="dashCaret" style="margin-left:auto;color:${DASH_MUTE};font-size:13px">${open?'▾':'▸'}</span>
+  const sel=rowsAll.filter(d=>d.status>=7).length, pend=rowsAll.filter(d=>d.status===6).length,
+        cmp=rowsAll.filter(d=>d.status>=3&&d.status<=5).length, ns=rowsAll.filter(d=>d.status<=1).length;
+  const stat=(lab,val,col)=>`<span style="color:${DASH_MUTE}"><b class="n" style="color:${col}">${val}</b>${lab}</span>`;
+  const open=localStorage.getItem('dashOpen2')==='1';     // ปกติย่อไว้ กดดูรายละเอียดถึงกาง
+  host.innerHTML=`<div style="background:${DASH_PANEL};border:1px solid ${DASH_LINE};border-radius:16px;padding:10px 16px;margin-bottom:12px;box-shadow:var(--sh)">
+    <div class="dash-bar">
+      <span class="dash-who" style="color:${DASH_MUTE}"><b class="n" style="color:${DASH_TXT};margin:0">${overall}%</b>${sc.pick||`<b style="color:${DASH_TXT}">${esc(sc.label)}</b>`} ${total} งาน</span>
+      ${stat('เลือกแล้ว',sel,'#16a34a')}${stat('รออนุมัติ',pend,DASH_ORANGE)}${stat('เปรียบเทียบราคา',cmp,DASH_BLUE)}${stat('ยังไม่เริ่ม',ns,'#dc2626')}
+      <button class="dash-more" onclick="toggleDashDetail()">ดูรายละเอียด <span id="dashCaret">${open?'▾':'▸'}</span></button>
     </div>
-    <div style="margin-top:14px">${sum}${statusRow}</div>
-    <div id="dashDetail" style="display:${open?'block':'none'}">${catCard}${bldgCard}</div>
+    <div id="dashDetail" style="display:${open?'block':'none'};margin-top:12px">${sum}${catCard}${bldgCard}</div>
   </div>`;
 }
-function toggleDashDetail(){const el=document.getElementById('dashDetail'),c=document.getElementById('dashCaret');if(!el)return;const show=el.style.display==='none';el.style.display=show?'block':'none';if(c)c.textContent=show?'▾':'▸';try{localStorage.setItem('dashOpen',show?'1':'0')}catch(e){}}
+function toggleDashDetail(){const el=document.getElementById('dashDetail'),c=document.getElementById('dashCaret');if(!el)return;const show=el.style.display==='none';el.style.display=show?'block':'none';if(c)c.textContent=show?'▾':'▸';try{localStorage.setItem('dashOpen2',show?'1':'0')}catch(e){}}
 // แถบ KPI เก่าถูกแทนที่ด้วย Dashboard ใหม่ (renderDash) — ล้างกล่องเดิมทิ้ง เหลือแค่อัปเดตกระดิ่ง
 function renderKPIs(){
   const k=document.getElementById('kpis');if(k)k.innerHTML='';
