@@ -2944,7 +2944,7 @@ function openForm(id,preset){
   if(!id&&preset)m_followup.value=preset;   // "+ เพิ่มนัดหมาย" จากปฏิทิน = เติมวันตามงานให้ล่วงหน้า
   formAttachments=(d.attachments&&Array.isArray(d.attachments))?d.attachments.slice():[];
   formFolders=(d.folders&&Array.isArray(d.folders))?d.folders.slice():[];openFolders=null;uploadKind='';renderAttachList();
-  formHistory=(d.history&&Array.isArray(d.history))?d.history.slice():[];pendingHistImgs=[];renderHistList();renderPendingImgs();renderFormTasks();
+  formHistory=(d.history&&Array.isArray(d.history))?d.history.slice():[];formHistDel=Array.isArray(d.histDel)?d.histDel.slice():[];pendingHistImgs=[];renderHistList();renderPendingImgs();renderFormTasks();
   refreshWinnerHighlight();
   const e1=document.getElementById('fmErr1');if(e1)e1.style.display='none';
   syncThaiDates(['m_appdate','m_start','m_end','m_followup']);
@@ -3015,6 +3015,9 @@ function ensureUserName(){
  * เก็บใน field history = [{t:epoch, by:ชื่อ, text:...}] → ซิงก์ขึ้นชีทผ่าน extra_json อัตโนมัติ
  */
 let formHistory=[];
+// คีย์ของบันทึกที่กดลบโดยตั้งใจ — ส่งให้เซิร์ฟเวอร์รู้ว่าอย่ารวมกลับมา (ต้องตรงกับ histKey_ ใน Apps Script)
+let formHistDel=[];
+function histKey(h){return String(h&&h.t)+'|'+String(h&&h.by)+'|'+String(h&&h.text)}
 function fmtHistTime(t){
   const d=new Date(t);if(isNaN(d))return '';
   const th=new Date(d.getTime());
@@ -3057,7 +3060,7 @@ function delHist(i){
   const nImg=(h.imgs&&h.imgs.length)||0;
   if(!confirm('ลบบันทึกนี้?'+(nImg?('\nรูป '+nImg+' รูปในบันทึกจะถูกย้ายลงถังขยะ Drive ด้วย (กู้ได้ 30 วัน)'):'')))return;
   if(h.imgs)h.imgs.forEach(o=>driveDelete(o&&o.id));
-  formHistory.splice(i,1);renderHistList();
+  formHistDel.push(histKey(h));formHistory.splice(i,1);renderHistList();
 }
 
 /* ===== แนบรูปในบันทึกติดตาม + แสดง thumbnail inline (30 ก.ค. 2026) ===== */
@@ -3286,6 +3289,7 @@ function saveForm(){
     replied:replied,boqMat:m_boqMat.value.replace(/[^\d.]/g,''),priceMat:m_priceMat.value.replace(/[^\d.]/g,''),boqLab:m_boqLab.value.replace(/[^\d.]/g,''),priceLab:m_priceLab.value.replace(/[^\d.]/g,''),winner:m_winner.value.trim(),invitedLab:invitedLab,repliedLab:repliedLab,winnerLab:m_winnerLab.value.trim(),
     reason:m_reason.value.trim(),appdate:m_appdate.value,po:m_po.value.trim(),
     start:m_start.value,end:m_end.value,followup:m_followup.value,followupNote:m_followupNote.value.trim(),owner:m_owner.value.trim(),note:m_note.value.trim(),buildings:m_buildings.value.split(',').map(x=>x.trim()).filter(Boolean),attachments:formAttachments.slice(),folders:[...new Set(formFolders.map(n=>(n||'').trim()).filter(Boolean))],history:formHistory.slice()};
+  if(formHistDel.length)rec.histDel=formHistDel.slice();
   ['boqMat','priceMat','boqLab','priceLab'].forEach(k=>{rec[k]=(rec[k]===''||rec[k]==null)?'':Number(rec[k])});
   recomputeTotals(rec);touch(rec);
   if(editId){data=data.map(x=>x.id===editId?rec:x)}else{data.push(rec)}
