@@ -710,17 +710,26 @@
   .dc-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
   .dc-cat{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;min-width:0}
   .dc-cat b{display:block;font-size:14px;line-height:1.35}.dc-cat small,.dc-b small{font-size:12px}
-  .dc-gs{display:flex;flex-wrap:wrap;gap:16px 26px}
-  .dc-g{min-width:0;max-width:100%}.dc-g h5{margin:0 0 8px;font-size:13px;font-weight:700}.dc-g h5 span{font-weight:400}
   .dc-bs{display:flex;flex-wrap:wrap;gap:10px}
+  button.dc-b,button.pb{font:inherit;cursor:pointer}button.dc-b:hover,button.pb:hover{border-color:#2563eb!important}
   .dc-b{width:150px;box-sizing:border-box;border-radius:14px;padding:12px 10px 10px;text-align:center}
   .dc-b .bld{width:112px;height:80px;margin:0 auto 4px}
   .dc-b .pc{display:block;font-size:20px;font-weight:800;line-height:1.25}
   .dc-b .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
   .dc-b .ln{height:7px;border-radius:9px;overflow:hidden;margin:4px 6px 8px}.dc-b .ln i{display:block;height:100%;border-radius:9px;background:#2563eb}
+  /* หน้าโครงการ: % รายอาคาร กดเพื่อดูเฉพาะอาคารนั้น */
+  .pbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 0 4px}
+  .pb{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border-radius:14px;text-align:left}
+  .pb.on{border-color:#2563eb!important;box-shadow:0 0 0 2px #2563eb!important}
+  .pb .bld{width:62px;height:44px;margin:0;flex:none}.pb .ic{width:62px;font-size:24px;text-align:center;flex:none}
+  .pb>span:last-child{min-width:0;flex:1}
+  .pb b{font-size:17px;font-weight:800;margin-right:6px}.pb small{font-size:12px;white-space:nowrap}
+  .pb .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .pb .ln{display:block;height:5px;border-radius:9px;overflow:hidden;margin-top:4px}.pb .ln i{display:block;height:100%;background:#2563eb}
+  @media(max-width:560px){.pbs{grid-template-columns:1fr 1fr}.pb{padding:7px 8px;gap:6px}.pb .bld{width:46px;height:33px}.pb .ic{width:46px;font-size:20px}}
   @media(max-width:399px){.hdr-right{gap:9px}}
   @media(max-width:359px){.dc-cats{grid-template-columns:1fr!important}}
-  @media(max-width:560px){.dc-cats{grid-template-columns:1fr 1fr}.dc-cat{padding:10px;gap:8px}.dc-cat b{font-size:13px}.dc-cat .ic{display:none}.dc-cat svg{width:46px;height:46px}.dc-g{width:100%}.dc-b{width:calc(50% - 5px)}}
+  @media(max-width:560px){.dc-cats{grid-template-columns:1fr 1fr}.dc-cat{padding:10px;gap:8px}.dc-cat b{font-size:13px}.dc-cat .ic{display:none}.dc-cat svg{width:46px;height:46px}.dc-b{width:calc(50% - 5px)}}
   /* มือถือ/จอแคบ: นัดหมายก่อน แล้วงาน ส่วนปฏิทินและสรุปยอดอยู่ล่างสุด */
   @media(max-width:899px){
     .side{display:contents}
@@ -1944,6 +1953,21 @@ function bldgNames(project){
   const src=project?data.filter(d=>d.project===project):data;
   return [...new Set(src.flatMap(d=>Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
 }
+const BLDG_NONE='__none__';
+function inBldg(d,b){const l=(Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean);return b===BLDG_NONE?!l.length:l.includes(b)}
+function setBldg(b){const f=document.getElementById('fBuilding');f.value=f.value===b?'':b;render()}
+function bldgStripHTML(){
+  const p=fProject.value;if(!p)return'';
+  const names=bldgNames(p);if(names.length<2)return'';
+  dashTheme();
+  const own=fOwner.value,cur=document.getElementById('fBuilding').value;
+  const pr=data.filter(d=>d.project===p&&ownerMatch(d,own)&&(!mineOnly||isMine(d)));
+  const one=(b,nm)=>{const rows=pr.filter(d=>inBldg(d,b));if(!rows.length)return null;return {b,nm,n:rows.length,pct:pctOfRows(rows)}};
+  const ls=names.map(b=>one(b,b)).filter(Boolean).sort((x,y)=>x.pct-y.pct||x.b.localeCompare(y.b,'th',{numeric:true}));
+  const all=one(BLDG_NONE,'งานรวมทั้งโครงการ');if(all)ls.push(all);
+  if(!ls.length)return'';
+  return '<div class="pbs">'+ls.map(x=>`<button type="button" class="pb ${cur===x.b?'on':''}" aria-pressed="${cur===x.b}" data-b="${esc(x.b)}" onclick="setBldg(this.dataset.b)" title="${esc(x.nm)}" style="background:${DASH_BG};border:1px solid ${DASH_LINE};color:${DASH_TXT}">${x.b===BLDG_NONE?'<span class="ic">📋</span>':buildingSVG(x.pct,p+'|'+x.b)}<span><b>${x.pct}%</b><small style="color:${DASH_MUTE}">${x.n} งาน</small><span class="nm">${esc(x.nm)}</span>${funOn()?'':`<span class="ln" style="background:${DASH_TRACK}"><i style="width:${x.pct}%"></i></span>`}</span></button>`).join('')+'</div>';
+}
 function fillBldgList(project){
   const dl=document.getElementById('bldgList');
   if(dl)dl.innerHTML=bldgNames(project).map(b=>`<option value="${esc(b)}">`).join('');
@@ -1975,7 +1999,7 @@ function refreshOwnerFilter(){
 }
 let _lastProjForCat=null;
 function refreshProjectFilters(){
-  if(_lastProjForCat!==null&&_lastProjForCat!==fProject.value)fCat.value='';   // เปลี่ยนโครงการ = กลับไป "ทั้งหมด"
+  if(_lastProjForCat!==null&&_lastProjForCat!==fProject.value){fCat.value='';document.getElementById('fBuilding').value=''}   // เปลี่ยนโครงการ = กลับไป "ทั้งหมด"
   _lastProjForCat=fProject.value;
   if(fCat.value&&fProject.value&&!data.some(d=>d.project===fProject.value&&d.cat===fCat.value))fCat.value='';
   const projs=[...new Set(data.map(d=>d.project).filter(Boolean))].sort();
@@ -1989,8 +2013,8 @@ function refreshProjectFilters(){
     const bkeep=fb.value;
     const bs=fp.value?bldgNames(fp.value):[];
     if(bs.length){
-      fb.innerHTML=`<option value="">ทุกอาคาร (${bs.length})</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join('');
-      fb.value=bs.includes(bkeep)?bkeep:'';
+      fb.innerHTML=`<option value="">ทุกอาคาร (${bs.length})</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join('')+(data.some(d=>d.project===fp.value&&inBldg(d,BLDG_NONE))?`<option value="${BLDG_NONE}">งานรวมทั้งโครงการ</option>`:'');
+      fb.value=[...fb.options].some(o=>o.value===bkeep)?bkeep:'';
       fb.style.display='';
     }else{fb.innerHTML='<option value="">ทุกอาคาร</option>';fb.value='';fb.style.display='none'}
   }
@@ -2045,7 +2069,7 @@ function filtered(){
   let rows=data.filter(d=>
     ownerMatch(d,own)&&
     (!p||d.project===p)&&(!c||d.cat===c)&&(s===''||String(d.status)===s)&&
-    (!bldg||!Array.isArray(d.buildings)||d.buildings.length===0||d.buildings.includes(bldg))&&
+    (!bldg||inBldg(d,bldg))&&
     (!q||[d.pkg,d.winner,d.invited,d.detail].join(' ').toLowerCase().includes(q))&&
     (!mineOnly||isMine(d))&&
     (!dueOnly||isDue(d)||isSoon(d)));
@@ -2269,7 +2293,7 @@ function render(){
    </div>`;
   };
   const active=rows.filter(d=>d.status<10), done=rows.filter(d=>d.status>=10);
-  let html=backbar+catChipsHTML()+active.map(cardHTML).join('');
+  let html=backbar+bldgStripHTML()+catChipsHTML()+active.map(cardHTML).join('');
   if(fProject.value){
     html+=`<div class="fold-add" onclick="openForm()"><div class="plus">+</div>เพิ่มหัวข้องานใหม่</div>`;
   }
@@ -2951,24 +2975,10 @@ function renderDash(){
   const tile=`background:${DASH_BG};border:1px solid ${DASH_LINE};color:${DASH_TXT};box-shadow:0 1px 3px rgba(16,24,40,.06)`;
   const catCard=`<div class="dc-cats">${CATS.map(([c,th,ic])=>{const rows=rowsAll.filter(d=>d.cat===c);if(!rows.length)return '';
     return `<div class="dc-cat" style="${tile}">${dashCircle(pctOfRows(rows),58,CCOL[c])}<div style="min-width:0"><b><span class="ic">${ic} </span>${th}</b><small style="color:${DASH_MUTE}">${rows.length} งาน</small></div></div>`;}).join('')}</div>`;
-  // แยกอาคาร — จัดกลุ่มตามโครงการ (เฉพาะที่มีชื่ออาคาร) เรียงอาคารที่คืบหน้าน้อยขึ้นก่อน
-  const projs=[...new Set(rowsAll.map(d=>d.project).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
-  const secs=projs.map(p=>{
-    const pr=rowsAll.filter(d=>d.project===p);
-    const names=[...new Set(pr.flatMap(d=>Array.isArray(d.buildings)?d.buildings:[]).map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
-    if(!names.length)return null;
-    const loc=projLoc(p);
-    const bars=names.map(b=>{const rows=pr.filter(d=>!Array.isArray(d.buildings)||d.buildings.length===0||d.buildings.includes(b));return {b,n:rows.length,pct:pctOfRows(rows)}})
-      .sort((x,y)=>x.pct-y.pct||x.b.localeCompare(y.b,'th',{numeric:true}))
-      .map(x=>`<div class="dc-b" style="${tile}" title="${esc(x.b)}">${buildingSVG(x.pct,p+'|'+x.b)}<span class="pc">${x.pct}%</span>${funOn()?'':`<div class="ln" style="background:${DASH_TRACK}"><i style="width:${x.pct}%"></i></div>`}<span class="nm">${esc(x.b)}</span><small style="color:${DASH_MUTE}">${x.n} งาน</small></div>`).join('');
-    return {p,loc,bars};
-  }).filter(Boolean);
-  let bldgCard;
-  if(!secs.length){
-    bldgCard=dashCard('ความคืบหน้าแยกรายอาคาร','',`<div style="font-size:12px;color:${DASH_MUTE}">💡 ยังไม่มีการระบุอาคารในงานใด — เปิดงานแล้วใส่ชื่ออาคารในช่อง “ขอบเขตอาคาร” เพื่อดู % รายอาคาร (งานเหมารวมเว้นว่างได้)</div>`);
-  }else{
-    bldgCard=dashCard('ความคืบหน้าแยกรายอาคาร','',`<div class="dc-gs">${secs.map(s=>`<div class="dc-g"><h5 style="color:${DASH_TXT}">📁 ${esc(s.p)}${s.loc?` <span style="color:${DASH_MUTE}">📍 ${esc(s.loc)}</span>`:''}</h5><div class="dc-bs">${s.bars}</div></div>`).join('')}</div>`);
-  }
+  // แยกโครงการ — เรียงที่คืบหน้าน้อยขึ้นก่อน กดแล้วเข้าโครงการ (% รายอาคารอยู่ในหน้าโครงการ)
+  const prs=[...new Set(rowsAll.map(d=>d.project).filter(Boolean))].map(p=>{const rows=rowsAll.filter(d=>d.project===p);return {p,n:rows.length,pct:pctOfRows(rows)}})
+    .sort((x,y)=>x.pct-y.pct||x.p.localeCompare(y.p,'th',{numeric:true}));
+  const projCard=!prs.length?'':dashCard('ความคืบหน้าแยกรายโครงการ','',`<div class="dc-bs">${prs.map(x=>`<button type="button" class="dc-b" style="${tile}" title="${esc(x.p)}" data-p="${esc(x.p)}" onclick="openProject(this.dataset.p)">${buildingSVG(x.pct,x.p)}<span class="pc">${x.pct}%</span>${funOn()?'':`<div class="ln" style="background:${DASH_TRACK}"><i style="width:${x.pct}%"></i></div>`}<span class="nm">${esc(x.p)}</span><small style="color:${DASH_MUTE}">${x.n} งาน</small></button>`).join('')}</div>`);
   // แถบสถานะการคัดเลือก (ย้ายมาจาก KPI เดิม)
   const sel=rowsAll.filter(d=>d.status>=7).length, pend=rowsAll.filter(d=>d.status===6).length,
         cmp=rowsAll.filter(d=>d.status>=3&&d.status<=5).length, ns=rowsAll.filter(d=>d.status<=1).length;
@@ -2980,7 +2990,7 @@ function renderDash(){
       ${stat('เลือกแล้ว',sel,'#16a34a')}${stat('รออนุมัติ',pend,DASH_ORANGE)}${stat('เปรียบเทียบราคา',cmp,DASH_BLUE)}${stat('ยังไม่เริ่ม',ns,'#dc2626')}
       <button class="dash-more" onclick="toggleDashDetail()">ดูรายละเอียด <span id="dashCaret">${open?'▾':'▸'}</span></button>
     </div>
-    <div id="dashDetail" style="display:${open?'block':'none'};margin-top:12px">${catCard}${bldgCard}</div>
+    <div id="dashDetail" style="display:${open?'block':'none'};margin-top:12px">${catCard}${projCard}</div>
   </div>`;
 }
 function toggleDashDetail(){const el=document.getElementById('dashDetail'),c=document.getElementById('dashCaret');if(!el)return;const show=el.style.display==='none';el.style.display=show?'block':'none';if(c)c.textContent=show?'▾':'▸';try{localStorage.setItem('dashOpen2',show?'1':'0')}catch(e){}}
