@@ -2,8 +2,17 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Construction-Tracking</title>
+<!-- ติดตั้งลงหน้าจอมือถือ (23 ธ.ค. 2026): ตั้งใจไม่มีตัวเก็บหน้าเว็บไว้ในเครื่อง ทุกเครื่องจะได้ใช้เวอร์ชันล่าสุด -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="ติดตามงาน">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8fafc">
 <style>
   :root{
     --bg:#f2f5f9; --card:#ffffff; --card2:#f1f5f9; --line:#e4e9f0;
@@ -859,6 +868,54 @@
   #totalBox .diff.pos{color:#16a34a}#totalBox .diff.neg{color:#dc2626}
   #totalBox .hd{font-size:11px;color:var(--txt);font-weight:700;border-bottom:1px solid var(--line);margin-bottom:3px;padding-bottom:3px}
   @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+  /* ===== หน้ามือถือ: ปุ่มหลักอยู่ล่างจอ (23 ธ.ค. 2026) หน้าคอมไม่เปลี่ยน ===== */
+  #bbar,#fltBtn{display:none}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  @media(max-width:760px){
+    header{padding:10px 16px}
+    .hdr-row{flex-wrap:nowrap;gap:10px}.hdr-left{flex:1 1 auto}.hdr-right{flex:0 0 auto;gap:8px}
+    .hdr-right>.theme-toggle:not(#palBtn),.hdr-right>.bell,.hdr-menu{display:none!important}
+    #palBtn,.usr-av{width:42px;height:42px}
+    .sub{white-space:normal;line-height:1.3}
+    .wrap{padding:12px 14px calc(110px + env(safe-area-inset-bottom))}
+    /* ตัวอักษรในช่องกรอก 16px: iPhone จะไม่ซูมหน้าเองตอนแตะช่อง */
+    input:not([type=checkbox]):not([type=file]):not(.thdate-native),select,textarea,.form-sheet textarea{font-size:16px!important;min-height:44px}
+    .thdate-btn{width:44px;height:44px}
+    .stepbtn,.pc-tab,.pc-menu-btn,.pkgcard .btn-primary{min-height:44px}
+    #taskBox .tb-head button{min-height:34px;padding:4px 10px}
+    .toolbar #fSearch{flex:1 1 55%;min-width:0;order:-2}.toolbar #fltBtn{order:-1}.toolbar.fopen .grow:not(#fSearch){flex:1 1 40%;min-width:0}
+    .toolbar #fltBtn{display:block;flex:0 0 auto;font-weight:700;white-space:nowrap}
+    .toolbar #fltBtn.has{border-color:var(--accent)!important;color:var(--accent)!important}
+    .toolbar .btn-primary[onclick^="openForm"]{display:none}
+    .toolbar:not(.fopen)>select,.toolbar:not(.fopen)>#fDueBtn{display:none!important}
+    #bbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #dbe3ee;box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+    html #bbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:0;
+      background:none;border:0;border-radius:12px;box-shadow:none;font-size:12px;font-weight:600;color:#475569;white-space:nowrap}
+    html[data-theme="dark"] #bbar{background:rgba(15,23,42,.97);border-top-color:#334155}
+    html[data-theme="dark"] #bbar button{color:#cbd5e1}
+    html[data-glass^="l-"] #bbar button:not(.btn-primary):not(.btn-ok){background:none;border:0;color:#475569}
+    #bbar i{font-style:normal;font-size:22px;line-height:1.15}
+    html #bbar button.on,html[data-glass^="l-"] #bbar button.on:not(.btn-primary):not(.btn-ok){color:#2563eb;background:rgba(37,99,235,.10)}
+    html[data-theme="dark"] #bbar button.on{color:#93c5fd;background:rgba(147,197,253,.16)}
+    #bbar #bbAdd i{width:52px;height:52px;border-radius:18px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin-top:-24px;box-shadow:0 6px 16px rgba(37,99,235,.4)}
+    #bbar u{position:absolute;top:0;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center}
+    body>#menuPanel{position:fixed;left:12px;right:12px;top:auto;bottom:calc(82px + env(safe-area-inset-bottom));max-height:calc(100vh - 170px)}
+    body>#menuPanel button{min-height:46px;font-size:15px}
+    #syncDot{bottom:calc(88px + env(safe-area-inset-bottom))}#syncPop{bottom:calc(136px + env(safe-area-inset-bottom))}
+    #modal,#calModal{padding:0}
+    #calModal .cal-sheet{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-sizing:border-box}
+    .cal-hd{padding:6px 12px;gap:8px}.cal-hd h2{font-size:17px}.cal-hd button{white-space:nowrap;min-height:44px;padding:6px 12px}.cal-hd-ic{display:none}
+    #modal .form-sheet{width:100%;height:100vh;height:100dvh;border-radius:0;border:0;box-sizing:border-box}
+    .fm-hd{padding:0 14px}.fm-hd h2{font-size:18px}.fm-hd-ic{display:none}.fm-x{width:44px;height:44px}
+    .fm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0 6px;overflow:visible}
+    .fm-tab{flex-direction:column;justify-content:center;gap:2px;padding:7px 2px;font-size:12px;white-space:normal;line-height:1.25;text-align:center;min-width:0;position:relative}
+    .fm-tab .fm-dot{position:absolute;top:6px;right:10px}
+    /* ช่องผู้เสนอราคาเคยกว้างเกินจอ ปุ่ม 🏆 โดนตัด */
+    .fm-2col{grid-template-columns:minmax(0,1fr)}.suprow>input:not([type=checkbox]){min-width:0;flex:1 1 0}.winbtn{min-height:44px}
+    .fm-ft{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;flex-wrap:wrap}
+    .fm-ft button{min-height:46px;padding:8px 12px;white-space:nowrap}
+  }
 </style>
 <script>
   // ตั้งธีมก่อนหน้าเว็บวาดผล เพื่อไม่ให้กระพริบสีตอนโหลด
@@ -953,6 +1010,7 @@
       <option value="statusDesc">สถานะ: ใกล้เสร็จก่อน</option>
       <option value="pkgAsc">หัวข้องาน ก-ฮ</option>
     </select>
+    <button id="fltBtn" onclick="toggleFilters()" aria-expanded="false">ตัวกรอง ▾</button>
     <button id="fDueBtn" onclick="toggleDue()" title="แสดงเฉพาะที่ต้องตามงาน">🔔 ต้องตาม</button>
     <button class="btn-primary" onclick="openForm()" title="เพิ่มหัวข้องาน">➕ เพิ่มงาน</button>
     <span id="fileStat" style="align-self:center;font-size:12px"></span>
@@ -965,6 +1023,15 @@
  </div>
 </div>
 
+<!-- แถบปุ่มล่างจอ (เฉพาะมือถือ) -->
+<nav id="bbar" aria-label="ปุ่มหลัก">
+  <button id="bbHome" onclick="goHome()"><i>🏠</i>หน้าแรก</button>
+  <button id="bbTask" onclick="openTaskList()"><i>📅</i>นัดหมาย<u id="bbBadge" style="display:none"></u></button>
+  <button id="bbAdd" onclick="openForm()"><i>+</i>เพิ่มงาน</button>
+  <button id="bbMine" onclick="toggleMine()"><i>👤</i>งานฉัน</button>
+  <button id="bbDue" onclick="toggleDue()" style="display:none"><i>🔔</i>ต้องตาม</button>
+  <button id="bbMenu" onclick="closePal();toggleMenu(event)" aria-haspopup="true"><i>☰</i>เมนู</button>
+</nav>
 <!-- ปฏิทินใหญ่ (ขยาย) -->
 <div id="gate"><div class="gbox" id="gateBox"></div></div>
 <div class="modal" id="teamModal"><div class="sheet" style="max-width:640px">
@@ -1387,7 +1454,7 @@ function renderAccount(){
   ['mineBtn','fOwner','mnImport','mnBackup'].forEach(id=>on(id,!mem));
   if(mem){const fo=document.getElementById('fOwner');if(fo)fo.value=''}
   ['m_owner','tk_owner'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=mem;e.title=mem?'เปลี่ยนผู้รับผิดชอบได้เฉพาะผู้ดูแล':''}});
-  renderUserName();
+  renderUserName();syncBbar();
 }
 
 // เซิร์ฟเวอร์ปฏิเสธเพราะรหัสผิด/ยังไม่ใส่ → ขอรหัสใหม่
@@ -2194,8 +2261,41 @@ function renderFolders(){
   const addCard=`<div class="fold-add" onclick="openForm()"><div class="plus">+</div>เพิ่มโครงการใหม่</div>`;
   list.innerHTML=cards+addCard;
 }
+/* ===== หน้ามือถือ + ติดตั้งลงหน้าจอ (23 ธ.ค. 2026) ===== */
+function goHome(){closeMenu();closePal();backToFolders();window.scrollTo(0,0)}
+function toggleFilters(){document.querySelector('.toolbar').classList.toggle('fopen');syncBbar()}
+function syncBbar(){
+  const $=id=>document.getElementById(id);if(!$('bbar'))return;
+  const mem=isMember(),n=bellTasks().length;
+  $('bbMine').style.display=mem?'none':'';$('bbDue').style.display=mem?'':'none';   // ทีมงานเห็นแค่งานตัวเองอยู่แล้ว จึงได้ปุ่มต้องตามแทน
+  $('bbMine').classList.toggle('on',mineOnly);$('bbDue').classList.toggle('on',dueOnly);$('bbHome').classList.toggle('on',folderView());
+  $('bbBadge').style.display=n?'':'none';$('bbBadge').textContent=n>99?'99+':n;
+  // บอกจำนวนตัวกรองที่เปิดอยู่ แม้พับไว้ จะได้ไม่งงว่างานหาย
+  const f=['fStatus','fOwner','fBuilding','fSort'].filter(i=>$(i)&&$(i).value).length+(dueOnly?1:0),o=document.querySelector('.toolbar').classList.contains('fopen');
+  $('fltBtn').textContent='ตัวกรอง'+(f?' ('+f+')':'')+(o?' ▴':' ▾');$('fltBtn').classList.toggle('has',f>0);$('fltBtn').setAttribute('aria-expanded',o);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=GLASS_PALS.find(x=>x[0]===getPal())[2].split(',')[0];
+}
+// เมนูชุดเดียวกัน: จอเล็กเด้งขึ้นจากแถบล่าง จอใหญ่อยู่มุมขวาบนเหมือนเดิม
+(function(){const q=matchMedia('(max-width:760px)'),p=document.getElementById('menuPanel'),h=p.parentNode;
+  const f=()=>{p.classList.remove('open');(q.matches?document.body:h).appendChild(p)};f();q.addEventListener('change',f)})();
+const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+// แอปบนหน้าจอไม่มีปุ่มรีเฟรช: กลับเข้ามาแล้วมีเวอร์ชันใหม่บนเว็บ ให้โหลดเอง ยกเว้นกำลังกรอกอะไรค้าง
+let verAt=0;
+async function checkNewVersion(){
+  if(!isApp()||document.hidden||Date.now()-verAt<60000)return;verAt=Date.now();
+  const busy=()=>document.querySelector('.modal.open,#gate.on')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)||syncBusy||loadQ().length;
+  try{
+    const u=location.pathname,t=(await fetch(u,{method:'HEAD',cache:'no-store'})).headers.get('last-modified'),v=Date.parse(t);
+    if(!v||v<=Date.parse(document.lastModified)||sessionStorage.getItem('verTried')===t)return;
+    if(busy()){verAt=0;return}
+    if(!(await fetch(u,{cache:'reload'})).ok||busy())return;
+    sessionStorage.setItem('verTried',t);location.reload();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',checkNewVersion);setInterval(checkNewVersion,300000);
+
 function render(){
-  refreshProjectFilters();renderInbox();renderFun();
+  refreshProjectFilters();syncBbar();renderInbox();renderFun();
   renderTaskBox();
   if(document.getElementById('taskListModal')&&document.getElementById('taskListModal').classList.contains('open'))renderTaskList();
   if(folderView()){
@@ -3337,7 +3437,7 @@ function notifyDue(){
   const items=bellTasks().filter(t=>daysTo(t.followup)<=0).map(t=>({project:t.project||'',pkg:t.pkg}));
   if(!items.length)return;
   if(!notifySupported())return;
-  const fire=()=>new Notification('🔔 ตามงานจัดซื้อจัดจ้าง',{body:items.length+' รายการเลยกำหนด/ครบวันนี้\n'+items.slice(0,4).map(d=>'• '+d.project+' – '+d.pkg).join('\n')});
+  const fire=()=>{try{new Notification('🔔 ตามงานจัดซื้อจัดจ้าง',{body:items.length+' รายการเลยกำหนด/ครบวันนี้\n'+items.slice(0,4).map(d=>'• '+d.project+' – '+d.pkg).join('\n')})}catch(e){}};
   if(Notification.permission==='granted')fire();
   else if(Notification.permission!=='denied')Notification.requestPermission().then(p=>{if(p==='granted')fire()});
 }
@@ -3836,7 +3936,11 @@ function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileRe
       else{setAll(arr);migrateFollowups();save();render();alert('แทนที่ด้วย '+arr.length+' รายการ')}
     } else {setAll(arr);migrateFollowups();save();render();alert('นำเข้าสำเร็จ '+arr.length+' รายการ')}
   }catch(x){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f);e.target.value=''}
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function dl(blob,name){
+  // แอปบน iPhone ดาวน์โหลดตรงๆ ไม่แน่นอน ใช้หน้าต่างแชร์แทน (บันทึกลงไฟล์ / ส่ง LINE ได้)
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.standalone===true&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')dlLink(blob,name)});return}}catch(e){}
+  dlLink(blob,name)}
+function dlLink(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 
 function seedDemo(){
   if(data.length&&!confirm('เพิ่มข้อมูลตัวอย่าง 2 โครงการ?'))return;
