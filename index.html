@@ -691,6 +691,21 @@
     .layout{grid-template-columns:270px minmax(0,1fr)}
     .side{position:sticky;top:74px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
   }
+  /* ลูกเล่น: ตึกตาม % · ฉลอง · ทักทาย · เทศกาล (23 ธ.ค. 2026) */
+  #hello{cursor:pointer}
+  #hello b{color:var(--txt);font-weight:700}#hello .o{color:#dc2626;font-weight:700}
+  html[data-theme="dark"] #hello .o,html[data-glass]:not([data-glass^="l-"]) #hello .o{color:#fca5a5}
+  #fest{position:absolute;left:0;right:0;top:100%;height:18px;background-repeat:repeat-x;background-position:left top;pointer-events:none}
+  .dash-who{max-width:100%}.dash-who select{min-width:0;flex:0 1 auto}
+  .bld{flex:0 0 auto;width:84px;height:60px;display:block;margin:-3px 2px -3px -4px}
+  .bld .pop{animation:bldpop .6s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes bldpop{from{transform:translateY(-14px);opacity:0}}
+  #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9400}
+  #cheer{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9401;max-width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;gap:12px;align-items:center;
+    background:#fff;color:#1e293b;border:1px solid #bbf7d0;border-radius:16px;padding:12px 18px;box-shadow:0 16px 40px rgba(15,23,42,.28);font-size:13.5px;pointer-events:none;transition:opacity .35s}
+  #cheer:empty{display:none}#cheer.out{opacity:0}
+  #cheer i{font-style:normal;font-size:28px}#cheer b{display:block;font-size:15px}#cheer em{font-style:normal;color:#15803d;font-weight:700}
+  @media (prefers-reduced-motion:reduce){.bld .pop{animation:none}}
   /* มือถือ/จอแคบ: นัดหมายก่อน แล้วงาน ส่วนปฏิทินและสรุปยอดอยู่ล่างสุด */
   @media(max-width:899px){
     .side{display:contents}
@@ -839,7 +854,7 @@
       <div class="hdr-logo">📋</div>
       <div style="min-width:0">
         <h1>Construction-Tracking</h1>
-        <div class="sub">ติดตามสถานะการอนุมัติ &amp; การเลือกผู้เสนอราคา — ครอบคลุมหลายโครงการ • ซิงก์กับชีทกลางอัตโนมัติ</div>
+        <div class="sub" id="hello" onclick="openTaskList()" title="กดเพื่อดูนัดทั้งหมด">ติดตามสถานะการอนุมัติ &amp; การเลือกผู้เสนอราคา</div>
       </div>
     </div>
     <div class="hdr-right">
@@ -877,11 +892,13 @@
     <button id="mnDedupe" onclick="autoFixDuplicates();closeMenu()">🧹 ล้างข้อมูลซ้ำ (รวมโฟลเดอร์+เก็บล่าสุด)</button>
     <button id="mnDelProj" class="danger-btn" onclick="delProject();closeMenu()">🗑 ลบทั้งโครงการ</button>
     <button id="palBtn" onclick="togglePal(event);closeMenu()">🎨 เลือกธีม / สี</button>
+    <button id="funBtn" onclick="toggleFun();closeMenu()">✨ ลูกเล่น: เปิดอยู่</button>
     <button id="logoutBtn" onclick="closeMenu();logout()" title="ครั้งหน้าต้องกรอกรหัสใหม่">🔒 ออกจากระบบ</button>
   </div>
       </div>
     </div>
   </div>
+  <div id="fest" aria-hidden="true"></div>
 </header>
 <div class="wrap">
  <div id="inbox" role="status" aria-live="polite"></div>
@@ -995,6 +1012,7 @@
 </div></div>
 
 <div id="remindHost" aria-live="polite"></div>
+<div id="cheer" role="status" aria-live="polite"></div>
 <div id="palPop" onclick="event.stopPropagation()"></div>
 <!-- ===== นัด/งานย่อย: รายการทั้งหมด ===== -->
 <div class="modal" id="taskListModal"><div class="sheet" style="max-width:760px">
@@ -2149,7 +2167,7 @@ function renderFolders(){
   list.innerHTML=cards+addCard;
 }
 function render(){
-  refreshProjectFilters();renderInbox();
+  refreshProjectFilters();renderInbox();renderFun();
   renderTaskBox();
   if(document.getElementById('taskListModal')&&document.getElementById('taskListModal').classList.contains('open'))renderTaskList();
   if(folderView()){
@@ -2855,6 +2873,82 @@ function dashScope(){
   const ls=[...names].filter(([k])=>k!==my).sort((a,b)=>a[1].localeCompare(b[1],'th'));
   return {rows,label,pick:`<select aria-label="เลือกดูความคืบหน้าของใคร" title="เลือกดูความคืบหน้าของใคร" onchange="setDashWho(this.value)">${names.has(my)?op(my,'งานของ'+names.get(my)):''}${ls.map(([k,l])=>op(k,'งานของ'+l)).join('')}${none?op('__none__','ยังไม่ระบุคน'):''}${op('*','งานทุกคน')}</select>`};
 }
+// ===== ลูกเล่น — ปิดได้ที่เมนู (จำแยกแต่ละเครื่อง) =====
+function funOn(){try{return localStorage.getItem('funOff')!=='1'}catch(e){return true}}
+function toggleFun(){try{localStorage.setItem('funOff',funOn()?'1':'0')}catch(e){}render()}
+// ตึก 6 ชั้น ขึ้นตาม % ของคนที่กำลังดู
+let bldLast={};
+function buildingSVG(pct,who){
+  if(!funOn())return '';
+  const N=6,H=7.2,X=20,WD=30,G=56,done=pct>=100,fl=done?N:Math.min(N-1,Math.floor(pct/100*N)),up=!done&&pct>0;
+  const pop=bldLast[who]!=null&&fl>bldLast[who]?bldLast[who]:99;bldLast[who]=fl;
+  let g='';
+  for(let i=0;i<N;i++){const y=G-(i+1)*H;
+    if(i<fl)g+=`<g class="${i>=pop?'pop':''}"><rect x="${X}" y="${y}" width="${WD}" height="${H}" fill="#dbe4f0" stroke="#64748b" stroke-width=".8"/>`+[0,1,2].map(k=>`<rect x="${X+4+k*8}" y="${y+1.8}" width="6" height="3.6" rx=".6" fill="${done?'#fde047':'#60a5fa'}"/>`).join('')+'</g>';
+    else if(i===fl&&up)g+=`<path d="M${X+1} ${y+H}V${y+.6}H${X+WD-1}V${y+H}M${X+10.5} ${y+H}V${y+.6}M${X+20} ${y+H}V${y+.6}" fill="none" stroke="#f97316" stroke-width="1.3"/>`;
+    else g+=`<rect x="${X+.5}" y="${y}" width="${WD-1}" height="${H}" fill="none" stroke="#94a3b8" stroke-width=".6" stroke-dasharray="2 2" opacity=".55"/>`;}
+  const topY=G-Math.min(N,fl+1)*H;
+  const crane=`<path d="M62 ${G}V6M59 ${G}h6M62 6 58 9.5M28 9.5H74M62 6 72 9.5M62 6 34 9.5" fill="none" stroke="#eab308" stroke-width="1.5" stroke-linecap="round"/><rect x="69" y="9.5" width="6" height="4" fill="#64748b"/>${topY>16?`<path d="M35 9.5V${Math.max(12,topY-3.4)}" stroke="#64748b" stroke-width=".7"/><rect x="31.5" y="${Math.max(12,topY-3.4)}" width="7" height="1.8" fill="#f97316"/>`:''}`;
+  const tree=x=>`<path d="M${x} ${G}v-5" stroke="#92400e" stroke-width="1.3"/><circle cx="${x}" cy="${G-7.5}" r="4" fill="#22c55e"/>`;
+  const fin=`<path d="M35 ${G-N*H}v-9" stroke="#64748b" stroke-width="1"/><path d="M35 ${G-N*H-9}l8 2.4-8 2.4z" fill="#ef4444"/>${tree(11)}${tree(60)}${tree(69)}`;
+  const land=`<path d="M8 ${G}v-9M6 ${G-14}h13v6H6z" fill="#f97316" stroke="#f97316" stroke-width="1"/>`;
+  const t=done?'ตึกเสร็จแล้ว ครบ 6 ชั้น':(pct>0?`กำลังสร้างชั้นที่ ${fl+1} จาก 6`:'ที่ดินพร้อมแล้ว รอเริ่มงาน');
+  return `<svg class="bld" viewBox="0 0 84 60" role="img" aria-label="${t}"><title>${t}</title>${g}${done?fin:crane}${pct>0?'':land}<path d="M2 ${G+.6}H82" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+}
+// ฉลองเมื่องานเพิ่งไปถึง "เลือกผู้รับเหมาแล้ว" หรือ "แล้วเสร็จ" (เลื่อนไปข้างหน้าเท่านั้น)
+let cheerT=null;
+function cheer(d,was){
+  was=+was;const now=+d.status;if(!funOn()||now<=was)return;
+  const end=now>=10&&was<10,sel=now>=7&&was<7;if(!end&&!sel)return;
+  const el=document.getElementById('cheer');if(!el)return;
+  const has=v=>v!==''&&v!=null,save=has(d.boq)&&has(d.price)?Number(d.boq)-Number(d.price):0;
+  el.className='';el.innerHTML=`<i>${end?'🏆':'🎉'}</i><span><b>${end?'งานแล้วเสร็จ':'ได้ผู้รับเหมาแล้ว'}</b>${esc(String(d.detail||'').trim()||d.pkg)}${save>0?`<br><em>ประหยัดไป ${save.toLocaleString()} บาท</em>`:''}</span>`;
+  clearTimeout(cheerT);cheerT=setTimeout(()=>{el.classList.add('out');cheerT=setTimeout(()=>{el.innerHTML=''},400)},3600);
+  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))confetti();
+}
+function confetti(){
+  const old=document.getElementById('party');if(old)old.remove();
+  const c=document.createElement('canvas');c.id='party';c.setAttribute('aria-hidden','true');const W=c.width=innerWidth,H=c.height=innerHeight;document.body.appendChild(c);
+  const x=c.getContext('2d'),col=['#2563eb','#f97316','#22c55e','#eab308','#ec4899'],n=W<600?60:110;
+  const ps=Array.from({length:n},(_,i)=>{const L=i%2;return {x:L?-10:W+10,y:H*.45,vx:(L?1:-1)*(W*.25+Math.random()*W*.55),vy:-(H*.35+Math.random()*H*.65),s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*12,c:col[i%5]}});
+  const t0=performance.now();let last=t0;
+  (function f(t){const dt=Math.min(.04,(t-last)/1000);last=t;const age=(t-t0)/1000;if(age>2.4||!c.isConnected){c.remove();return}
+    x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(2.4-age)/.6));
+    ps.forEach(p=>{p.vx*=1-1.3*dt;p.vy+=H*1.25*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});
+    requestAnimationFrame(f)})(t0);
+}
+// เทศกาล: ปีใหม่/สงกรานต์ตามวันที่ · ตรุษจีน/ลอยกระทงตามปฏิทินจันทรคติ (หาเองทุกปี)
+function festival(d){
+  const md=(d.getMonth()+1)*100+d.getDate();
+  if(md>=1220||md<=105)return 'newyear';
+  if(md>=410&&md<=416)return 'songkran';
+  try{
+    const lunar=x=>{const p=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).formatToParts(x);return [p.find(q=>q.type==='month').value,+p.find(q=>q.type==='day').value]};
+    const add=n=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+    if(md>=115&&md<=225)for(let k=-3;k<=5;k++){const l=lunar(add(k));if(l[0]==='1'&&l[1]===1)return 'chinese'}
+    if(md>=1026&&md<=1130)for(let k=-1;k<=5;k++){const x=add(k),m=(x.getMonth()+1)*100+x.getDate();if(lunar(x)[1]===15&&m>=1031&&m<=1129)return 'krathong'}
+  }catch(e){}
+  return '';
+}
+const FEST={
+  newyear:[180,`<path d="M0 1Q45 13 90 1T180 1" fill="none" stroke="#475569" stroke-width="1"/>`+[[15,5,'#ef4444'],[45,8,'#eab308'],[75,5,'#22c55e'],[105,2,'#3b82f6'],[135,1,'#ec4899'],[165,2,'#f97316']].map(b=>`<circle cx="${b[0]}" cy="${b[1]+5}" r="6" fill="${b[2]}" opacity=".22"/><ellipse cx="${b[0]}" cy="${b[1]+5}" rx="2.8" ry="4" fill="${b[2]}"/>`).join('')],
+  chinese:[120,[20,80].map(x=>`<path d="M${x} 0v3M${x} 13v4" stroke="#b45309" stroke-width="1"/><ellipse cx="${x}" cy="8" rx="7" ry="5" fill="#dc2626"/><path d="M${x-3} 3.2h6M${x-3} 12.8h6" stroke="#facc15" stroke-width="1.6"/>`).join('')],
+  songkran:[110,`<path d="M0 0h110v2q-9 5-18 0t-18 0-19 0-18 0-19 0-18 0z" fill="#38bdf8" opacity=".7"/>`+[[14,10],[70,12]].map(p=>`<path d="M${p[0]} ${p[1]-4}q4 5 0 7q-4-2 0-7z" fill="#0ea5e9"/>`).join('')+`<g transform="translate(42 10)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-3.6" rx="2.3" ry="3.4" fill="#fff" stroke="#f9a8d4" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle r="1.8" fill="#facc15"/></g>`],
+  krathong:[130,`<path d="M0 15q8-3 16 0t16 0 16 0 16 0 16 0 16 0 16 0 18 0" fill="none" stroke="#38bdf8" stroke-width="1.6"/><path d="M28 9h20l-3 5H31z" fill="#16a34a"/><path d="M31 9l2-4 3 4 2-5 2 5 3-4 2 4z" fill="#f472b6"/><path d="M38 5V1" stroke="#f59e0b" stroke-width="1.4"/><circle cx="96" cy="5" r="4.6" fill="#fde68a"/>`]
+};
+const FEST_HI={newyear:'สุขสันต์ปีใหม่',chinese:'ซินเจียยู่อี่',songkran:'สุขสันต์วันสงกรานต์',krathong:'สุขสันต์วันลอยกระทง'};
+function renderFun(now){
+  now=now||new Date();const on=funOn(),b=document.getElementById('funBtn');if(b)b.textContent='✨ ลูกเล่น: '+(on?'เปิดอยู่':'ปิดอยู่');
+  const f=on?festival(now):'',fe=document.getElementById('fest');
+  if(fe)fe.style.backgroundImage=f?`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${FEST[f][0]}" height="18">${FEST[f][1]}</svg>`)}")`:'none';
+  const el=document.getElementById('hello');if(!el)return;
+  if(!on){el.textContent='ติดตามสถานะการอนุมัติ & การเลือกผู้เสนอราคา';return}
+  const h=now.getHours(),nm=(getUserName()||'').trim();
+  const hi=f?FEST_HI[f]:(h<5||h>=22?'ดึกแล้วนะ':h<12?'อรุณสวัสดิ์':h<16?'สวัสดีตอนบ่าย':h<19?'สวัสดีตอนเย็น':'สวัสดีตอนค่ำ');
+  const op=visibleTasks().filter(t=>t.status<10),ov=op.filter(t=>daysTo(t.followup)<0).length,td=op.filter(t=>daysTo(t.followup)===0).length;
+  const msg=[td?`วันนี้มี ${td} นัด`:'',ov?`<span class="o">เลยกำหนด ${ov} นัด</span>`:''].filter(Boolean).join(' ');
+  el.innerHTML=`<b>${hi}${nm?' '+esc(nm):''}</b> ${msg||'วันนี้ไม่มีนัดค้าง ลุยงานได้เต็มที่'}`;
+}
 function renderDash(){
   dashTheme();
   const host=document.getElementById('dashPanel'); if(!host)return;
@@ -2904,7 +2998,7 @@ function renderDash(){
   const open=localStorage.getItem('dashOpen2')==='1';     // ปกติย่อไว้ กดดูรายละเอียดถึงกาง
   host.innerHTML=`<div style="background:${DASH_PANEL};border:1px solid ${DASH_LINE};border-radius:16px;padding:10px 16px;margin-bottom:12px;box-shadow:var(--sh)">
     <div class="dash-bar">
-      <span class="dash-who" style="color:${DASH_MUTE}"><b class="n" style="color:${DASH_TXT};margin:0">${overall}%</b>${sc.pick||`<b style="color:${DASH_TXT}">${esc(sc.label)}</b>`} ${total} งาน</span>
+      <span class="dash-who" style="color:${DASH_MUTE}">${buildingSVG(overall,sc.label)}<b class="n" style="color:${DASH_TXT};margin:0">${overall}%</b>${sc.pick||`<b style="color:${DASH_TXT}">${esc(sc.label)}</b>`} ${total} งาน</span>
       ${stat('เลือกแล้ว',sel,'#16a34a')}${stat('รออนุมัติ',pend,DASH_ORANGE)}${stat('เปรียบเทียบราคา',cmp,DASH_BLUE)}${stat('ยังไม่เริ่ม',ns,'#dc2626')}
       <button class="dash-more" onclick="toggleDashDetail()">ดูรายละเอียด <span id="dashCaret">${open?'▾':'▸'}</span></button>
     </div>
@@ -2925,8 +3019,8 @@ function renderBell(){
   badge.textContent=n>99?'99+':n;
 }
 
-function setStatus(id,v){const d=data.find(x=>x.id===id);if(d){d.status=+v;touch(d);save();render()}}
-function stepStatus(id){const d=data.find(x=>x.id===id);if(d&&d.status<10){d.status++;touch(d);save();render()}}
+function setStatus(id,v){const d=data.find(x=>x.id===id);if(d){const was=d.status;d.status=+v;touch(d);save();render();cheer(d,was)}}
+function stepStatus(id){const d=data.find(x=>x.id===id);if(d&&d.status<10){const was=d.status;d.status++;touch(d);save();render();cheer(d,was)}}
 function setField(id,k,v){const d=data.find(x=>x.id===id);if(d){d[k]=(k==='price'?v:v.trim());touch(d);save();render()}}
 // การ์ดแบบย่อ–ขยาย: จำสถานะเปิด accordion ใน localStorage (ไม่ส่งขึ้นชีท)
 let openAcc=(function(){try{const a=JSON.parse(localStorage.getItem('openAcc'));return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}})();
@@ -3637,8 +3731,9 @@ function saveForm(){
   if(formHistDel.length)rec.histDel=formHistDel.slice();
   ['boqMat','priceMat','boqLab','priceLab'].forEach(k=>{rec[k]=(rec[k]===''||rec[k]==null)?'':Number(rec[k])});
   recomputeTotals(rec);touch(rec);
+  const wasRec=editId?data.find(x=>x.id===editId):null;
   if(editId){data=data.map(x=>x.id===editId?rec:x)}else{data.push(rec)}
-  save();closeForm();render();
+  save();closeForm();render();if(wasRec)cheer(rec,wasRec.status);
   if(document.getElementById('apptModal').classList.contains('open'))renderAppts();  // ค้างหน้านัดไว้ + อัปเดต
 }
 function delItem(){if(confirm('ลบรายการนี้?')){pushUndo('ก่อนลบรายการ');data=data.filter(x=>x.id!==editId);save();closeForm();render();if(document.getElementById('apptModal').classList.contains('open'))renderAppts();}}
