@@ -89,6 +89,27 @@
     border:1px solid var(--line);background:var(--card2);color:var(--txt);text-align:center;letter-spacing:2px}
   #gate input:focus{border-color:var(--accent);outline:none}
   #gate button{width:100%;margin-top:10px;padding:11px;font-size:15px;font-weight:700}
+  /* หน้าเข้าใช้งานต้องทึบ ไม่ให้เห็นข้อมูลงานข้างหลัง (ธีมกระจกเดิมโปร่งใส) */
+  html #gate{--bg:#eef3fa;--card:#ffffff;--card2:#f8fafc;--line:#cbd5e1;--txt:#1e293b;--muted:#5b6b82;--accent:#2563eb;overflow:auto}
+  html[data-theme="dark"] #gate{--bg:#0f172a;--card:#1a2436;--card2:#242f45;--line:#475569;--txt:#e6ecf5;--muted:#a9b6cb;--accent:#7fb0ff}
+  html #gate .gbox{background:var(--card);margin:auto}
+  html #gate input{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+  html #gate .btn-primary{background:#2563eb;border-color:#2563eb;color:#fff}
+  #gate label{display:block;text-align:left;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  #gate input.gtext{text-align:left;letter-spacing:0}
+  #gate .glinks{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+  #gate .glinks button{background:none;border:0;box-shadow:none;color:var(--accent);font-size:13px;font-weight:600;margin:0;padding:8px;min-height:36px}
+  .tm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+  .tm-row .tm-n{flex:1 1 150px;min-width:0;font-weight:700;overflow-wrap:anywhere}
+  .tm-row .tm-n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .tm-row button{padding:6px 10px;font-size:12.5px}
+  .tm-st{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+  .tm-st.active{background:#dcfce7;color:#166534}.tm-st.pending{background:#fef3c7;color:#92400e}.tm-st.closed{background:#e2e8f0;color:#475569}
+  .tm-code{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;font-size:14px;line-height:1.6}
+  .tm-code b.c{font-size:22px;letter-spacing:2px;user-select:all}
+  .lg-row{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+  .lg-row small{color:var(--muted);font-size:12px}
+  .lg-row .lg-o{color:var(--muted);text-decoration:line-through}
   #gate .gerr{color:#dc2626;font-size:12px;margin-top:10px;min-height:16px;font-weight:600}
   [data-theme="dark"] #gate .gerr{color:#fca5a5}
   .theme-toggle{position:relative;width:38px;height:38px;border-radius:11px;background:var(--card2);
@@ -278,6 +299,13 @@
   .pc-attbadge:hover{filter:brightness(.95)}
   [data-theme="dark"] .pc-attbadge{background:#1e3a5f;color:#93c5fd}
   .pc-histbadge{font-size:10px;padding:2px 7px;border-radius:20px;background:#dcfce7;color:#16a34a;white-space:nowrap;cursor:pointer;font-weight:700}
+  .pc-new{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 9px;margin-left:6px;background:#2563eb;color:#fff;white-space:nowrap}
+  .pc-new.wait{background:#fef3c7;color:#92400e}
+  .ib{background:var(--card);border:2px solid #2563eb;border-radius:14px;padding:12px 14px;margin-bottom:12px;color:var(--txt)}
+  .ib-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+  .ib-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);margin-top:9px}
+  .ib-r .ib-n{flex:1 1 170px;min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .ib-r .ib-n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
   .pc-histbadge:hover{filter:brightness(.95)}
   [data-theme="dark"] .pc-histbadge{background:#123a24;color:#86efac}
   .pc-costs{margin-bottom:8px}
@@ -798,6 +826,7 @@
   </div>
 </header>
 <div class="wrap">
+ <div id="inbox" role="status" aria-live="polite"></div>
  <div class="layout">
   <aside class="side">
     <div id="miniCal"></div>
@@ -847,10 +876,13 @@
     <button class="btn-ok" onclick="pullFromSheet(false);closeMenu()">🔄 ดึงข้อมูลล่าสุดจากชีท</button>
     <!-- ซ่อน 21 ก.ค. 2026: ย้ายขึ้นชีทครั้งแรกทำไปแล้ว + แถบเตือนด้านบนจะขึ้นปุ่มให้เองถ้าจำเป็น [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
     <button onclick="migrateUp();closeMenu()">📤 ย้ายข้อมูลขึ้นชีท (ครั้งแรก)</button> -->
+    <button id="mnLogin" style="display:none" onclick="showGate('','login');closeMenu()">🔑 เข้าด้วยบัญชีของฉัน</button>
+    <button id="mnTeam" style="display:none" onclick="openTeam();closeMenu()">👥 จัดการทีม</button>
+    <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
     <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
     <button onclick="exportSheet();closeMenu()">⬇️ ส่งออกชีท (Excel)</button>
     <button onclick="exportJSON();closeMenu()">⬇️ สำรอง (JSON)</button>
-    <button onclick="document.getElementById('imp').click();closeMenu()">⬆️ นำเข้า</button>
+    <button id="mnImport" onclick="document.getElementById('imp').click();closeMenu()">⬆️ นำเข้า</button>
     <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
     <!-- ซ่อน 21 ก.ค. 2026: ชีทกลาง + backup ทุกจันทร์ ทำหน้าที่นี้แทนแล้ว (ทำงานเฉพาะ Chrome บนคอม) [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
     <button class="btn-ok" onclick="connectSaveFile();closeMenu()">💾 เซฟลงไฟล์อัตโนมัติ</button> -->
@@ -859,8 +891,8 @@
     <!-- ซ่อน 21 ก.ค. 2026: ซ้ำซ้อนกับ "ล้างข้อมูลซ้ำ" ที่เก่งกว่า [โค้ดฟังก์ชันยังอยู่ครบ เอาปุ่มกลับได้โดยลบเครื่องหมายคอมเมนต์รอบบรรทัดถัดไปออก]
     <button onclick="removeDuplicates();closeMenu()">🧹 ลบรายการซ้ำ (เหมือนกันเป๊ะ)</button> -->
     <button onclick="mergeSplitBack();closeMenu()">🔗 รวม วัสดุ+ค่าแรง ที่แยกไว้กลับ</button>
-    <button onclick="autoFixDuplicates();closeMenu()">🧹 ล้างข้อมูลซ้ำ (รวมโฟลเดอร์+เก็บล่าสุด)</button>
-    <button class="danger-btn" onclick="delProject();closeMenu()">🗑 ลบทั้งโครงการ</button>
+    <button id="mnDedupe" onclick="autoFixDuplicates();closeMenu()">🧹 ล้างข้อมูลซ้ำ (รวมโฟลเดอร์+เก็บล่าสุด)</button>
+    <button id="mnDelProj" class="danger-btn" onclick="delProject();closeMenu()">🗑 ลบทั้งโครงการ</button>
   </div>
 
   <div class="hint">💡 แตะเปลี่ยน <b>สถานะ</b> / พิมพ์ <b>ราคา</b>·<b>ผู้รับเหมา</b> ในการ์ดได้เลย บันทึกอัตโนมัติ • ปุ่ม <b>▸ ถัดไป</b> เลื่อนสถานะ +1 • ลาก <b>⠿</b> ไปวางบนปฏิทินเพื่อตั้งวันตามงาน • ✏️ แก้รายละเอียด</div>
@@ -872,17 +904,18 @@
 </div>
 
 <!-- ปฏิทินใหญ่ (ขยาย) -->
-<div id="gate">
-  <div class="gbox">
-    <div class="gicon">🔒</div>
-    <h3>Construction-Tracking</h3>
-    <div class="gsub">กรอกรหัสผ่านเพื่อเข้าใช้งาน<br>เครื่องนี้จะจำไว้ ไม่ต้องกรอกซ้ำทุกครั้ง</div>
-    <input id="gateInput" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"
-      onkeydown="if(event.key==='Enter')submitGate()">
-    <button class="btn-primary" onclick="submitGate()">เข้าใช้งาน</button>
-    <div class="gerr" id="gateErr"></div>
-  </div>
-</div>
+<div id="gate"><div class="gbox" id="gateBox"></div></div>
+<div class="modal" id="teamModal"><div class="sheet" style="max-width:640px">
+  <h2>👥 จัดการทีม</h2>
+  <div id="teamBody"></div>
+  <div style="text-align:right;margin-top:14px"><button onclick="document.getElementById('teamModal').classList.remove('open')">ปิด</button></div>
+</div></div>
+<div class="modal" id="logModal" style="z-index:130"><div class="sheet" style="max-width:640px">
+  <h2>🕘 ประวัติการแก้ไข</h2>
+  <div class="fm-sub" id="logSub"></div>
+  <div id="logBody"></div>
+  <div style="text-align:right;margin-top:14px"><button onclick="document.getElementById('logModal').classList.remove('open')">ปิด</button></div>
+</div></div>
 <div id="imgLightbox" onclick="if(event.target===this)closeImgLightbox()">
   <div class="lb-bar">
     <button type="button" id="lbReload" onclick="reloadViewer()" title="โหลดใหม่ (ดูของที่เพิ่งแก้)">🔄</button>
@@ -1030,7 +1063,7 @@
             <div class="field" style="margin-bottom:10px"><label>👤 ผู้รับผิดชอบหลัก</label><input id="m_owner" list="ownerList" autocomplete="off" placeholder="พิมพ์หรือเลือกจากรายชื่อที่เคยใช้"><datalist id="ownerList"></datalist></div><div id="m_taskList"></div>
           </div>
           <div class="fm-card fm-o4">
-            <div class="fm-ct">บันทึกติดตาม / ต่อรอง <span class="fm-help">เก็บวันเวลาอัตโนมัติ</span></div>
+            <div class="fm-ct" style="display:flow-root">บันทึกติดตาม / ต่อรอง <span class="fm-help">เก็บวันเวลาอัตโนมัติ</span> <button type="button" id="mLogBtn" style="display:none;float:right;padding:5px 10px;font-size:12.5px;font-weight:600" onclick="openLog(editId)">🕘 ใครแก้อะไร</button></div>
             <div class="hist-list" id="m_histList"></div>
             <div class="hist-add">
               <textarea id="m_histText" placeholder="เช่น โทรต่อรอง เจ้า A ลดได้ 5% — วางรูปได้เลย (Ctrl+V)" onpaste="onHistPaste(event)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))addHist()"></textarea>
@@ -1248,7 +1281,7 @@ let migrateNeeded=false;
 function snapshotMap(arr){const m={};arr.forEach(r=>{if(r&&r.id)m[r.id]=JSON.stringify(r)});return m}
 function loadQ(){try{return JSON.parse(localStorage.getItem(SYNCQ_KEY)||'[]')}catch(e){return[]}}
 function saveQ(q){localStorage.setItem(SYNCQ_KEY,JSON.stringify(q))}
-function enqueue(op){const q=loadQ();q.push(op);saveQ(q)}
+function enqueue(op){const q=loadQ();q.push(op);saveQ(q);const m=getMe();try{if(m)localStorage.setItem(QOWN_KEY,JSON.stringify(m));else localStorage.removeItem(QOWN_KEY)}catch(e){}}
 
 /* ===== รหัสผ่าน (เพิ่ม 21 ก.ค. 2026) =====
  * รหัสไม่ได้ฝังในไฟล์นี้ (ไฟล์บน GitHub เป็นสาธารณะ) — ผู้ใช้พิมพ์เอง
@@ -1259,25 +1292,83 @@ const SEC_KEY=KEY+'__sec';
 function getSecret(){try{return localStorage.getItem(SEC_KEY)||''}catch(e){return''}}
 function setSecret(v){try{localStorage.setItem(SEC_KEY,v)}catch(e){}}
 function clearSecret(){try{localStorage.removeItem(SEC_KEY)}catch(e){}}
+/* ===== บัญชีรายคน (ธ.ค. 2026) =====
+ * ล็อกอินแล้วเครื่องนี้เก็บ "ตั๋วเข้าใช้" ไม่ได้เก็บรหัส; เซิร์ฟเวอร์เป็นคนลงชื่อผู้แก้
+ * ถ้ายังไม่มีบัญชี ใช้รหัสร่วมเดิมได้จนกว่าผู้ดูแลจะปิด */
+const TOK_KEY=KEY+'__tok', ME_KEY=KEY+'__me', QOWN_KEY=KEY+'__syncqOwner';
+let srv={v:0,accounts:false,legacy:true};      // เซิร์ฟเวอร์เวอร์ชันไหน / มีบัญชีหรือยัง / รหัสร่วมยังเปิดไหม
+function lsJson(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function getTok(){try{return localStorage.getItem(TOK_KEY)||''}catch(e){return''}}
+function getMe(){return getTok()?lsJson(ME_KEY):null}
+function setMe(tok,me){localStorage.setItem(TOK_KEY,tok);localStorage.setItem(ME_KEY,JSON.stringify(me));setUserName(me.name)}
+function clearTok(){try{localStorage.removeItem(TOK_KEY);localStorage.removeItem(ME_KEY)}catch(e){}}
+function cred(){const t=getTok();return t?{tok:t}:{secret:getSecret()}}
+function credKey(){return getTok()+'|'+getSecret()}
+function noteServer(j){
+  if(!j||(!j.ok&&!j.needSecret))return;
+  srv={v:Number(j.v)||0,accounts:!!j.accounts,legacy:j.v?!!j.legacy:true};
+  if(j.ok&&j.me&&getTok()){const m=getMe();if(!m||m.name!==j.me.name||m.role!==j.me.role||(m.title||'')!==(j.me.title||'')||m.uid!==j.me.uid)setMe(getTok(),j.me)}
+  renderAccount();
+}
+function isMember(){const m=getMe();return !!m&&m.role!=='admin'}      // ทีมงาน = เห็นเฉพาะงานตัวเอง (เซิร์ฟเวอร์กรองให้)
+// ล้างข้อมูลงานในเครื่องนี้ ตอนเปลี่ยนคน/ออกจากระบบ (ของจริงอยู่บนชีท) — ห้ามเรียก save() ต่อจากนี้ เพราะจะกลายเป็นสั่งลบ
+function wipeLocal(){
+  data=[];tasks=[];lastSynced={};localRev++;migrateNeeded=false;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO_KEY)}catch(e){}
+}
+function renderAccount(){
+  const mem=isMember();
+  if(mem&&mineOnly){mineOnly=false;try{localStorage.setItem('mineOnly','0')}catch(e){}}
+  const me=getMe(),on=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
+  on('mnLogin',!me&&srv.v>=7);on('mnTeam',me&&me.role==='admin');on('mnLog',srv.v>=7);
+  ['mineBtn','fOwner','mnImport','mnDedupe','mnDelProj'].forEach(id=>on(id,!mem));
+  if(mem){const fo=document.getElementById('fOwner');if(fo)fo.value=''}
+  ['m_owner','tk_owner'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=mem;e.title=mem?'เปลี่ยนผู้รับผิดชอบได้เฉพาะผู้ดูแล':''}});
+  renderUserName();
+}
 
 // เซิร์ฟเวอร์ปฏิเสธเพราะรหัสผิด/ยังไม่ใส่ → ขอรหัสใหม่
 function isAuthErr(msg){return String(msg||'').indexOf('unauthorized')>=0}
-function onAuthFail(){clearSecret();showGate('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่')}
+const AUTH_MSG={closed:'บัญชีนี้ถูกปิดแล้ว ติดต่อผู้ดูแล',expired:'กรุณาเข้าใช้งานอีกครั้ง',legacyOff:'รหัสร่วมเดิมปิดแล้ว กรุณาเข้าด้วยบัญชีของคุณ',badSecret:'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่'};
+function onAuthFail(j){
+  const had=getTok()||getSecret();
+  if(getTok())clearTok();else clearSecret();
+  if(j&&(j.reason==='closed'||j.reason==='legacyOff')&&!loadQ().length){wipeLocal();render()}
+  renderAccount();
+  showGate(had?(AUTH_MSG[j&&j.reason]||AUTH_MSG.badSecret):'');
+}
 
 async function apiWrite(payload){
-  const body=Object.assign({},payload,{secret:getSecret()});
+  const body=Object.assign({},payload,cred());
   const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   const j=await res.json();
+  // บัญชีหมดสิทธิ์จริง (เซิร์ฟเวอร์บอกเหตุผลชัด) → ให้เข้าใหม่ งานที่ค้างยังอยู่ในคิว
+  if(j&&j.needSecret&&['closed','expired','legacyOff'].includes(j.reason)){noteServer(j);onAuthFail(j);throw new Error(AUTH_MSG[j.reason])}
   if(j&&j.needSecret){throw new Error('ส่งไม่ผ่าน (เซิร์ฟเวอร์ไม่รับรหัสตอนส่งข้อมูล — มักเกิดเมื่อข้อมูลชิ้นใหญ่)')}
   if(!j||!j.ok)throw new Error((j&&j.error)||'server error');
+  if(j.skipped&&j.skipped.length){
+    pullAgain=true;
+    const names=j.skipped.map(x=>x.pkg||x.id).join(', ');
+    setTimeout(()=>alert('งานนี้ไม่ได้อยู่ในชื่อคุณแล้ว การแก้ล่าสุดจึงไม่ถูกบันทึก: '+names),0);
+  }
   return j.data;
 }
 async function apiList(){
-  const res=await fetch(API_URL+'?t='+Date.now()+'&sec='+encodeURIComponent(getSecret()),{method:'GET'});
+  const ck=credKey(),t=getTok();
+  const res=await fetch(API_URL+'?t='+Date.now()+(t?'&tok='+encodeURIComponent(t):'&sec='+encodeURIComponent(getSecret())),{method:'GET'});
   const j=await res.json();
-  if(j&&j.needSecret){onAuthFail();throw new Error('unauthorized')}
+  if(ck!==credKey())throw new Error('login changed');   // ระหว่างรอมีการเข้า/ออกระบบ → คำตอบนี้เป็นของคนก่อน ทิ้งไป
+  noteServer(j);
+  if(j&&j.needSecret){onAuthFail(j);throw new Error('unauthorized')}
   if(!j||!j.ok)throw new Error((j&&j.error)||'server error');
   return j.data;
+}
+// คำสั่งเรื่องบัญชี/ประวัติ: คืนคำตอบทั้งก้อน
+async function apiCall(payload){
+  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const j=await res.json();
+  if(!j||!j.ok)throw new Error(!j||j.needSecret?'กรุณาเข้าใช้งานอีกครั้ง':(j.error||'server error'));
+  return j;
 }
 
 // คำนวณส่วนที่เปลี่ยนเทียบกับที่อยู่บนชีท แล้วเข้าคิวส่ง (ทีละรายการ)
@@ -1328,7 +1419,7 @@ async function pullFromSheet(silent){
   try{
     const remote=normAll(await apiList());
     if(localRev!==rev0||loadQ().length||syncBusy){pullAgain=true;return}   // ระหว่างรอมีการแก้ในเครื่อง → ข้อมูลที่ได้มาเก่าแล้ว ทิ้งไป
-    if((!remote||remote.length===0)&&allRecs().length>0){// ชีทว่างแต่เครื่องมีข้อมูล = ยังไม่ได้ย้าย
+    if((!remote||remote.length===0)&&allRecs().length>0&&!isMember()){// ชีทว่างแต่เครื่องมีข้อมูล = ยังไม่ได้ย้าย
       migrateNeeded=true;setSync(navigator.onLine?'ok':'off');renderSyncBar();return;
     }
     migrateNeeded=false;
@@ -1411,44 +1502,243 @@ document.addEventListener('click',closeSyncPop);
 setInterval(()=>{try{if(loadQ().length&&!syncBusy&&navigator.onLine)flushSync()}catch(e){}},30000);
 
 
-/* ===== หน้าใส่รหัสผ่าน ===== */
-function showGate(msg){
+/* ===== หน้าเข้าใช้งาน =====
+ * shared = รหัสร่วมเดิม, login = ชื่อ+รหัสของตัวเอง, invite = ตั้งรหัสด้วยโค้ดเชิญ, admin = สร้าง/กู้บัญชีผู้ดูแล */
+let gateMode='',gateBusy=false;
+function showGate(msg,mode){
   const g=document.getElementById('gate');if(!g)return;
-  g.classList.add('on');
-  const err=document.getElementById('gateErr');if(err)err.textContent=msg||'';
-  const inp=document.getElementById('gateInput');
-  if(inp){inp.value='';setTimeout(()=>inp.focus(),80)}
+  if(!mode&&g.classList.contains('on')&&gateMode){if(msg)gateErr(msg);return}   // กำลังพิมพ์อยู่ อย่าล้างช่อง
+  gateMode=mode||(srv.accounts?'login':'shared');
+  const m=gateMode,inp=(id,label,type,ac)=>'<label for="'+id+'">'+label+'</label><input id="'+id+'" class="gtext" type="'+type+'" autocomplete="'+ac+'" onkeydown="if(event.key===\'Enter\')submitGate()">';
+  const link=(to,t)=>'<button type="button" onclick="showGate(\'\',\''+to+'\')">'+t+'</button>';
+  const T={shared:['กรอกรหัสผ่านเพื่อเข้าใช้งาน<br>เครื่องนี้จะจำไว้ ไม่ต้องกรอกซ้ำทุกครั้ง','เข้าใช้งาน'],
+    login:['เข้าด้วยบัญชีของคุณ<br>เครื่องนี้จะจำไว้ ไม่ต้องกรอกทุกครั้ง','เข้าใช้งาน'],
+    invite:['ใช้โค้ดเชิญจากผู้ดูแล แล้วตั้งรหัสของคุณเอง<br>ผู้ดูแลมองไม่เห็นรหัสนี้','บันทึกและเข้าใช้งาน'],
+    admin:['ใช้โค้ดเริ่มต้นที่ตั้งไว้ใน Apps Script<br>สำหรับเจ้าของระบบเท่านั้น','บันทึกและเข้าใช้งาน']}[m];
+  let f='';
+  if(m==='shared')f=inp('gSec','รหัสผ่าน','password','current-password');
+  if(m==='login')f=inp('gName','ชื่อผู้ใช้','text','username')+inp('gPass','รหัสของตัวเอง','password','current-password');
+  if(m==='invite')f=inp('gCode','โค้ดเชิญ (ใช้ได้ครั้งเดียว)','text','off');
+  if(m==='admin')f=inp('gCode','โค้ดเริ่มต้น','password','off')+inp('gName','ชื่อของคุณ (ให้ตรงกับชื่อผู้รับผิดชอบในงาน)','text','username');
+  if(m==='invite'||m==='admin')f+=inp('gPass','รหัสใหม่ อย่างน้อย 8 ตัว','password','new-password')+inp('gPass2','พิมพ์รหัสใหม่อีกครั้ง','password','new-password');
+  let l='';
+  if(srv.v>=7){
+    if(m!=='login'&&srv.accounts)l+=link('login','เข้าด้วยชื่อและรหัสของฉัน');
+    if(m!=='invite'&&srv.accounts)l+=link('invite','มีโค้ดเชิญ / ลืมรหัส');
+    if(m!=='admin'&&(m==='invite'||!srv.accounts))l+=link('admin','เจ้าของระบบ: ตั้งบัญชีผู้ดูแล');
+    if(m!=='shared'&&srv.legacy&&!getSecret())l+=link('shared','ใช้รหัสร่วมเดิม');
+    if(getSecret()&&!getTok()&&srv.legacy)l+='<button type="button" onclick="hideGate()">กลับไปใช้งานต่อ</button>';
+  }
+  document.getElementById('gateBox').innerHTML='<div class="gicon">🔒</div><h3>Construction-Tracking</h3><div class="gsub">'+T[0]+'</div>'+f+
+    '<button class="btn-primary" id="gateBtn" onclick="submitGate()">'+T[1]+'</button><div class="gerr" id="gateErr" role="alert"></div><div class="glinks">'+l+'</div>';
+  g.classList.add('on');gateErr(msg||'');
+  const first=g.querySelector('input');if(first)setTimeout(()=>first.focus(),80);
 }
-function hideGate(){const g=document.getElementById('gate');if(g)g.classList.remove('on')}
+function gateErr(t){const e=document.getElementById('gateErr');if(e)e.textContent=t||''}
+function hideGate(){const g=document.getElementById('gate');if(g)g.classList.remove('on');gateMode=''}
 
 async function submitGate(){
-  const inp=document.getElementById('gateInput'),err=document.getElementById('gateErr');
-  const v=(inp&&inp.value||'').trim();
-  if(!v){if(err)err.textContent='กรุณากรอกรหัสผ่าน';return}
-  if(err)err.textContent='กำลังตรวจสอบ...';
+  if(gateBusy)return;
+  const v=id=>{const e=document.getElementById(id);return e?e.value:''},m=gateMode;
+  if(m==='shared')return submitShared(v('gSec').trim());
+  const name=v('gName').trim(),pass=v('gPass'),code=v('gCode').trim();
+  if((m!=='invite'&&!name)||!pass||(m!=='login'&&!code)){gateErr('กรุณากรอกให้ครบทุกช่อง');return}
+  if(m!=='login'){
+    if(pass.length<8){gateErr('รหัสต้องยาวอย่างน้อย 8 ตัว');return}
+    if(pass!==v('gPass2')){gateErr('รหัสสองช่องไม่ตรงกัน');return}
+  }
+  const btn=document.getElementById('gateBtn');gateBusy=true;if(btn)btn.disabled=true;gateErr('กำลังตรวจสอบ...');
+  try{
+    const j=await apiCall({action:{login:'login',invite:'useInvite',admin:'setupAdmin'}[m],name,pass,code});
+    // เครื่องที่ใช้ร่วมกัน: ถ้ายังมีงานค้างส่งของคนก่อน อย่าส่งในชื่อคนใหม่โดยไม่ถาม
+    const own=lsJson(QOWN_KEY);
+    if(loadQ().length&&own&&own.uid!==j.me.uid&&!confirm('เครื่องนี้มีงานที่ยังส่งไม่สำเร็จของ "'+own.name+'"\nถ้าเข้าใช้งานต่อ งานนั้นจะถูกส่งในชื่อ "'+j.me.name+'"\n\nกด Cancel เพื่อให้ '+own.name+' เข้ามาส่งเองก่อน')){
+      apiCall({action:'logout',tok:j.tok}).catch(()=>{});gateErr('ยังไม่ได้เข้าใช้งาน ให้ '+own.name+' เข้าก่อน');return;
+    }
+    const prev=getMe();if(!prev||prev.uid!==j.me.uid)wipeLocal();   // ข้อมูลของคนก่อนต้องไม่ค้างให้คนใหม่เห็น
+    setMe(j.tok,j.me);clearSecret();srv.accounts=true;srv.v=srv.v||7;
+    hideGate();renderAccount();render();
+    pullFromSheet(true);
+  }catch(e){gateErr(e instanceof TypeError?'เชื่อมต่อไม่ได้ เช็กเน็ตแล้วลองใหม่':e.message)}
+  finally{gateBusy=false;if(btn)btn.disabled=false}
+}
+async function submitShared(v){
+  if(!v){gateErr('กรุณากรอกรหัสผ่าน');return}
+  gateBusy=true;gateErr('กำลังตรวจสอบ...');
   setSecret(v);
   try{
     await apiList();              // ยิงจริงไปถาม Apps Script ว่ารหัสนี้ผ่านไหม
-    hideGate();
-    if(err)err.textContent='';
-    pullFromSheet(true);
+    hideGate();pullFromSheet(true);
   }catch(e){
-    if(isAuthErr(e.message)){clearSecret();showGate('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่')}
-    else{hideGate();if(err)err.textContent=''}   // เน็ตมีปัญหา ไม่ใช่รหัสผิด — ให้ใช้งานต่อได้
-  }
+    if(isAuthErr(e.message))clearSecret();   // ข้อความผิดพลาดขึ้นจาก onAuthFail แล้ว
+    else hideGate();                         // เน็ตมีปัญหา ไม่ใช่รหัสผิด — ให้ใช้งานต่อได้
+  }finally{gateBusy=false}
 }
 
-function logout(){
-  if(!confirm('ออกจากระบบ?\nครั้งหน้าจะต้องกรอกรหัสผ่านใหม่\n(ข้อมูลบนชีทกลางไม่ได้ถูกลบ)'))return;
-  clearSecret();
+async function logout(){
+  const n=loadQ().length;
+  if(!confirm((n?'⚠️ ยังมีงานค้างส่ง '+n+' รายการ ควรรอให้ส่งเสร็จก่อน\n\n':'')+'ออกจากระบบ?\nครั้งหน้าจะต้องกรอกรหัสผ่านใหม่\n(ข้อมูลบนชีทกลางไม่ได้ถูกลบ)'))return;
+  const t=getTok();
+  if(t){try{await Promise.race([apiCall({action:'logout',tok:t}),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+  clearTok();clearSecret();if(!loadQ().length)wipeLocal();
   location.reload();
 }
 
 // ตอนเปิดแอป: ถ้ายังไม่เคยกรอกรหัส ให้ลองเงียบๆ ก่อน — ถ้าเซิร์ฟเวอร์ยังไม่บังคับรหัสก็ผ่านเลย
 async function initGate(){
-  if(getSecret())return;                 // เคยกรอกแล้ว ใช้ต่อได้
+  renderAccount();
+  if(getTok()||getSecret())return;       // เคยกรอกแล้ว ใช้ต่อได้
   try{ await apiList(); }                // ยังไม่ตั้งรหัสฝั่งเซิร์ฟเวอร์ → ผ่าน
-  catch(e){ if(isAuthErr(e.message))showGate(''); }
+  catch(e){}                             // ต้องใช้รหัส → onAuthFail เปิดหน้าเข้าใช้งานให้แล้ว
+}
+
+/* ===== จัดการทีม (ผู้ดูแล) ===== */
+let team=[],teamBusy=false;
+const TEAM_ST={active:'ใช้งานอยู่',pending:'รอตั้งรหัส',closed:'ปิดแล้ว'};
+function openTeam(){document.getElementById('teamModal').classList.add('open');document.getElementById('teamBody').innerHTML='<div class="hist-empty">กำลังโหลด...</div>';teamDo('teamList')}
+async function teamDo(action,more){
+  if(teamBusy)return;teamBusy=true;
+  try{
+    const j=await apiCall(Object.assign({action},more||{},cred()));
+    team=j.team||[];srv={v:j.v,accounts:j.accounts,legacy:j.legacy};renderTeam(j.invite);renderAccount();
+    if(action==='teamRename'||action==='teamTitle')pullFromSheet(true);
+  }catch(e){
+    if(team.length&&action!=='teamList')alert('ทำไม่สำเร็จ: '+e.message);
+    else document.getElementById('teamBody').innerHTML='<div class="hist-empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>';
+  }finally{teamBusy=false}
+}
+function renderTeam(inv){
+  const me=getMe()||{};
+  const wait=team.filter(u=>u.status==='pending').length;
+  document.getElementById('teamBody').innerHTML=
+    (inv?'<div class="tm-code">โค้ดของ <b>'+esc(inv.name)+'</b><br><b class="c">'+esc(inv.code)+'</b><br>ส่งให้เจ้าตัว แล้วให้กด "มีโค้ดเชิญ / ลืมรหัส" ที่หน้าเข้าใช้งาน ใช้ได้ครั้งเดียว ภายใน '+inv.days+' วัน โค้ดนี้จะไม่แสดงอีก</div>':'')+
+    team.map((u,i)=>'<div class="tm-row"><div class="tm-n">'+esc(u.name)+'<small>'+(u.title?'<b>'+esc(u.title)+'</b> · ':'')+(u.role==='admin'?'ผู้ดูแล':'ทีมงาน')+' · '+(u.last?'ใช้ล่าสุด '+esc(fmtHistTime(u.last)):'ยังไม่เคยเข้า')+'</small></div>'+
+      '<span class="tm-st '+esc(u.status)+'">'+TEAM_ST[u.status]+'</span>'+
+      '<button onclick="teamAsk('+i+',\'teamRename\')">แก้ชื่อ</button><button onclick="teamAsk('+i+',\'teamTitle\')">ตำแหน่ง</button>'+
+      (u.status==='closed'?'<button onclick="teamAsk('+i+',\'teamOpen\')">เปิดใช้อีกครั้ง</button>'
+        :'<button onclick="teamAsk('+i+',\'teamInvite\')">'+(u.status==='pending'?'ออกโค้ดเชิญใหม่':'ตั้งรหัสใหม่')+'</button>'+
+         (u.uid===me.uid?'':'<button onclick="teamAsk('+i+',\'teamClose\')">ปิดบัญชี</button>'))+'</div>').join('')+
+    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="tmName" style="flex:2 1 180px;min-width:0" placeholder="ชื่อคนใหม่ (ให้ตรงกับชื่อผู้รับผิดชอบในงาน)" aria-label="ชื่อคนใหม่" autocomplete="off"><input id="tmTitle" style="flex:1 1 130px;min-width:0" maxlength="40" placeholder="ตำแหน่ง (ไม่ใส่ก็ได้)" aria-label="ตำแหน่ง" autocomplete="off"><button class="btn-primary" onclick="teamAdd()">เพิ่มคน</button></div>'+
+    ownerCheckHtml()+
+    '<div class="tm-row" style="margin-top:14px;border:0"><div class="tm-n">รหัสร่วมเดิม<small>'+(srv.legacy?'ยังเปิดอยู่ คนที่ใช้รหัสนี้ยังเห็นงานของทุกคน ปิดเมื่อทุกคนเข้าด้วยบัญชีตัวเองแล้ว'+(wait?' (ยังรอตั้งรหัส '+wait+' คน)':''):'ปิดแล้ว ทุกคนต้องเข้าด้วยบัญชีตัวเอง')+'</small></div>'+
+    '<button onclick="teamLegacy('+(srv.legacy?'false':'true')+')">'+(srv.legacy?'ปิดรหัสร่วม':'เปิดรหัสร่วมอีกครั้ง')+'</button></div>';
+}
+// งานที่ชื่อผู้รับผิดชอบไม่ตรงกับบัญชีไหนเลย = ไม่มีทีมงานคนไหนเห็น ให้ผู้ดูแลเห็นและแก้ได้จากตรงนี้
+let orphanOwners=[];
+function ownerCheckHtml(){
+  const acc=new Set(team.map(u=>ownerKey(u.name).replace(/\s+/g,' '))),m=new Map();let none=0;
+  data.forEach(d=>{const ns=String(d.owner||'').split(/[,،]/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);if(!ns.length)none++;
+    ns.forEach(n=>{if(!acc.has(ownerKey(n)))m.set(n,(m.get(n)||0)+1)})});
+  orphanOwners=[...m.keys()];
+  if(!none&&!m.size)return '';
+  return '<div class="tm-code"><b>งานที่ทีมงานยังมองไม่เห็น</b>'+(none?'<br>ยังไม่ระบุผู้รับผิดชอบ '+none+' งาน':'')+
+    [...m].map(([n,c],i)=>'<div class="tm-row"><div class="tm-n">'+esc(n)+'<small>'+c+' งาน ชื่อนี้ไม่มีบัญชี</small></div><button onclick="ownerFix('+i+')">เปลี่ยนชื่อในงาน</button></div>').join('')+'</div>';
+}
+function ownerFix(i){
+  const from=orphanOwners[i];if(!from)return;
+  const to=(prompt('เปลี่ยน "'+from+'" ในทุกงานและทุกนัดเป็นชื่อไหน?\nชื่อบัญชีที่มี: '+team.map(u=>u.name).join(', '),'')||'').trim();
+  if(!to)return;
+  const u=team.find(x=>ownerKey(x.name)===ownerKey(to));
+  if(!u){alert('ไม่มีบัญชีชื่อ "'+to+'"');return}
+  pushUndo('ก่อนเปลี่ยนชื่อผู้รับผิดชอบ');
+  const k=ownerKey(from);
+  allRecs().forEach(d=>{const ns=String(d.owner||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+    if(ns.some(n=>ownerKey(n).replace(/\s+/g,' ')===k)){d.owner=[...new Set(ns.map(n=>ownerKey(n).replace(/\s+/g,' ')===k?u.name:n))].join(', ');touch(d)}});
+  save();render();renderTeam();
+}
+function teamAdd(){const n=document.getElementById('tmName').value.trim();if(!n){document.getElementById('tmName').focus();return}teamDo('teamAdd',{name:n,title:document.getElementById('tmTitle').value.trim()})}
+function teamAsk(i,action){
+  const u=team[i];if(!u)return;
+  if(action==='teamRename'){
+    const n=prompt('ชื่อใหม่ของ "'+u.name+'"\n(ชื่อผู้รับผิดชอบในงานจะเปลี่ยนตามให้ด้วย)',u.name);
+    if(n==null||!n.trim()||n.trim()===u.name)return;
+    return teamDo(action,{uid:u.uid,name:n.trim()});
+  }
+  if(action==='teamTitle'){
+    const t=prompt('ตำแหน่งของ "'+u.name+'"\n(แสดงใต้ชื่อเท่านั้น ไม่เกี่ยวกับสิทธิ์ เว้นว่างได้)',u.title||'');
+    if(t==null||t.trim()===(u.title||''))return;
+    return teamDo(action,{uid:u.uid,title:t.trim()});
+  }
+  const q={teamClose:'ปิดบัญชี "'+u.name+'"?\nเครื่องของคนนี้จะเข้าไม่ได้ทันที งานและประวัติเดิมยังอยู่',teamInvite:u.status==='active'?'ออกโค้ดให้ "'+u.name+'" ตั้งรหัสใหม่?\nรหัสเดิมยังใช้ได้จนกว่าจะตั้งรหัสใหม่':''}[action];
+  if(q&&!confirm(q))return;
+  teamDo(action,{uid:u.uid});
+}
+function teamLegacy(on){
+  const wait=team.filter(u=>u.status==='pending').map(u=>u.name);
+  if(!on&&!confirm('ปิดรหัสร่วมเดิม?\nเครื่องที่ยังใช้รหัสร่วมจะต้องเข้าด้วยบัญชีตัวเอง'+(wait.length?'\n\n⚠️ ยังไม่ได้ตั้งรหัส: '+wait.join(', '):'')+'\n\nเปิดกลับได้จากหน้านี้'))return;
+  teamDo('teamLegacy',{on});
+}
+
+/* ===== งานใหม่ที่มอบให้คุณ =====
+ * เซิร์ฟเวอร์ติดป้าย newFor[uid] ตอนคนอื่นมอบงานให้ กดรับทราบแล้วหายทุกเครื่อง */
+let ackBusy=false;
+function newFor(d){const me=getMe();return me&&d.newFor&&d.newFor[me.uid]||null}
+function newBadge(d){
+  if(newFor(d))return '<span class="pc-new">ใหม่</span>';
+  const me=getMe();
+  return me&&me.role==='admin'&&d.newFor&&Object.keys(d.newFor).length?'<span class="pc-new wait" title="ผู้รับผิดชอบยังไม่ได้กดรับทราบ">รอรับทราบ</span>':'';
+}
+function renderInbox(){
+  const el=document.getElementById('inbox');if(!el)return;
+  const list=data.filter(newFor).sort((a,b)=>newFor(b).t-newFor(a).t),SHOW=5;
+  el.innerHTML=!list.length?'':'<div class="ib"><div class="ib-h"><span>📥 งานใหม่ที่มอบให้คุณ ('+list.length+')</span>'+(list.length>1?'<button onclick="ackNew()">รับทราบทั้งหมด</button>':'')+'</div>'+
+    list.slice(0,SHOW).map(d=>'<div class="ib-r"><div class="ib-n">'+esc(d.pkg)+'<small>'+esc(d.project)+' · '+esc(newFor(d).by)+' มอบให้ '+esc(fmtHistTime(newFor(d).t))+'</small></div>'+
+      '<button onclick="openForm(\''+esc(d.id)+'\')">เปิดดู</button><button class="btn-primary" onclick="ackNew(\''+esc(d.id)+'\')">รับทราบ</button></div>').join('')+
+    (list.length>SHOW?'<div class="ib-r">และอีก '+(list.length-SHOW)+' งาน ดูได้จากป้าย "ใหม่" บนการ์ด</div>':'')+'</div>';
+}
+async function ackNew(id){
+  if(ackBusy)return;ackBusy=true;
+  const ids=id?[id]:data.filter(newFor).map(d=>d.id);
+  try{
+    await apiCall(Object.assign({action:'ack',ids},cred()));
+    const me=getMe();
+    data.forEach(d=>{          // เอาป้ายออกในเครื่องเลย และนับว่าตรงกับชีทแล้ว จะได้ไม่ส่งซ้ำ
+      if(!ids.includes(d.id)||!newFor(d))return;
+      const same=lastSynced[d.id]===JSON.stringify(d);
+      delete d.newFor[me.uid];if(!Object.keys(d.newFor).length)delete d.newFor;
+      if(same)lastSynced[d.id]=JSON.stringify(d);
+    });
+    localRev++;localStorage.setItem(KEY,JSON.stringify(allRecs()));render();
+  }catch(e){alert('ยังรับทราบไม่สำเร็จ: '+(e instanceof TypeError?'เชื่อมต่อไม่ได้ เช็กเน็ตแล้วลองใหม่':e.message))}
+  finally{ackBusy=false}
+}
+
+/* ===== ประวัติการแก้ไข ===== */
+const LOG_FIELD={project:'โครงการ',loc:'สถานที่',cat:'หมวด',pkg:'หัวข้องาน',status:'สถานะ',detail:'รายละเอียด',boqMat:'BOQ วัสดุ',boqLab:'BOQ ค่าแรง',priceMat:'ราคาวัสดุ',priceLab:'ราคาค่าแรง',
+  winner:'ผู้รับเหมาที่เลือก',winnerLab:'ผู้รับเหมาค่าแรงที่เลือก',invited:'Supplier ที่เชิญ',replied:'Supplier ที่ตอบกลับ',invitedLab:'ผรม.ค่าแรงที่เชิญ',repliedLab:'ผรม.ค่าแรงที่ตอบกลับ',reason:'เหตุผลที่เลือก',
+  appdate:'วันที่อนุมัติ',po:'PO / สัญญา',start:'วันเริ่มงาน',end:'วันแล้วเสร็จ',followup:'วันนัด',followupNote:'นัดเพื่ออะไร',owner:'ผู้รับผิดชอบ',note:'หมายเหตุ',buildings:'อาคาร',attachments:'ไฟล์แนบ',history:'บันทึกติดตาม',time:'เวลา',place:'สถานที่',ttype:'ประเภทนัด',linkId:'งานที่ผูก'};
+function logVal(l,v){
+  if(v==='')return 'ว่าง';
+  if(l.f==='status')return l.task?(+v>=10?'เสร็จ':'ยังไม่เสร็จ'):(STATUSES[+v]||v);
+  if(/^(boq|price)/.test(l.f)&&!isNaN(v))return dispNum(v);
+  if(DATE_FIELDS.includes(l.f))return fmtDate(v)||v;
+  return v;
+}
+function logLine(l,one){
+  const what='<b>'+esc(l.k||'')+'</b>'+(l.p?' <small>'+esc(l.p)+'</small>':'');
+  let t='';
+  if(l.a==='add')t=(l.task?'เพิ่มนัด ':'เพิ่มงาน ')+what;
+  else if(l.a==='del')t=(l.task?'ลบนัด ':'ลบงาน ')+what;
+  else if(l.a==='all')t='แทนที่ข้อมูลทั้งหมด '+esc(l.s||'');
+  else if(l.a==='sys')t=esc(l.s||'');
+  else{
+    t=(one?'':what+'<br>')+esc(LOG_FIELD[l.f]||l.f)+': ';
+    if(l.f==='attachments'||l.f==='history')t+=l.o===''?'เพิ่ม '+esc(l.n):'ลบ <span class="lg-o">'+esc(l.o)+'</span>';
+    else t+='<span class="lg-o">'+esc(logVal(l,l.o))+'</span> → '+esc(logVal(l,l.n));
+  }
+  return '<div class="lg-row"><small>'+esc(fmtHistTime(l.t))+'</small> <b>'+esc(l.by)+'</b><br>'+t+'</div>';
+}
+let logReq=0;
+async function openLog(id){
+  const my=++logReq,box=document.getElementById('logBody'),d=id&&allRecs().find(x=>x.id===id);
+  document.getElementById('logModal').classList.add('open');
+  document.getElementById('logSub').textContent=d?(d.project+' / '+d.pkg):'ล่าสุด 200 รายการ ทุกโครงการ';
+  box.innerHTML='<div class="hist-empty">กำลังโหลด...</div>';
+  try{
+    const j=await apiCall(Object.assign({action:'log',id:id||''},cred()));
+    if(my!==logReq)return;
+    box.innerHTML=j.log.length?j.log.map(l=>logLine(l,!!id)).join(''):'<div class="hist-empty">ยังไม่มีการแก้ไขตั้งแต่เริ่มใช้ระบบนี้</div>';
+  }catch(e){if(my===logReq)box.innerHTML='<div class="hist-empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'}
 }
 
 function initSync(){
@@ -1827,7 +2117,7 @@ function renderFolders(){
   list.innerHTML=cards+addCard;
 }
 function render(){
-  refreshProjectFilters();
+  refreshProjectFilters();renderInbox();
   renderTaskBox();
   if(document.getElementById('taskListModal')&&document.getElementById('taskListModal').classList.contains('open'))renderTaskList();
   if(folderView()){
@@ -1853,7 +2143,7 @@ function render(){
    <div class="pkgcard cL-${d.cat} ${d.status>=10?'done':(d.status===0?'notstarted':'')}">
      <div class="pc-top">
        <div style="min-width:0">
-         <div class="pc-proj">${esc(d.project)}</div>
+         <div class="pc-proj">${esc(d.project)}${newBadge(d)}</div>
          ${String(d.detail||'').trim()?`<div class="pc-pkgsm">📂 ${esc(d.pkg)}</div><div class="pc-name pc-name-det" title="${esc(d.detail)}">${esc(String(d.detail).trim())}</div>`:`<div class="pc-name">${esc(d.pkg)}</div>`}
        </div>
        <div style="display:flex;align-items:center;gap:5px;white-space:nowrap">
@@ -2897,6 +3187,7 @@ function delProject(){
 }
 
 function renameProject(oldName){
+  if(isMember()){alert('เปลี่ยนชื่อโครงการได้เฉพาะผู้ดูแล เพราะมีงานของคนอื่นอยู่ด้วย');return}
   const input=prompt('แก้ชื่อโครงการ:',oldName);
   if(input==null)return;
   const newName=input.trim();
@@ -2923,6 +3214,7 @@ function openForm(id,preset){
   editId=id||null;
   document.getElementById('mTitle').textContent=id?'แก้ไข หัวข้องาน':'เพิ่ม หัวข้องาน';
   document.getElementById('mDel').style.display=id?'':'none';
+  document.getElementById('mLogBtn').style.display=(id&&srv.v>=7)?'':'none';
   const d=id?data.find(x=>x.id===id):{};
   const g=(k,def='')=>d[k]!=null?d[k]:def;
   m_project.value=g('project',fProject.value||'');
@@ -2995,9 +3287,13 @@ function renderUserName(){
   const n=getUserName();
   el.textContent=n||'ตั้งชื่อผู้ใช้';
   const role=el.parentElement&&el.parentElement.querySelector('.usr-role');
-  if(role)role.textContent=n?'กดเพื่อเปลี่ยนชื่อ':'กดเพื่อตั้งชื่อ';
+  const me=getMe();
+  if(role)role.textContent=me?(me.title||(me.role==='admin'?'ผู้ดูแล':'ทีมงาน')):(srv.accounts?'กดเพื่อเข้าบัญชี':(n?'กดเพื่อเปลี่ยนชื่อ':'กดเพื่อตั้งชื่อ'));
 }
 function changeUserName(){
+  const me=getMe();
+  if(me){if(me.role==='admin')openTeam();else alert('เข้าใช้งานในชื่อ "'+me.name+'"\nถ้าต้องการแก้ชื่อหรือตั้งรหัสใหม่ ให้แจ้งผู้ดูแล');return}
+  if(srv.accounts){showGate('','login');return}
   const cur=getUserName();
   const v=prompt('ชื่อผู้ใช้ของคุณ (จะติดกับบันทึกติดตามว่าใครเขียน):',cur);
   if(v==null)return;
@@ -3053,7 +3349,7 @@ function addHist(){
 function driveDelete(id){
   if(!id)return;
   try{fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({action:'deleteFile',secret:getSecret(),fileId:id})})}catch(e){}
+    body:JSON.stringify({action:'deleteFile',...cred(),fileId:id})})}catch(e){}
 }
 function delHist(i){
   const h=formHistory[i];if(!h)return;
@@ -3251,7 +3547,7 @@ async function uploadDrive(file,statusEl){
   if(statusEl)statusEl.textContent='กำลังอัปโหลด '+file.name+' …';
   const b64=await readB64(file);
   const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({action:'uploadFile',secret:getSecret(),name:file.name,mime:file.type||'application/octet-stream',dataB64:b64})});
+    body:JSON.stringify({action:'uploadFile',...cred(),name:file.name,mime:file.type||'application/octet-stream',dataB64:b64})});
   const j=await res.json();
   if(j&&j.needSecret){throw new Error('อัปไฟล์ไม่ผ่าน (เซิร์ฟเวอร์ไม่รับรหัส — ไฟล์อาจใหญ่เกิน)')}
   if(!j||!j.ok||!j.file)throw new Error((j&&j.error)||'อัปโหลดไม่สำเร็จ');
@@ -3266,15 +3562,14 @@ async function uploadOne(file){
     renderAttachList();
   }catch(e){
     if(st)st.textContent='';
-    if(isAuthErr(e.message))showGate('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่');
-    else alert('อัปโหลด "'+file.name+'" ไม่สำเร็จ: '+e.message);
+    alert('อัปโหลด "'+file.name+'" ไม่สำเร็จ: '+e.message);
   }
 }
 async function removeAttach(i){
   const a=formAttachments[i];if(!a)return;
   if(!confirm('เอาไฟล์ "'+a.name+'" ออก?\nไฟล์จะถูกย้ายลงถังขยะ Drive (กู้คืนได้ 30 วัน)'))return;
   if(a.id){try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({action:'deleteFile',secret:getSecret(),fileId:a.id})})}catch(e){}}
+    body:JSON.stringify({action:'deleteFile',...cred(),fileId:a.id})})}catch(e){}}
   formAttachments.splice(i,1);renderAttachList();
 }
 function saveForm(){
@@ -3427,6 +3722,7 @@ function seedDemo(){
 
 ['fProject','fBuilding','fCat','fStatus','fOwner','fSearch','fSort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeForm()});
+['teamModal','logModal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('open')}));
 document.getElementById('calModal').addEventListener('click',e=>{if(e.target.id==='calModal')e.currentTarget.classList.remove('open')});
 document.getElementById('apptModal').addEventListener('click',e=>{if(e.target.id==='apptModal')e.currentTarget.classList.remove('open')});
 document.getElementById('apptDoneModal').addEventListener('click',e=>{if(e.target.id==='apptDoneModal')e.currentTarget.classList.remove('open')});
@@ -3435,7 +3731,7 @@ function updateBackupBar(){
   // (ปุ่ม "⬇️ สำรอง (JSON)" ยังอยู่ในเมนู ☰ ถ้าอยากเซฟเอง)
   const b=document.getElementById('backupBar');if(b)b.style.display='none';
 }
-initSelects();render();notifyDue();setTimeout(checkReminders,1500);updateBackupBar();initSaveFile();syncThemeBtn();initSync();initGate();renderUserName();
+initSelects();render();notifyDue();setTimeout(checkReminders,1500);updateBackupBar();initSaveFile();syncThemeBtn();initSync();initGate();
 try{const mb=document.getElementById('mineBtn');if(mb)mb.classList.toggle('on',mineOnly)}catch(e){}
 try{document.querySelectorAll('input,textarea').forEach(el=>{if(el.type!=='checkbox'&&el.type!=='date'&&el.type!=='file')el.setAttribute('autocomplete','off')})}catch(e){}
 </script>
