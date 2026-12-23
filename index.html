@@ -715,6 +715,19 @@
   #cheer:empty{display:none}#cheer.out{opacity:0}
   #cheer i{font-style:normal;font-size:28px}#cheer b{display:block;font-size:15px}#cheer em{font-style:normal;color:#15803d;font-weight:700}
   @media (prefers-reduced-motion:reduce){.bld .pop{animation:none}}
+  /* กันแก้ทับกัน: หน้าต่างให้เลือก + ข้อความรวมให้แล้ว */
+  #confModal{z-index:120;align-items:center}
+  .cf{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:12px}
+  .cf-h{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--txt)}
+  .cf-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cf-2 button{font:inherit;text-align:left;padding:12px;border-radius:12px;min-height:74px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  .cf-2 button small{display:block;font-size:12.5px;margin-bottom:6px;color:var(--muted)}
+  .cf-2 button b{display:block;font-size:17px;line-height:1.35}.cf-2 button b.s{font-size:14px;font-weight:600}
+  .cf-2 button b em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--muted);display:block}
+  .cf-both{width:100%;margin-top:8px;padding:10px;min-height:42px}
+  #mergeToast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9402;width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box;
+    background:#fff;color:#1e293b;border:1px solid #bfdbfe;border-radius:14px;padding:12px 16px;box-shadow:0 16px 40px rgba(15,23,42,.28);font-size:13.5px;line-height:1.5;pointer-events:none}
+  #mergeToast:empty{display:none}
   /* รายละเอียด Dashboard: หมวดเป็นวงแหวน อาคารเป็นตึกเล็ก */
   .dc-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
   .dc-cat{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;min-width:0}
@@ -957,6 +970,7 @@
     <button id="mnTeam" style="display:none" onclick="openTeam();closeMenu()">👥 จัดการทีม</button>
     <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
     <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
+    <button id="mnReport" onclick="closeMenu();openReport()">📄 รายงานผู้บริหาร</button>
     <button onclick="exportSheet();closeMenu()">⬇️ ส่งออก Excel</button>
     <button id="mnImport" onclick="document.getElementById('imp').click();closeMenu()" title="ใส่ BOQ โครงการใหม่ หรือไฟล์สำรอง">⬆️ นำเข้า BOQ / ข้อมูล</button>
     <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
@@ -1093,6 +1107,8 @@
 
 <div id="remindHost" aria-live="polite"></div>
 <div id="cheer" role="status" aria-live="polite"></div>
+<div id="mergeToast" role="status" aria-live="polite"></div>
+<div class="modal" id="confModal" role="dialog" aria-modal="true" aria-labelledby="confTitle"><div class="sheet" style="max-width:520px" id="confBox"></div></div>
 <div id="palPop" onclick="event.stopPropagation()"></div>
 <!-- ===== นัด/งานย่อย: รายการทั้งหมด ===== -->
 <div class="modal" id="taskListModal"><div class="sheet" style="max-width:760px">
@@ -1322,7 +1338,7 @@ const PKGS = {
 };
 const KEY="constructProcureTracker_v1";
 
-let editId = null;
+let editId = null, formOpen = null, taskOpen = null;   // *Open = ค่าตอนเปิดฟอร์ม ใช้หาว่าผู้ใช้แก้ช่องไหนจริง
 
 /* ===== แก้บัค "วันเพี้ยน" (21 ก.ค. 2026) =====
  * อาการ: Agenda โชว์วันเป็น 2026-07-20T17:00:00.000Z และงานหายจากตารางปฏิทิน
@@ -1445,13 +1461,14 @@ function isMember(){const m=getMe();return !!m&&m.role!=='admin'}      // ที
 function wipeLocal(){
   data=[];tasks=[];lastSynced={};localRev++;migrateNeeded=false;
   try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO_KEY)}catch(e){}
+  saveConf([]);renderConf();
 }
 function renderAccount(){
   const mem=isMember();
   if(mem&&mineOnly){mineOnly=false;try{localStorage.setItem('mineOnly','0')}catch(e){}}
   const me=getMe(),on=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
   on('mnLogin',!me&&srv.v>=7);on('mnTeam',me&&me.role==='admin');on('mnLog',srv.v>=7);
-  ['mineBtn','fOwner','mnImport','mnBackup'].forEach(id=>on(id,!mem));
+  ['mineBtn','fOwner','mnImport','mnBackup','mnReport'].forEach(id=>on(id,!mem));
   if(mem){const fo=document.getElementById('fOwner');if(fo)fo.value=''}
   ['m_owner','tk_owner'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=mem;e.title=mem?'เปลี่ยนผู้รับผิดชอบได้เฉพาะผู้ดูแล':''}});
   renderUserName();syncBbar();
@@ -1481,6 +1498,7 @@ async function apiWrite(payload){
     const names=j.skipped.map(x=>x.pkg||x.id).join(', ');
     setTimeout(()=>alert('งานนี้ไม่ได้อยู่ในชื่อคุณแล้ว การแก้ล่าสุดจึงไม่ถูกบันทึก: '+names),0);
   }
+  noteMerge(payload,j);
   return j.data;
 }
 async function apiList(){
@@ -1501,6 +1519,124 @@ async function apiCall(payload){
   return j;
 }
 
+/* ===== กันแก้ทับกันทีละช่อง (ธ.ค. 2026, คู่กับ Apps Script เวอร์ชัน 8) =====
+ * ส่ง "ค่าเดิมที่เห็นตอนแก้" ไปกับทุกช่องที่แก้ (bases) เซิร์ฟเวอร์จึงรู้ว่ามีคนแก้แทรกหรือไม่
+ *   คนละช่อง → รวมให้เอง / ช่องเดียวกันคนละค่า → ชีทเก็บของคนแรกไว้ แล้วถามที่เครื่องนี้ / งานถูกลบ → ถามก่อนกู้กลับ
+ * เรื่องที่ยังไม่ได้เลือกเก็บไว้ในเครื่อง ปิดเว็บแล้วเปิดใหม่ก็ยังถาม
+ */
+const CONF_KEY=KEY+'__conf', NO_BASE={id:1,kind:1,by:1,upd:1,history:1,histDel:1,newFor:1,boq:1,price:1};
+const FIELD_SETS=[['winner','priceMat'],['winnerLab','priceLab'],['invited','replied'],['invitedLab','repliedLab'],['followup','time']];   // ต้องตรงกับ MERGE_GROUPS ใน Apps Script
+let editBase={};          // id -> {ช่อง: ค่าตอนเปิดฟอร์ม} ใช้ครั้งเดียวตอนส่ง (ระหว่างเปิดฟอร์มอาจมีข้อมูลใหม่เข้ามาแล้ว)
+function cmpVal(v){
+  if(v==null)return '';
+  if(Array.isArray(v))return v.map(x=>x&&typeof x==='object'?JSON.stringify(x):String(x)).join(', ');
+  return typeof v==='object'?JSON.stringify(v):String(v).trim();
+}
+// ช่องที่ต่างจากบนชีท → {ช่อง: ค่าเดิม}
+function baseOf(rec){
+  const last=JSON.parse(lastSynced[rec.id]),eb=editBase[rec.id]||{},b={};
+  new Set([...Object.keys(last),...Object.keys(rec)]).forEach(k=>{
+    if(NO_BASE[k]||cmpVal(last[k])===cmpVal(rec[k]))return;
+    const v=k in eb?eb[k]:last[k];b[k]=v==null?'':v;
+  });
+  return b;
+}
+// เอาเฉพาะช่องที่ผู้ใช้แก้ในฟอร์ม ไปใส่บนข้อมูลล่าสุดของงานนั้น  open={orig: งานตอนเปิดฟอร์ม, view: ค่าที่ฟอร์มอ่านได้ตอนเปิด}
+function applyForm(cur,open,now){
+  const rec=Object.assign({},cur),b=editBase[cur.id]={};
+  for(const k in now){
+    if(NO_BASE[k]||cmpVal(now[k])===cmpVal(open.view[k]))continue;
+    rec[k]=now[k];b[k]=open.orig[k]==null?'':open.orig[k];
+  }
+  // ช่องที่ต้องเลือกเป็นชุด: ถ้าชนกัน ให้ส่งทั้งชุดตามที่เห็นในฟอร์ม ไม่ผสมกับของคนอื่น (วันกับเวลานัด แค่แก้อันใดอันหนึ่งก็นับ)
+  FIELD_SETS.forEach(g=>{
+    const old=k=>open.orig[k]==null?'':open.orig[k],moved=k=>cmpVal(cur[k])!==cmpVal(old(k));
+    if(g.some(k=>k in b&&(g[1]==='time'||(moved(k)&&cmpVal(cur[k])!==cmpVal(now[k])))))g.forEach(k=>{if(k in now&&!(k in b)&&moved(k)){rec[k]=now[k];b[k]=old(k)}});
+  });
+  return rec;
+}
+function loadConf(){return lsJson(CONF_KEY)||[]}
+function saveConf(l){try{if(l.length)localStorage.setItem(CONF_KEY,JSON.stringify(l));else localStorage.removeItem(CONF_KEY)}catch(e){}}
+function findRec(id){return allRecs().find(x=>x.id===id)}
+function removeRec(id){data=data.filter(x=>x.id!==id);tasks=tasks.filter(x=>x.id!==id);delete lastSynced[id]}
+function saveLocalOnly(){localRev++;localStorage.setItem(KEY,JSON.stringify(allRecs()))}   // ค่าตรงกับชีทแล้ว ไม่ต้องส่ง
+// ใส่ค่าของบนชีทลงในเครื่อง และนับว่าตรงกับชีทแล้ว
+function takeSheet(rec,vals){
+  const same=lastSynced[rec.id]===JSON.stringify(rec);
+  Object.assign(rec,vals);if(!isTask(rec))recomputeTotals(rec);
+  if(same||!lastSynced[rec.id])lastSynced[rec.id]=JSON.stringify(rec);
+  else{const l=JSON.parse(lastSynced[rec.id]);Object.assign(l,vals);if(!isTask(l))recomputeTotals(l);lastSynced[rec.id]=JSON.stringify(l)}
+}
+function noteMerge(payload,j){
+  const conf=j.conflicts||[],gone=j.gone||[],merged=j.merged||[];
+  if(merged.length){pullAgain=true;showMerged(merged)}
+  if(!conf.length&&!gone.length)return;
+  pullAgain=true;
+  let list=loadConf();
+  conf.forEach(c=>{
+    const rec=findRec(c.id);if(!rec)return;
+    const vals={};for(const k in c.m)if(cmpVal(rec[k])===cmpVal(c.m[k]))vals[k]=c.c[k];   // แก้ต่อไปแล้ว = มีอีกคำสั่งรอส่งอยู่
+    takeSheet(rec,vals);
+    list=list.filter(x=>x.id!==c.id||x.gone||!Object.keys(x.m).some(k=>k in c.m));list.push(c);
+  });
+  gone.forEach(g=>{
+    const rec=findRec(g.id)||(payload.records||[]).find(x=>x.id===g.id);if(!rec)return;
+    list=list.filter(x=>x.id!==g.id);list.push(Object.assign({gone:1,rec:JSON.parse(JSON.stringify(rec)),m:{}},g));removeRec(g.id);
+  });
+  saveConf(list);saveLocalOnly();render();
+}
+let mergeT=0;
+function showMerged(list){
+  const other=list.map(m=>Object.assign({},m,{by:m.by.filter(n=>n!==getUserName())})).filter(m=>m.by.length);if(!other.length)return;
+  const el=document.getElementById('mergeToast');
+  el.innerHTML='<b>รวมกับที่ '+esc([...new Set(other.flatMap(m=>m.by))].join(', '))+' แก้ไว้แล้ว</b><br>'+other.slice(0,3).map(m=>esc(m.pkg)+': '+esc(m.f.map(f=>LOG_FIELD[f]||f).join(', '))).join('<br>');
+  clearTimeout(mergeT);mergeT=setTimeout(()=>{el.innerHTML=''},6000);
+}
+const CONF_BOTH=['detail','note','reason'];
+function confVals(c,o){
+  const ks=Object.keys(o);
+  return ks.map(k=>{const v=Array.isArray(o[k])?o[k].map(x=>x&&x.name||cmpVal(x)).join(', '):cmpVal(o[k]),t=logVal({f:k,task:c.task},v);
+    return '<b'+(String(t).length>24?' class="s"':'')+'>'+(ks.length>1?'<em>'+esc(LOG_FIELD[k]||k)+'</em>':'')+esc(t)+'</b>'}).join('');
+}
+// ถามทีละงาน กดครั้งเดียวต่อช่อง; ถ้ากำลังกรอกฟอร์มอยู่ รอปิดฟอร์มก่อน
+function renderConf(){
+  const m=document.getElementById('confModal');if(!m)return;
+  let list=loadConf();
+  const keep=list.filter(c=>{if(c.gone)return !findRec(c.id);const rec=findRec(c.id);if(!rec)return false;
+    for(const k in c.c)c.c[k]=rec[k]==null?'':rec[k];                       // ค่าบนชีทอาจเปลี่ยนไปอีกแล้ว
+    return Object.keys(c.m).some(k=>cmpVal(c.m[k])!==cmpVal(c.c[k]))});
+  if(keep.length!==list.length)saveConf(keep);
+  list=keep;
+  if(!list.length){m.classList.remove('open');return}
+  if(['modal','taskModal'].some(i=>document.getElementById(i).classList.contains('open'))||document.getElementById('gate').classList.contains('on'))return;
+  const id=list[0].id,mine=list.map((c,i)=>[c,i]).filter(x=>x[0].id===id),c0=list[0];
+  const who=c=>c.me?'คุณ (จากอีกเครื่อง)':c.by==='รหัสร่วมเดิม'?'คนที่ใช้รหัสร่วม':(c.by||'อีกคน'),at=c=>{if(!c.t)return '';const d=new Date(c.t),n=new Date();return d.toDateString()===n.toDateString()?' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):' · '+fmtHistTime(c.t)};
+  const head=(t,p)=>'<h2 id="confTitle" style="font-size:18px;margin-bottom:4px">'+t+'</h2><div style="font-size:13.5px;color:var(--muted)">'+p+'</div>';
+  const box=document.getElementById('confBox');
+  if(c0.gone)box.innerHTML=head('งานนี้ถูกลบไปแล้ว',esc((c0.rec.project?c0.rec.project+' / ':'')+c0.rec.pkg)+'<br>'+(c0.by||c0.me?esc(who(c0))+' ลบ'+esc(at(c0)):'มีคนลบ')+' ระหว่างที่คุณกำลังแก้')+
+    '<div class="cf"><div class="cf-2"><button class="cf-theirs" onclick="confPick(0,\'theirs\')"><b>ลบตามเดิม</b></button><button class="cf-mine" onclick="confPick(0,\'mine\')"><b>กู้กลับ</b><small style="margin:4px 0 0">พร้อมที่ฉันเพิ่งแก้</small></button></div></div>';
+  else box.innerHTML=head('แก้ช่องเดียวกันพร้อมกัน',esc((c0.project?c0.project+' / ':'')+c0.pkg)+'<br>จะใช้ค่าไหน กดเลือกได้เลย (ช่องอื่นที่คุณแก้บันทึกให้แล้ว)')+
+    mine.map(([c,i])=>'<div class="cf"><div class="cf-h">'+esc(Object.keys(c.m).map(k=>LOG_FIELD[k]||k).join(' + '))+'</div><div class="cf-2">'+
+      '<button class="cf-theirs" onclick="confPick('+i+',\'theirs\')"><small>ของ '+esc(who(c))+esc(at(c))+'<br>ใช้อยู่ตอนนี้</small>'+confVals(c,c.c)+'</button>'+
+      '<button class="cf-mine" onclick="confPick('+i+',\'mine\')"><small>ของฉัน<br>ยังไม่ได้ใช้</small>'+confVals(c,c.m)+'</button></div>'+
+      (Object.keys(c.m).length===1&&CONF_BOTH.includes(Object.keys(c.m)[0])&&cmpVal(Object.values(c.c)[0])&&cmpVal(Object.values(c.m)[0])?'<button class="cf-both" onclick="confPick('+i+',\'both\')">เก็บทั้งสองข้อความ</button>':'')+'</div>').join('');
+  m.classList.add('open');
+}
+function confPick(i,how){
+  const list=loadConf(),c=list[i];if(!c)return;
+  list.splice(i,1);saveConf(list);
+  if(c.gone){
+    if(how==='mine'&&!findRec(c.id)){delete c.rec.newFor;(isTask(c.rec)?tasks:data).push(c.rec);save()}
+  }else{
+    const rec=findRec(c.id);
+    if(rec&&how!=='theirs'){
+      for(const k in c.m)rec[k]=how==='both'?cmpVal(rec[k])+' / '+cmpVal(c.m[k]):c.m[k];
+      if(!isTask(rec))recomputeTotals(rec);touch(rec);save();
+    }
+  }
+  render();renderConf();
+}
+
 // คำนวณส่วนที่เปลี่ยนเทียบกับที่อยู่บนชีท แล้วเข้าคิวส่ง (ทีละรายการ)
 function syncDiff(){
   if(!API_URL)return;
@@ -1513,11 +1649,12 @@ function syncDiff(){
   if(ups.length){
     // แบ่งส่งทีละก้อนเล็ก (≤ ~250KB/ครั้ง) กัน payload ใหญ่เกินจนเซิร์ฟเวอร์รับไม่ครบ
     let batch=[],sz=0;const MAXB=250000;
-    const flush=()=>{if(batch.length){enqueue({action:'upsert',records:batch});batch=[];sz=0;}};
+    const flush=()=>{if(batch.length){const bases={};batch.forEach(r=>{if(lastSynced[r.id])bases[r.id]=baseOf(r)});enqueue({action:'upsert',m:1,records:batch,bases});batch=[];sz=0;}};
     ups.forEach(r=>{const n=JSON.stringify(r).length;if(batch.length&&sz+n>MAXB)flush();batch.push(r);sz+=n;});
     flush();
   }
   if(dels.length){for(let i=0;i<dels.length;i+=50)enqueue({action:'delete',ids:dels.slice(i,i+50)});}
+  editBase={};
   lastSynced=cur;                         // มองแง่ดี: ถือว่าจะส่งสำเร็จ (คิว retry ถ้าพลาด)
   if(ups.length||dels.length)flushSync();
 }
@@ -1537,7 +1674,7 @@ async function flushSync(){
     lastSyncError='';setSyncFailSince(0);setSync('ok');
     if(pullAgain){pullAgain=false;setTimeout(()=>pullFromSheet(true),800)}
   }catch(e){lastSyncError=(e&&e.message)||String(e);console.error('sync fail:',e);if(!getSyncFailSince())setSyncFailSince(Date.now());setSync('err')}
-  finally{syncBusy=false;renderSyncBar()}
+  finally{syncBusy=false;renderSyncBar();renderConf()}
 }
 
 // ดึงข้อมูลล่าสุดจากชีท (เห็นสิ่งที่คนอื่นแก้)
@@ -1875,6 +2012,7 @@ function initSync(){
   if(!API_URL){return}
   lastSynced=snapshotMap(allRecs());   // กันไม่ให้ save แรกส่งซ้ำทั้งชุด
   renderSyncBar();
+  renderConf();
   pullFromSheet(true);
 }
 
@@ -2542,26 +2680,29 @@ function openTask(id,preset){
   document.getElementById('tk_done').checked=!!(t&&t.status>=10);
   document.getElementById('tk_del').style.visibility=t?'visible':'hidden';
   syncThaiDates(['tk_date']);
+  taskOpen=t?{orig:JSON.parse(JSON.stringify(t)),view:readTask()}:null;
   if(typeof fillOwnerList==='function')fillOwnerList();
   document.getElementById('taskModal').classList.add('open');
   setTimeout(()=>{try{document.getElementById('tk_title').focus()}catch(e){}},50);
 }
-function closeTask(){document.getElementById('taskModal').classList.remove('open');taskEditId=null;}
+function closeTask(){document.getElementById('taskModal').classList.remove('open');taskEditId=null;renderConf();}
+function readTask(){
+  const v=id=>document.getElementById(id).value;
+  return {cat:'',pkg:v('tk_title').trim(),ttype:v('tk_type'),followup:toYMD(v('tk_date')),time:v('tk_time'),place:v('tk_place').trim(),
+    owner:v('tk_owner').split(/[,،]/).map(s=>s.trim()).filter(Boolean).join(', '),project:v('tk_project').trim(),linkId:v('tk_link'),
+    note:v('tk_note').trim(),status:document.getElementById('tk_done').checked?10:0};
+}
 function saveTask(){
   const title=document.getElementById('tk_title').value.trim();
   const date=toYMD(document.getElementById('tk_date').value);
   if(!title){alert('กรุณาใส่ “เรื่อง”');document.getElementById('tk_title').focus();return}
   if(!date){alert('กรุณาใส่ “วันที่”');return}
   const old=taskEditId?tasks.find(x=>x.id===taskEditId):null;
-  const owner=document.getElementById('tk_owner').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean).join(', ');
-  const rec=Object.assign({},old||{},{
-    id:old?old.id:uid(), kind:'task', cat:'', pkg:title,
-    ttype:document.getElementById('tk_type').value, followup:date, time:document.getElementById('tk_time').value,
-    place:document.getElementById('tk_place').value.trim(), owner:owner,
-    project:document.getElementById('tk_project').value.trim(), linkId:document.getElementById('tk_link').value,
-    note:document.getElementById('tk_note').value.trim(), status:document.getElementById('tk_done').checked?10:0,
-    by:old?(old.by||''):(getUserName()||''), upd:Date.now()
-  });
+  const rec=taskEditId?applyForm(old||taskOpen.orig,taskOpen,readTask()):Object.assign({id:uid(),kind:'task',by:getUserName()||''},readTask());
+  rec.upd=Date.now();
+  if(taskEditId&&!old){   // นัดถูกลบไประหว่างเปิดฟอร์ม
+    delete editBase[rec.id];saveConf(loadConf().filter(x=>x.id!==rec.id).concat({gone:1,id:rec.id,rec,m:{},by:'',t:0}));closeTask();return;
+  }
   if(rec.status>=10&&!(old&&old.status>=10))logTaskToPkg(rec);
   if(old)tasks=tasks.map(x=>x.id===old.id?rec:x);else tasks.push(rec);
   save();closeTask();render();renderFormTasks();
@@ -3473,6 +3614,7 @@ function openForm(id,preset){
   const e1=document.getElementById('fmErr1');if(e1)e1.style.display='none';
   syncThaiDates(['m_appdate','m_start','m_end','m_followup']);
   updateFormStatusBadge();showFormTab(1);
+  formOpen=id?{orig:JSON.parse(JSON.stringify(d)),view:readForm()}:null;
   document.getElementById('modal').classList.add('open');
 }
 // กด 🏆 ที่แถว Supplier เพื่อเลือก/ยกเลิกเป็นผู้รับเหมาที่เลือก แทนการพิมพ์ชื่อซ้ำ
@@ -3504,7 +3646,7 @@ function refreshWinnerHighlight(){
   }
   document.getElementById('m_labwinnerLbl').textContent=wl?('— เลือก: 🏆 '+wl):'';
 }
-function closeForm(){document.getElementById('modal').classList.remove('open')}
+function closeForm(){document.getElementById('modal').classList.remove('open');renderConf()}
 
 /* ===== แนบไฟล์ (เก็บไฟล์จริงบน Google Drive ผ่าน Apps Script) ===== */
 /* ===== ชื่อผู้ใช้ในเครื่อง (ปูทางระบบแอคเคาท์อนาคต) 30 ก.ค. 2026 =====
@@ -3804,27 +3946,165 @@ async function removeAttach(i){
     body:JSON.stringify({action:'deleteFile',...cred(),fileId:a.id})})}catch(e){}}
   formAttachments.splice(i,1);renderAttachList();
 }
-function saveForm(){
-  if(!m_project.value.trim()||!m_pkg.value.trim()){alert('กรุณากรอกโครงการ และ หัวข้องาน');showFormTab(1);const e=document.getElementById('fmErr1');if(e)e.style.display='inline-block';return}
+function readForm(){
   const invited=[1,2,3,4,5].map(k=>document.getElementById('m_inv'+k).value.trim()).filter(Boolean).join(', ');
   const replied=[1,2,3,4,5].map(k=>{const nm=document.getElementById('m_inv'+k).value.trim();return (nm&&document.getElementById('m_rep'+k).checked)?nm:''}).filter(Boolean).join(', ');
   const invitedLab=[1,2,3,4,5].map(k=>document.getElementById('m_labinv'+k).value.trim()).filter(Boolean).join(', ');
   const repliedLab=[1,2,3,4,5].map(k=>{const nm=document.getElementById('m_labinv'+k).value.trim();return (nm&&document.getElementById('m_labrep'+k).checked)?nm:''}).filter(Boolean).join(', ');
-  const rec={id:editId||uid(),
+  const rec={
     project:m_project.value.trim(),cat:m_cat.value,pkg:m_pkg.value.trim(),
     status:+m_status.value,detail:m_detail.value.trim(),invited:invited,
     replied:replied,boqMat:m_boqMat.value.replace(/[^\d.]/g,''),priceMat:m_priceMat.value.replace(/[^\d.]/g,''),boqLab:m_boqLab.value.replace(/[^\d.]/g,''),priceLab:m_priceLab.value.replace(/[^\d.]/g,''),winner:m_winner.value.trim(),invitedLab:invitedLab,repliedLab:repliedLab,winnerLab:m_winnerLab.value.trim(),
     reason:m_reason.value.trim(),appdate:m_appdate.value,po:m_po.value.trim(),
     start:m_start.value,end:m_end.value,followup:m_followup.value,followupNote:m_followupNote.value.trim(),owner:m_owner.value.trim(),note:m_note.value.trim(),buildings:m_buildings.value.split(',').map(x=>x.trim()).filter(Boolean),attachments:formAttachments.slice(),folders:[...new Set(formFolders.map(n=>(n||'').trim()).filter(Boolean))],history:formHistory.slice()};
-  if(formHistDel.length)rec.histDel=formHistDel.slice();
   ['boqMat','priceMat','boqLab','priceLab'].forEach(k=>{rec[k]=(rec[k]===''||rec[k]==null)?'':Number(rec[k])});
+  return rec;
+}
+function saveForm(){
+  if(!m_project.value.trim()||!m_pkg.value.trim()){alert('กรุณากรอกโครงการ และ หัวข้องาน');showFormTab(1);const e=document.getElementById('fmErr1');if(e)e.style.display='inline-block';return}
+  const now=readForm(),wasRec=editId?data.find(x=>x.id===editId):null;
+  let rec;
+  if(editId){
+    rec=applyForm(wasRec||formOpen.orig,formOpen,now);
+    // บันทึกติดตาม: ของที่เข้ามาระหว่างเปิดฟอร์ม + ของในฟอร์ม − ที่กดลบ
+    const del=[...new Set([...(rec.histDel||[]),...formHistDel])],has=new Set(now.history.map(histKey));
+    rec.history=(rec.history||[]).filter(h=>!has.has(histKey(h))).concat(now.history).filter(h=>!del.includes(histKey(h))).sort((x,y)=>(+x.t||0)-(+y.t||0));
+    if(del.length)rec.histDel=del;
+  }else rec=Object.assign({id:uid()},now);
   recomputeTotals(rec);touch(rec);
-  const wasRec=editId?data.find(x=>x.id===editId):null;
+  if(editId&&!wasRec){   // งานถูกลบ/ย้ายไประหว่างเปิดฟอร์ม → ถามก่อน ไม่ทิ้งสิ่งที่พิมพ์ไว้
+    delete editBase[editId];saveConf(loadConf().filter(x=>x.id!==editId).concat({gone:1,id:editId,rec,m:{},by:'',t:0}));closeForm();return;
+  }
   if(editId){data=data.map(x=>x.id===editId?rec:x)}else{data.push(rec)}
   save();closeForm();render();if(wasRec)cheer(rec,wasRec.status);
   if(document.getElementById('apptModal').classList.contains('open'))renderAppts();  // ค้างหน้านัดไว้ + อัปเดต
 }
 function delItem(){if(confirm('ลบรายการนี้?')){pushUndo('ก่อนลบรายการ');data=data.filter(x=>x.id!==editId);save();closeForm();render();if(document.getElementById('apptModal').classList.contains('open'))renderAppts();}}
+
+/* ===== รายงานผู้บริหารประจำสัปดาห์ (23 ธ.ค. 2026) =====
+ * ตัวเลขทุกตัวคิดจากข้อมูลในเว็บ ณ ตอนกด นับทุกโครงการ (เมนูนี้มีเฉพาะผู้ดูแล เพราะทีมงานเห็นแค่งานตัวเอง)
+ * "ใน 7 วันนี้" อ่านจากประวัติการแก้ไข ซึ่งเริ่มจดวันที่ REP_LOG0 */
+const REP_LOG0=Date.parse('2026-12-22T23:19:00+07:00');
+const REP_G=[['เลือกแล้ว',d=>d.status>=7,'#0f4a96','#fff'],['รออนุมัติ',d=>+d.status===6,'#f47230','#191919'],['เปรียบเทียบราคา',d=>d.status>=3&&d.status<=5,'#338ced','#fff'],['ส่ง RFQ แล้ว รอราคา',d=>+d.status===2,'#84b9f3','#191919'],['ยังไม่เริ่ม',d=>!(d.status>=2),'#d3d7dd','#191919']];
+const REP_CATS=[['Structural','งานโครงสร้าง'],['Architectural','งานสถาปัตยกรรม'],['MEP','งานระบบ (MEP)'],['External','งานภายนอก']];
+const REP_CSS=`
+#repModal{position:fixed;inset:0;z-index:140;background:#5b6470;overflow:auto;-webkit-overflow-scrolling:touch;color-scheme:light}
+#repModal .rp-bar{position:sticky;top:0;z-index:1;display:flex;gap:8px;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1f2937}
+#repModal .rp-bar button{min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid #64748b;background:#374151;color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+#repModal .rp-bar .go{background:#2563eb;border-color:#2563eb}
+.rp{box-sizing:border-box;width:794px;max-width:100%;margin:16px auto 40px;padding:36px 42px 26px;background:#fff;color:#191919;font:13px/1.45 "Sarabun","Leelawadee UI","Thonburi","Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp *{box-sizing:border-box}
+.rp h1{font-size:23px;line-height:1.35;margin:0;color:#191919;font-weight:700}.rp .sub{margin:2px 0 0;padding-bottom:10px;border-bottom:2px solid #0f4a96;color:#555;font-size:13.5px}
+.rp h2{font-size:15px;line-height:1.4;margin:19px 0 6px;color:#191919;font-weight:700;break-after:avoid}.rp h2 span{font-weight:400;color:#555;font-size:13px;margin-left:6px}
+.rp .lead{font-size:18px;line-height:1.5;font-weight:600;margin:14px 0 0}
+.rp table{width:100%;border-collapse:collapse;background:none}.rp tr{break-inside:avoid;background:none}
+.rp th{font-weight:600;text-align:left;color:#555;background:none;font-size:12px;border:0;border-bottom:1px solid #b9c0c9;padding:4px 6px;vertical-align:bottom}
+.rp td{padding:5px 6px;border:0;border-bottom:1px solid #e7e7e7;vertical-align:top;color:#191919;background:none;font-size:13px}
+.rp th:first-child,.rp td:first-child{padding-left:0}.rp th:last-child,.rp td:last-child{padding-right:0}
+.rp .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rp small{display:block;color:#666;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.rp .tot td{font-weight:700;border-bottom:0;border-top:1px solid #b9c0c9}.rp .bad{color:#b42324;font-weight:700}.rp .ck{white-space:nowrap;font-size:12px;line-height:1.55}
+.rp .bar{display:flex;gap:2px;height:28px}.rp .bar i{border-radius:4px;font-style:normal;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;min-width:24px}
+.rp .lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px;font-size:12.5px;color:#444}.rp .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.rp .pj{display:grid;gap:8px 14px;margin-top:11px;font-size:12px;line-height:1.35;color:#555}.rp .pj div{overflow-wrap:anywhere}.rp .pj b{display:block;font-size:17px;line-height:1.3;color:#191919}
+.rp .two{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}.rp .two>div,.rp .wk{break-inside:avoid}.rp ul{margin:0;padding-left:17px}.rp li{margin-bottom:3px}
+.rp .ft{margin-top:22px;color:#666;font-size:11.5px;border-top:1px solid #e7e7e7;padding-top:7px}
+@media screen and (max-width:700px){.rp{margin:0;padding:18px 14px 30px}.rp .two{grid-template-columns:1fr}.rp .lead{font-size:16px}.rp .pj{grid-template-columns:1fr 1fr!important}
+ .rp thead{display:none}.rp table,.rp tbody{display:block}.rp tr{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid #d5dae0}.rp tr.tot{border-bottom:0}.rp td,.rp .tot td{display:block;padding:0;border:0}.rp td:empty{display:none}.rp td.w{grid-column:1/-1}
+ .rp td.r{text-align:left}.rp td[data-l]::before{content:attr(data-l);display:block;color:#666;font-size:11px;font-weight:400;white-space:normal}.rp .ck{font-size:13px}.rp .ck br{display:none}}
+@media print{@page{size:A4 portrait;margin:10mm 11mm}
+ html,body{background:#fff!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important}body::before,body::after{display:none!important}
+ body>*{display:none!important}body>#repModal{display:block!important;position:static;background:#fff;overflow:visible}
+ #repModal .rp-bar{display:none}.rp{width:auto;max-width:none;margin:0;padding:0}}`;
+function repN(v){return Number(v)||0}
+function repM(n){const v=Math.abs(n)/1e6;return v>0&&v<.005?'<0.01':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function repDiff(v){return v>=0?'ต่ำกว่า '+repM(v):'<span class="bad">▲ เกิน '+repM(v)+'</span>'}
+function repDay(t){return new Date(t).toLocaleDateString('th-TH-u-ca-buddhist',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'})}
+// ช่วงรายงาน = วันนี้กับ 6 วันก่อนหน้า ตามเวลาไทย
+function repSince(now){const day=864e5,tz=7*36e5;return Math.floor((now+tz)/day)*day-tz-6*day}
+// สรุปว่าใน 7 วันงานขยับอย่างไร: เทียบสถานะก่อนแก้ครั้งแรกในช่วง กับสถานะตอนนี้ (แก้ไปแก้กลับจึงไม่ถูกนับ)
+function repMoves(log,since){
+  const first={},add=new Set(),del=new Set();let all=false;
+  log.filter(l=>l.t>=since).sort((a,b)=>a.t-b.t).forEach(l=>{
+    if(l.a==='all'){all=true;return}
+    if(l.task)return;
+    if(l.a==='add')add.add(l.id);
+    else if(l.a==='del')del.add(l.id);
+    else if(l.a==='edit'&&l.f==='status'&&!(l.id in first))first[l.id]=repN(l.o);
+  });
+  const mv=data.filter(d=>d.id in first&&!add.has(d.id)).map(d=>({d,o:first[d.id],n:repN(d.status)})),ids=new Set(data.map(d=>d.id));
+  return {all,sel:mv.filter(x=>x.o<7&&x.n>=7).map(x=>x.d),pend:mv.filter(x=>x.o<6&&x.n===6).map(x=>x.d),quote:mv.filter(x=>x.o<3&&x.n>=3&&x.n<=5).map(x=>x.d),
+    back:mv.filter(x=>x.n<x.o).map(x=>x.d),add:[...add].filter(i=>ids.has(i)).length,del:[...del].filter(i=>!ids.has(i)&&!add.has(i)).length};
+}
+function repWeekHTML(j,since){
+  const L=j.log,full=j.range?j.full:(L.length<200||L[L.length-1].t<since);
+  if(!full)return '<p style="margin:0">ประวัติในช่วงนี้มีมากกว่าที่ระบบดึงได้ จึงยังสรุปส่วนนี้ไม่ได้</p>';
+  const w=repMoves(L,since),li=[],nm=a=>{const s=a.slice(0,6).map(d=>esc(d.pkg)+' ('+esc(d.project)+')').join(', ');return ' ได้แก่ '+s+(a.length>6?' และอีก '+(a.length-6)+' งาน':'')};
+  if(w.sel.length)li.push('เลือกผู้รับเหมาเพิ่ม <b>'+w.sel.length+' งาน</b>'+nm(w.sel));
+  if(w.pend.length)li.push('ส่งขออนุมัติเพิ่ม <b>'+w.pend.length+' งาน</b>');
+  if(w.quote.length)li.push('ได้ใบเสนอราคาเพิ่ม <b>'+w.quote.length+' งาน</b>');
+  if(w.back.length)li.push('ย้อนสถานะกลับ <b>'+w.back.length+' งาน</b>'+nm(w.back));
+  if(w.add)li.push('เพิ่มงานใหม่ <b>'+w.add+' งาน</b>');
+  if(w.del)li.push('ลบงาน <b>'+w.del+' งาน</b>');
+  const notes=[];
+  if(since<REP_LOG0)notes.push('นับตั้งแต่ '+repDay(REP_LOG0)+' ซึ่งเป็นวันที่ระบบเริ่มจดประวัติ');
+  if(w.all)notes.push('ช่วงนี้มีการนำเข้าแทนที่ข้อมูลทั้งหมด ตัวเลขส่วนนี้อาจไม่ครบ');
+  return (li.length?'<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p style="margin:0">ไม่มีงานที่เปลี่ยนสถานะ</p>')+notes.map(n=>'<small>'+n+'</small>').join('');
+}
+function reportHTML(now){
+  const rows=data,N=rows.length,since=repSince(now),cnt=r=>REP_G.map(g=>r.filter(g[1]).length),T=cnt(rows),sum=(r,k)=>r.reduce((a,d)=>a+repN(d[k]),0);
+  const both=r=>r.filter(d=>repN(d.boq)>0&&repN(d.price)>0),order=d=>{const i=REP_CATS.findIndex(c=>c[0]===d.cat);return i<0?9:i};
+  const prs=[...new Set(rows.map(d=>d.project||'ไม่ระบุโครงการ'))].map(p=>({p,pct:pctOfRows(rows.filter(d=>(d.project||'ไม่ระบุโครงการ')===p))})).sort((a,b)=>b.pct-a.pct||a.p.localeCompare(b.p,'th',{numeric:true}));
+  const P=rows.filter(REP_G[1][1]).sort((a,b)=>order(a)-order(b)||String(a.project).localeCompare(String(b.project),'th')),Pp=P.filter(d=>repN(d.price)>0),Pb=both(P);
+  const S=rows.filter(REP_G[0][1]),Sb=both(S),diff=sum(Sb,'boq')-sum(Sb,'price');
+  const who=d=>[d.winner,d.winnerLab&&d.winnerLab!==d.winner?(d.winner?'ค่าแรง: ':'')+d.winnerLab:''].filter(Boolean).map(esc).join('<br>')||'<span class="bad">ยังไม่ระบุผู้รับเหมา</span>';
+  const amt=v=>repN(v)>0?repM(repN(v)):'<span class="bad">ยังไม่ใส่</span>';
+  const decide=!P.length?'<p style="margin:0">ไม่มีงานรออนุมัติ</p>':'<table style="--c:3"><thead><tr><th>งาน</th><th>ผู้รับเหมาที่เสนอ และเหตุผล</th><th class="r">BOQ</th><th class="r">ราคาที่เสนอ</th><th class="r">เทียบ BOQ</th><th>ผลพิจารณา</th></tr></thead><tbody>'+
+    P.map(d=>'<tr><td class="w"><b>'+esc(d.pkg)+'</b><small>'+esc(d.project)+'</small></td><td class="w">'+who(d)+(d.reason?'<small>'+esc(d.reason)+'</small>':'')+'</td><td class="r" data-l="BOQ">'+amt(d.boq)+'</td><td class="r" data-l="ราคาที่เสนอ">'+amt(d.price)+'</td><td class="r" data-l="เทียบ BOQ">'+(both([d]).length?repDiff(repN(d.boq)-repN(d.price)):'–')+'</td><td class="ck w">☐ อนุมัติ &nbsp;<br>☐ ให้ทบทวน</td></tr>').join('')+
+    (Pb.length?'<tr class="tot"><td class="w" colspan="2">รวม '+(Pb.length<P.length?'เฉพาะ '+Pb.length+' งานที่มีราคาครบ':P.length+' งาน')+' (ล้านบาท)</td><td class="r" data-l="BOQ">'+repM(sum(Pb,'boq'))+'</td><td class="r" data-l="ราคาที่เสนอ">'+repM(sum(Pb,'price'))+'</td><td class="r" data-l="เทียบ BOQ">'+repDiff(sum(Pb,'boq')-sum(Pb,'price'))+'</td><td></td></tr>':'')+'</tbody></table>';
+  const cats=REP_CATS.map(([c,t])=>[t,rows.filter(d=>d.cat===c)]).concat([['ไม่ระบุหมวด',rows.filter(d=>order(d)===9)]]).filter(x=>x[1].length);
+  const lb=i=>REP_G[i][0].replace(' รอราคา','');
+  const catT='<table style="--c:4"><thead><tr><th>หมวดงาน</th><th class="r">ทั้งหมด</th>'+REP_G.map(g=>'<th class="r">'+g[0].replace(' รอราคา','')+'</th>').join('')+'<th class="r">คืบหน้า</th></tr></thead><tbody>'+
+    cats.map(([t,r])=>'<tr><td class="w"><b>'+t+'</b></td><td class="r" data-l="ทั้งหมด">'+r.length+'</td>'+cnt(r).map((n,i)=>'<td class="r" data-l="'+lb(i)+'">'+(n||'–')+'</td>').join('')+'<td class="r" data-l="คืบหน้า"><b>'+pctOfRows(r)+'%</b></td></tr>').join('')+
+    '<tr class="tot"><td class="w">รวม</td><td class="r" data-l="ทั้งหมด">'+N+'</td>'+T.map((n,i)=>'<td class="r" data-l="'+lb(i)+'">'+n+'</td>').join('')+'<td class="r" data-l="คืบหน้า">'+pctOfRows(rows)+'%</td></tr></tbody></table>';
+  const over=Sb.filter(d=>repN(d.price)>repN(d.boq)).sort((a,b)=>(repN(b.price)-repN(b.boq))-(repN(a.price)-repN(a.boq))),late=tasks.filter(t=>t.status<10&&daysTo(t.followup)<0).length;
+  const watch=over.slice(0,5).map(d=>'<li><span class="bad">▲ เกิน BOQ</span> '+esc(d.pkg)+' '+esc(d.project)+' เกิน '+repM(repN(d.price)-repN(d.boq))+'</li>').concat(over.length>5?['<li>และอีก '+(over.length-5)+' งานที่เกิน BOQ</li>']:[],late?['<li><span class="bad">! เลยกำหนด</span> นัดตามงาน '+late+' นัด</li>']:[]);
+  return '<h1>รายงานจัดซื้อจัดจ้างประจำสัปดาห์</h1><p class="sub">'+repDay(since)+' – '+repDay(now)+' · '+prs.length+' โครงการ · ข้อมูล ณ '+new Date(now).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' น.</p>'+
+    '<p class="lead">เลือกผู้รับเหมาแล้ว '+T[0]+' จาก '+N+' งาน '+(P.length?'และมี '+P.length+' งานรออนุมัติ'+(Pp.length?' รวม '+repM(sum(Pp,'price'))+' ล้านบาท'+(Pp.length<P.length?' (ใส่ราคาแล้ว '+Pp.length+' งาน)':''):''):'ไม่มีงานรออนุมัติ')+'</p>'+
+    '<h2>1. เรื่องที่รอผู้บริหารตัดสินใจ</h2>'+decide+
+    '<h2>2. ภาพรวม '+N+' งาน<span>คืบหน้า '+pctOfRows(rows)+'%</span></h2><div class="bar">'+T.map((n,i)=>n?'<i style="flex:'+n+' 1 0;background:'+REP_G[i][2]+';color:'+REP_G[i][3]+'">'+n+'</i>':'').join('')+'</div><div class="lg">'+REP_G.map(g=>'<span><i style="background:'+g[2]+'"></i>'+g[0]+'</span>').join('')+'</div>'+
+    '<div class="pj" style="grid-template-columns:repeat('+(prs.length<6?Math.max(3,prs.length):prs.length===6?3:prs.length<9?4:5)+',1fr)">'+prs.map(x=>'<div><b>'+x.pct+'%</b>'+esc(x.p)+'</div>').join('')+'</div>'+
+    '<h2>3. แยกตามหมวดงาน</h2>'+catT+
+    '<div class="two"><div><h2>4. ราคาเทียบ BOQ</h2>'+(Sb.length?'งานที่เลือกแล้ว'+(diff>=0?'ต่ำกว่า':'เกิน')+' BOQ รวม <b>'+repM(diff)+' ล้านบาท</b><br>BOQ '+repM(sum(Sb,'boq'))+' · ราคาจริง '+repM(sum(Sb,'price'))+'<small>เทียบจาก '+Sb.length+' งาน ใน '+S.length+' งานที่เลือกแล้ว'+(S.length>Sb.length?' อีก '+(S.length-Sb.length)+' งานยังไม่กรอกราคาครบ':'')+'</small>':'ยังไม่มีงานที่เลือกแล้วและกรอกราคาครบ')+'</div>'+
+    '<div><h2>5. เรื่องที่ต้องระวัง</h2>'+(watch.length?'<ul>'+watch.join('')+'</ul>':'ไม่มีงานเกิน BOQ และไม่มีนัดเลยกำหนด')+'</div></div>'+
+    '<div class="wk"><h2>6. ใน 7 วันนี้มีอะไรขยับ</h2><div id="repWeek">กำลังโหลดประวัติ...</div></div>'+
+    '<div class="ft">“คืบหน้า” คิดจากขั้นตอนจัดซื้อ ไม่ใช่ความคืบหน้างานก่อสร้างหน้างาน · “ยังไม่เริ่ม” รวมงานที่กำลังเตรียม RFQ · หน่วยเงินเป็นล้านบาท ปัดเศษ 2 ตำแหน่ง</div>';
+}
+let repReq=0,repTitle='';
+// ย่อให้พอดี A4 แผ่นเดียวตอนพิมพ์ (ย่อได้ถึง 78%) ถ้ายาวกว่านั้นปล่อยเป็นหลายแผ่นขนาดปกติ
+function repFit(m){
+  // วัดในกรอบกว้างแบบจอคอม เพื่อให้พิมพ์จากมือถือได้ขนาดเดียวกัน
+  const box=document.createElement('iframe');box.style.cssText='position:absolute;left:-9999px;top:0;width:1200px;height:1200px;border:0;visibility:hidden';m.appendChild(box);
+  const dc=box.contentDocument;dc.open();dc.write('<!doctype html><style>'+REP_CSS+'</style><div class="rp">'+m.querySelector('.rp').innerHTML+'</div>');dc.close();
+  const c=dc.querySelector('.rp');
+  let z=1;for(;z>.775;z-=.02){c.style.width=(794/z)+'px';c.style.padding=(36/z)+'px '+(42/z)+'px';if(c.offsetHeight*z<=1118)break}
+  box.remove();
+  if(z>.775){const st=document.createElement('style');st.textContent='@media print{@page{size:A4 portrait;margin:0}.rp{zoom:'+z.toFixed(2)+';padding:'+(36/z)+'px '+(42/z)+'px}}';m.appendChild(st)}
+}
+async function openReport(){
+  if(isMember())return;
+  if(!data.length){alert('ยังไม่มีข้อมูลงานให้ทำรายงาน');return}
+  closeReport();
+  const my=++repReq,now=Date.now(),since=repSince(now),m=document.createElement('div');m.id='repModal';
+  m.innerHTML='<style>'+REP_CSS+'</style><div class="rp-bar"><button class="go" id="repPrint" disabled onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button><button onclick="closeReport()">ปิด</button></div><div class="rp">'+reportHTML(now)+'</div>';
+  document.body.appendChild(m);repTitle=document.title;document.title='รายงานจัดซื้อจัดจ้าง_'+todayStr();
+  let h;
+  try{h=repWeekHTML(await apiCall(Object.assign({action:'log',id:'',since},cred())),since)}
+  catch(e){h='โหลดประวัติไม่สำเร็จ ปิดแล้วเปิดรายงานใหม่อีกครั้ง'}
+  if(my!==repReq||!m.isConnected)return;
+  m.querySelector('#repWeek').innerHTML=h;repFit(m);m.querySelector('#repPrint').disabled=false;
+}
+function closeReport(){const m=document.getElementById('repModal');if(!m)return;m.remove();document.title=repTitle;repReq++}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReport()});
 
 function exportSheet(){
   // ส่งออกเป็นชีท Excel (.xls) — จัดกลุ่มตามโครงการ, หัวตารางเน้นสี, ตัวเลขมีลูกน้ำ, มีรวมยอด
