@@ -341,6 +341,29 @@
   .winbtn{flex:0 0 auto;padding:0 8px;font-size:13px;border-radius:8px;background:var(--card2);
     border:1px solid var(--line);cursor:pointer}
   .winbtn:hover{border-color:var(--accent2)}
+  .suprow{flex-wrap:wrap}
+  .suprow+.suprow{border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+  .suprow .bidln{flex:1 1 100%;min-width:0;display:flex;gap:8px;align-items:center}
+  .suprow .bidln input{flex:1 1 90px;width:auto;min-width:0;text-align:right}.bidln select{flex:0 0 auto;width:auto}
+  .bidln span{flex:0 0 auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  .suprow:has(>input:placeholder-shown):not(:has(.bidln input:not(:placeholder-shown))) .bidln{display:none}
+  @media(max-width:360px){.suprow .bidln{flex-wrap:wrap}.suprow .bidln input,.suprow .bidln select{flex:1 1 100%}}
+  .bidvat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-bottom:10px}
+  .bidvat button{padding:6px 12px;font-size:12.5px}
+  .bidvat button.on{border-color:#2563eb!important;color:#2563eb!important;font-weight:700}
+  .bidt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.bidt small{display:block;color:var(--muted);font-size:12px}
+  .bidt td:first-child{overflow-wrap:anywhere;white-space:normal}.bidt tr.low td{background:var(--tint-green)}.bidt .g{color:#15803d;font-weight:700}.bidt .b{color:#dc2626;font-weight:700}
+  [data-theme="dark"] .bidt .g{color:#4ade80}[data-theme="dark"] .bidt .b{color:#f87171}
+  .ordbox{margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--card2);font-size:14px}
+  .ordbox.soon{background:#fff7ed;color:#9a3412}.ordbox.over{background:#fee2e2;color:#991b1b}
+  .vn-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.vn-bar input{flex:1 1 200px;min-width:0}
+  .vn-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .vn-row .n{flex:1 1 0;min-width:0;font-weight:700;overflow-wrap:anywhere}.vn-row .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .vn-row a{color:#2563eb;text-decoration:none;white-space:nowrap}
+  .vn-row button{flex:0 0 auto;padding:7px 12px;font-size:12.5px}
+  .vn-f{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:12px}.vn-f .w{grid-column:1/-1}
+  .vn-err{color:#dc2626;font-size:13px;margin:4px 0}
+  @media(max-width:640px){.bidt td.r,.bidt th.r{white-space:normal}.fm-tbl.bidt{table-layout:fixed}.bidt td.r,.bidt td.r small{overflow-wrap:anywhere;white-space:normal}.bidt th:first-child{width:34%}.bidt th,.bidt td{padding:6px 4px}.fm-tbl.bidt{font-size:12.5px}.vn-f{grid-template-columns:1fr}.vn-row button{min-height:40px}.bidvat button{min-height:40px}}
   .suprow.iswinner{background:#dcfce7;border-radius:8px;padding:2px 4px;margin:-2px -4px}
   [data-theme="dark"] .suprow.iswinner{background:#123a24}
   .pc-statusrow{display:flex;gap:6px;align-items:center;margin-bottom:8px}
@@ -968,6 +991,7 @@
   <div id="menuPanel">
     <button id="mnLogin" style="display:none" onclick="showGate('','login');closeMenu()">🔑 เข้าด้วยบัญชีของฉัน</button>
     <button id="mnTeam" style="display:none" onclick="openTeam();closeMenu()">👥 จัดการทีม</button>
+    <button id="mnVen" style="display:none" onclick="openVendors();closeMenu()">🏪 ทะเบียนซัพพลายเออร์</button>
     <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
     <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
     <button id="mnReport" onclick="closeMenu();openReport()">📄 รายงานผู้บริหาร</button>
@@ -1053,6 +1077,11 @@
   <div id="teamBody"></div>
   <div style="text-align:right;margin-top:14px"><button onclick="document.getElementById('teamModal').classList.remove('open')">ปิด</button></div>
 </div></div>
+<div class="modal" id="venModal" style="z-index:125"><div class="sheet" style="max-width:720px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">🏪 ทะเบียนซัพพลายเออร์</h2><button onclick="closeVendors()">✕ ปิด</button></div>
+  <div id="venBody"></div>
+</div></div>
+<datalist id="venNames"></datalist>
 <div class="modal" id="logModal" style="z-index:130"><div class="sheet" style="max-width:640px">
   <h2>🕘 ประวัติการแก้ไข</h2>
   <div class="fm-sub" id="logSub"></div>
@@ -1231,28 +1260,30 @@
        <div class="fm-2col">
         <div class="fm-card">
           <div class="fm-ct">Supplier / ผู้เสนอราคาวัสดุ <span class="fm-count" id="m_matCount"></span> <span id="m_winnerLbl" style="color:#16a34a;font-weight:700"></span></div>
-          <div class="fm-help" style="margin-bottom:6px">ติ๊ก ✓ = ตอบกลับแล้ว • กด 🏆 = เลือกเจ้านี้ (สูงสุด 5 เจ้า)</div>
+          <div class="fm-help" style="margin-bottom:6px">ใส่ราคาตามใบเสนอ ระบบแปลง VAT ให้ก่อนเทียบ • ติ๊ก ✓ = ตอบกลับแล้ว • กด 🏆 = เลือกเจ้านี้ (สูงสุด 5 เจ้า)</div>
+          <button type="button" class="venpick" style="display:none;margin-bottom:8px;font-size:12.5px" onclick="openVendors('m')">+ เลือกจากทะเบียนซัพพลายเออร์</button>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <div class="suprow" id="m_row1"><input id="m_inv1" placeholder="เจ้าที่ 1"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep1"></label><button type="button" class="winbtn" onclick="pickWinner(1)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button></div>
-            <div class="suprow" id="m_row2"><input id="m_inv2" placeholder="เจ้าที่ 2"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep2"></label><button type="button" class="winbtn" onclick="pickWinner(2)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button></div>
-            <div class="suprow" id="m_row3"><input id="m_inv3" placeholder="เจ้าที่ 3"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep3"></label><button type="button" class="winbtn" onclick="pickWinner(3)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button></div>
-            <div class="suprow" id="m_row4"><input id="m_inv4" placeholder="เจ้าที่ 4"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep4"></label><button type="button" class="winbtn" onclick="pickWinner(4)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button></div>
-            <div class="suprow" id="m_row5"><input id="m_inv5" placeholder="เจ้าที่ 5"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep5"></label><button type="button" class="winbtn" onclick="pickWinner(5)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button></div>
+            <div class="suprow" id="m_row1"><input id="m_inv1" list="venNames" autocomplete="off" onchange="onSupName('m')" placeholder="เจ้าที่ 1"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep1" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinner(1)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button><div class="bidln"><input id="m_bid1" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('m',1)"><select id="m_vat1" aria-label="VAT" onchange="onBid('m',1)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_row2"><input id="m_inv2" list="venNames" autocomplete="off" onchange="onSupName('m')" placeholder="เจ้าที่ 2"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep2" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinner(2)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button><div class="bidln"><input id="m_bid2" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('m',2)"><select id="m_vat2" aria-label="VAT" onchange="onBid('m',2)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_row3"><input id="m_inv3" list="venNames" autocomplete="off" onchange="onSupName('m')" placeholder="เจ้าที่ 3"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep3" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinner(3)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button><div class="bidln"><input id="m_bid3" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('m',3)"><select id="m_vat3" aria-label="VAT" onchange="onBid('m',3)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_row4"><input id="m_inv4" list="venNames" autocomplete="off" onchange="onSupName('m')" placeholder="เจ้าที่ 4"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep4" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinner(4)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button><div class="bidln"><input id="m_bid4" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('m',4)"><select id="m_vat4" aria-label="VAT" onchange="onBid('m',4)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_row5"><input id="m_inv5" list="venNames" autocomplete="off" onchange="onSupName('m')" placeholder="เจ้าที่ 5"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_rep5" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinner(5)" title="เลือก/ยกเลิกเจ้านี้เป็นผู้รับเหมา">🏆</button><div class="bidln"><input id="m_bid5" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('m',5)"><select id="m_vat5" aria-label="VAT" onchange="onBid('m',5)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
           </div>
         </div>
         <div class="fm-card">
           <div class="fm-ct">ผู้รับเหมาที่เสนอค่าแรง <span class="fm-count" id="m_labCount"></span> <span id="m_labwinnerLbl" style="color:#16a34a;font-weight:700"></span></div>
-          <div class="fm-help" style="margin-bottom:6px">ติ๊ก ✓ = ตอบกลับแล้ว • กด 🏆 = เลือกเจ้านี้ (สูงสุด 5 เจ้า)</div>
+          <div class="fm-help" style="margin-bottom:6px">ใส่ราคาตามใบเสนอ ระบบแปลง VAT ให้ก่อนเทียบ • ติ๊ก ✓ = ตอบกลับแล้ว • กด 🏆 = เลือกเจ้านี้ (สูงสุด 5 เจ้า)</div>
+          <button type="button" class="venpick" style="display:none;margin-bottom:8px;font-size:12.5px" onclick="openVendors('l')">+ เลือกจากทะเบียนซัพพลายเออร์</button>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <div class="suprow" id="m_labrow1"><input id="m_labinv1" placeholder="ผู้รับเหมาค่าแรง 1"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep1"></label><button type="button" class="winbtn" onclick="pickWinnerLab(1)" title="เลือก/ยกเลิกเจ้านี้">🏆</button></div>
-            <div class="suprow" id="m_labrow2"><input id="m_labinv2" placeholder="ผู้รับเหมาค่าแรง 2"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep2"></label><button type="button" class="winbtn" onclick="pickWinnerLab(2)" title="เลือก/ยกเลิกเจ้านี้">🏆</button></div>
-            <div class="suprow" id="m_labrow3"><input id="m_labinv3" placeholder="ผู้รับเหมาค่าแรง 3"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep3"></label><button type="button" class="winbtn" onclick="pickWinnerLab(3)" title="เลือก/ยกเลิกเจ้านี้">🏆</button></div>
-            <div class="suprow" id="m_labrow4"><input id="m_labinv4" placeholder="ผู้รับเหมาค่าแรง 4"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep4"></label><button type="button" class="winbtn" onclick="pickWinnerLab(4)" title="เลือก/ยกเลิกเจ้านี้">🏆</button></div>
-            <div class="suprow" id="m_labrow5"><input id="m_labinv5" placeholder="ผู้รับเหมาค่าแรง 5"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep5"></label><button type="button" class="winbtn" onclick="pickWinnerLab(5)" title="เลือก/ยกเลิกเจ้านี้">🏆</button></div>
+            <div class="suprow" id="m_labrow1"><input id="m_labinv1" list="venNames" autocomplete="off" onchange="onSupName('l')" placeholder="ผู้รับเหมาค่าแรง 1"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep1" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinnerLab(1)" title="เลือก/ยกเลิกเจ้านี้">🏆</button><div class="bidln"><input id="m_labbid1" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('l',1)"><select id="m_labvat1" aria-label="VAT" onchange="onBid('l',1)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_labrow2"><input id="m_labinv2" list="venNames" autocomplete="off" onchange="onSupName('l')" placeholder="ผู้รับเหมาค่าแรง 2"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep2" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinnerLab(2)" title="เลือก/ยกเลิกเจ้านี้">🏆</button><div class="bidln"><input id="m_labbid2" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('l',2)"><select id="m_labvat2" aria-label="VAT" onchange="onBid('l',2)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_labrow3"><input id="m_labinv3" list="venNames" autocomplete="off" onchange="onSupName('l')" placeholder="ผู้รับเหมาค่าแรง 3"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep3" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinnerLab(3)" title="เลือก/ยกเลิกเจ้านี้">🏆</button><div class="bidln"><input id="m_labbid3" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('l',3)"><select id="m_labvat3" aria-label="VAT" onchange="onBid('l',3)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_labrow4"><input id="m_labinv4" list="venNames" autocomplete="off" onchange="onSupName('l')" placeholder="ผู้รับเหมาค่าแรง 4"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep4" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinnerLab(4)" title="เลือก/ยกเลิกเจ้านี้">🏆</button><div class="bidln"><input id="m_labbid4" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('l',4)"><select id="m_labvat4" aria-label="VAT" onchange="onBid('l',4)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
+            <div class="suprow" id="m_labrow5"><input id="m_labinv5" list="venNames" autocomplete="off" onchange="onSupName('l')" placeholder="ผู้รับเหมาค่าแรง 5"><label class="repchk" title="ตอบกลับแล้ว"><input type="checkbox" id="m_labrep5" onchange="renderBidSummary()"></label><button type="button" class="winbtn" onclick="pickWinnerLab(5)" title="เลือก/ยกเลิกเจ้านี้">🏆</button><div class="bidln"><input id="m_labbid5" type="text" inputmode="decimal" autocomplete="off" aria-label="ราคาที่เสนอ" placeholder="ราคาที่เสนอ" oninput="fmtLive(this);onBid('l',5)"><select id="m_labvat5" aria-label="VAT" onchange="onBid('l',5)"><option value="">รวม VAT แล้ว</option><option value="+VAT">ยังไม่รวม VAT</option><option value=" ไม่มี VAT">ไม่มี VAT</option></select></div></div>
           </div>
         </div>
        </div>
-       <div class="fm-card"><div class="fm-ct">สรุปการเปรียบเทียบ</div><div id="m_bidSummary"></div></div>
+       <div class="fm-card"><div class="fm-ct">เทียบราคากับ BOQ</div><div id="m_bidSummary"></div></div><input type="hidden" id="m_boqVat">
        <input type="hidden" id="m_winner"><input type="hidden" id="m_winnerLab">
       </div>
 
@@ -1284,9 +1315,18 @@
       </div>
 
       <div class="fm-panel" data-panel="4" hidden>
+       <div class="fm-card"><div class="fm-ct">วันที่ต้องสั่งของ</div>
+         <div class="grid2">
+           <div class="field"><label>วันที่หน้างานต้องใช้ของ</label><div class="thdate"><input id="m_needBy_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" oninput="onThInput('m_needBy')" onchange="onThInput('m_needBy',true)"><button type="button" class="thdate-btn" onclick="pickDate('m_needBy')" aria-label="เลือกวันที่">📅</button><input id="m_needBy" type="date" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="onNativeDate('m_needBy')"></div></div>
+           <div class="field"><label>รอของกี่วัน (ผลิต + ส่ง)</label><input id="m_lead" type="text" inputmode="numeric" autocomplete="off" placeholder="เช่น 20" oninput="this.value=this.value.replace(/\D/g,'').slice(0,3);dateRecompute()"></div>
+         </div>
+         <div class="field"><label>วันที่ของมาแล้ว <span class="fm-help">เว้นว่างถ้ายังไม่มา</span></label><div class="thdate"><input id="m_arrived_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" oninput="onThInput('m_arrived')" onchange="onThInput('m_arrived',true)"><button type="button" class="thdate-btn" onclick="pickDate('m_arrived')" aria-label="เลือกวันที่">📅</button><input id="m_arrived" type="date" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="onNativeDate('m_arrived')"></div></div>
+         <div class="ordbox" id="m_orderBox"></div>
+       </div>
        <div class="fm-2col">
         <div class="fm-card"><div class="fm-ct">ข้อมูลสัญญาและอนุมัติ</div>
           <div class="field"><label>วันที่อนุมัติ</label><div class="thdate"><input id="m_appdate_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" oninput="onThInput('m_appdate')" onchange="onThInput('m_appdate',true)"><button type="button" class="thdate-btn" onclick="pickDate('m_appdate')" aria-label="เลือกวันที่">📅</button><input id="m_appdate" type="date" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="onNativeDate('m_appdate')"></div></div>
+          <div class="field"><label>ผู้อนุมัติ</label><input id="m_approver" list="approverList" autocomplete="off" placeholder="ชื่อคนที่อนุมัติ"><datalist id="approverList"></datalist></div>
           <div class="field"><label>PO / เลขที่สัญญา</label><input id="m_po"></div>
         </div>
         <div class="fm-card"><div class="fm-ct">ระยะเวลาดำเนินงาน</div>
@@ -1346,7 +1386,7 @@ let editId = null, formOpen = null, taskOpen = null;   // *Open = ค่าต�
  *       ปฏิทินเทียบคีย์ด้วย 'YYYY-MM-DD' จึงหาไม่เจอ และวันคลาดไป 1 วัน
  * แก้: บีบทุกช่องวันที่ให้เป็น 'YYYY-MM-DD' (เวลาไทย) ทั้งตอนโหลดและตอนดึงจากชีท
  */
-const DATE_FIELDS=['followup','appdate','start','end'];
+const DATE_FIELDS=['followup','appdate','start','end','needBy','arrived'];
 function ymdParts(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function toYMD(v){
   if(v==null||v==='')return '';
@@ -1461,13 +1501,14 @@ function isMember(){const m=getMe();return !!m&&m.role!=='admin'}      // ที
 function wipeLocal(){
   data=[];tasks=[];lastSynced={};localRev++;migrateNeeded=false;
   try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO_KEY)}catch(e){}
+  setVendors([]);
   saveConf([]);renderConf();
 }
 function renderAccount(){
   const mem=isMember();
   if(mem&&mineOnly){mineOnly=false;try{localStorage.setItem('mineOnly','0')}catch(e){}}
   const me=getMe(),on=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
-  on('mnLogin',!me&&srv.v>=7);on('mnTeam',me&&me.role==='admin');on('mnLog',srv.v>=7);
+  on('mnLogin',!me&&srv.v>=7);on('mnTeam',me&&me.role==='admin');on('mnVen',srv.v>=9);on('mnLog',srv.v>=7);
   ['mineBtn','fOwner','mnImport','mnBackup','mnReport'].forEach(id=>on(id,!mem));
   if(mem){const fo=document.getElementById('fOwner');if(fo)fo.value=''}
   ['m_owner','tk_owner'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=mem;e.title=mem?'เปลี่ยนผู้รับผิดชอบได้เฉพาะผู้ดูแล':''}});
@@ -1506,7 +1547,7 @@ async function apiList(){
   const res=await fetch(API_URL+'?t='+Date.now()+(t?'&tok='+encodeURIComponent(t):'&sec='+encodeURIComponent(getSecret())),{method:'GET'});
   const j=await res.json();
   if(ck!==credKey())throw new Error('login changed');   // ระหว่างรอมีการเข้า/ออกระบบ → คำตอบนี้เป็นของคนก่อน ทิ้งไป
-  noteServer(j);
+  noteServer(j);if(j&&j.ok&&Array.isArray(j.vendors))setVendors(j.vendors);
   if(j&&j.needSecret){onAuthFail(j);throw new Error('unauthorized')}
   if(!j||!j.ok)throw new Error((j&&j.error)||'server error');
   return j.data;
@@ -1589,14 +1630,14 @@ let mergeT=0;
 function showMerged(list){
   const other=list.map(m=>Object.assign({},m,{by:m.by.filter(n=>n!==getUserName())})).filter(m=>m.by.length);if(!other.length)return;
   const el=document.getElementById('mergeToast');
-  el.innerHTML='<b>รวมกับที่ '+esc([...new Set(other.flatMap(m=>m.by))].join(', '))+' แก้ไว้แล้ว</b><br>'+other.slice(0,3).map(m=>esc(m.pkg)+': '+esc(m.f.map(f=>LOG_FIELD[f]||f).join(', '))).join('<br>');
+  el.innerHTML='<b>รวมกับที่ '+esc([...new Set(other.flatMap(m=>m.by))].join(', '))+' แก้ไว้แล้ว</b><br>'+other.slice(0,3).map(m=>esc(m.pkg)+': '+esc(m.f.map(fieldName).join(', '))).join('<br>');
   clearTimeout(mergeT);mergeT=setTimeout(()=>{el.innerHTML=''},6000);
 }
 const CONF_BOTH=['detail','note','reason'];
 function confVals(c,o){
   const ks=Object.keys(o);
   return ks.map(k=>{const v=Array.isArray(o[k])?o[k].map(x=>x&&x.name||cmpVal(x)).join(', '):cmpVal(o[k]),t=logVal({f:k,task:c.task},v);
-    return '<b'+(String(t).length>24?' class="s"':'')+'>'+(ks.length>1?'<em>'+esc(LOG_FIELD[k]||k)+'</em>':'')+esc(t)+'</b>'}).join('');
+    return '<b'+(String(t).length>24?' class="s"':'')+'>'+(ks.length>1?'<em>'+esc(fieldName(k))+'</em>':'')+esc(t)+'</b>'}).join('');
 }
 // ถามทีละงาน กดครั้งเดียวต่อช่อง; ถ้ากำลังกรอกฟอร์มอยู่ รอปิดฟอร์มก่อน
 function renderConf(){
@@ -1616,7 +1657,7 @@ function renderConf(){
   if(c0.gone)box.innerHTML=head('งานนี้ถูกลบไปแล้ว',esc((c0.rec.project?c0.rec.project+' / ':'')+c0.rec.pkg)+'<br>'+(c0.by||c0.me?esc(who(c0))+' ลบ'+esc(at(c0)):'มีคนลบ')+' ระหว่างที่คุณกำลังแก้')+
     '<div class="cf"><div class="cf-2"><button class="cf-theirs" onclick="confPick(0,\'theirs\')"><b>ลบตามเดิม</b></button><button class="cf-mine" onclick="confPick(0,\'mine\')"><b>กู้กลับ</b><small style="margin:4px 0 0">พร้อมที่ฉันเพิ่งแก้</small></button></div></div>';
   else box.innerHTML=head('แก้ช่องเดียวกันพร้อมกัน',esc((c0.project?c0.project+' / ':'')+c0.pkg)+'<br>จะใช้ค่าไหน กดเลือกได้เลย (ช่องอื่นที่คุณแก้บันทึกให้แล้ว)')+
-    mine.map(([c,i])=>'<div class="cf"><div class="cf-h">'+esc(Object.keys(c.m).map(k=>LOG_FIELD[k]||k).join(' + '))+'</div><div class="cf-2">'+
+    mine.map(([c,i])=>'<div class="cf"><div class="cf-h">'+esc(Object.keys(c.m).map(fieldName).join(' + '))+'</div><div class="cf-2">'+
       '<button class="cf-theirs" onclick="confPick('+i+',\'theirs\')"><small>ของ '+esc(who(c))+esc(at(c))+'<br>ใช้อยู่ตอนนี้</small>'+confVals(c,c.c)+'</button>'+
       '<button class="cf-mine" onclick="confPick('+i+',\'mine\')"><small>ของฉัน<br>ยังไม่ได้ใช้</small>'+confVals(c,c.m)+'</button></div>'+
       (Object.keys(c.m).length===1&&CONF_BOTH.includes(Object.keys(c.m)[0])&&cmpVal(Object.values(c.c)[0])&&cmpVal(Object.values(c.m)[0])?'<button class="cf-both" onclick="confPick('+i+',\'both\')">เก็บทั้งสองข้อความ</button>':'')+'</div>').join('');
@@ -1970,15 +2011,81 @@ async function ackNew(id){
   finally{ackBusy=false}
 }
 
+/* ===== ทะเบียนซัพพลายเออร์ (คู่กับ Apps Script เวอร์ชัน 9) ===== ของจริงอยู่ชีท Vendors; เครื่องนี้เก็บสำเนาไว้ดูตอนไม่มีเน็ต */
+const VEN_KEY=KEY+'__ven';
+let vendors=lsJson(VEN_KEY)||[],venPick='',venQ='',venEdit=null,venErr='',venBusy=false;
+function setVendors(l){vendors=l;try{localStorage.setItem(VEN_KEY,JSON.stringify(l))}catch(e){}if(document.getElementById('venModal').classList.contains('open')&&!venEdit)venList()}
+const venKey=n=>cleanSup(n).toLowerCase();
+// ชื่อที่เคยใช้ในงาน แต่ยังไม่อยู่ในทะเบียน
+function venOld(){const m=new Map(),has=new Set(vendors.map(v=>venKey(v.name)));
+  data.forEach(d=>[d.invited,d.invitedLab,d.winner,d.winnerLab].forEach(x=>splitSup(x).forEach(n=>{n=cleanSup(n);if(!has.has(venKey(n))&&!m.has(venKey(n)))m.set(venKey(n),n)})));
+  return [...m.values()].sort((a,b)=>a.localeCompare(b,'th'))}
+function fillVenNames(){document.getElementById('venNames').innerHTML=vendors.map(v=>v.name).concat(venOld()).map(n=>`<option value="${esc(n)}">`).join('')}
+function openVendors(pick){venPick=pick||'';venQ='';venEdit=null;venErr='';renderVendors();document.getElementById('venModal').classList.add('open')}
+function closeVendors(){document.getElementById('venModal').classList.remove('open')}
+function renderVendors(){
+  const el=document.getElementById('venBody');
+  if(venEdit){
+    const v=venEdit,f=(k,l,ph,w,x)=>'<div class="field'+(w?' w':'')+'"><label>'+l+'</label><input id="ven_'+k+'" autocomplete="off" value="'+esc(v[k]||'')+'" placeholder="'+ph+'" '+(x||'')+' oninput="venEdit.'+k+'=this.value"></div>';
+    el.innerHTML='<div class="fm-help" style="margin-top:8px">'+(v.upd?'แก้ข้อมูล (เปลี่ยนชื่อที่นี่ ชื่อในงานเดิมไม่เปลี่ยนตาม)':'เพิ่มเจ้าใหม่')+'</div><div class="vn-f">'+f('name','ชื่อ *','เช่น บริษัท ก จำกัด',1)+f('work','งานที่ทำ','เช่น ประตู, หน้าต่าง',1)+f('contact','ผู้ติดต่อ','')+f('phone','เบอร์โทร','','','type="tel" inputmode="tel"')+f('note','หมายเหตุ','เช่น เครดิต 30 วัน',1)+'</div>'+
+      (venErr?'<div class="vn-err" role="alert">'+esc(venErr)+'</div>':'')+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">'+(v.upd&&!isMember()?'<button class="danger-btn" style="margin-right:auto" onclick="venDel()">🗑 ลบ</button>':'')+'<button onclick="venEdit=null;venErr=\'\';renderVendors()">ยกเลิก</button><button class="btn-ok" onclick="venSave()">'+(venBusy?'กำลังบันทึก...':'💾 บันทึก')+'</button></div>';
+    return;
+  }
+  const old=venOld();
+  el.innerHTML='<div class="fm-help" style="margin-top:4px">'+(venPick?'กด "เลือก" เพื่อใส่ในช่องผู้เสนอราคา'+(venPick==='l'?'ค่าแรง':'วัสดุ')+' เลือกได้หลายเจ้า':'กรอกครั้งเดียว เลือกใช้ได้ทุกโครงการ')+'</div>'+
+    '<div class="vn-bar"><input id="ven_q" placeholder="🔍 ค้นหา ชื่อ งานที่ทำ หรือเบอร์" value="'+esc(venQ)+'" oninput="venQ=this.value;venList()"><button class="btn-primary" onclick="venNew(venQ)">+ เพิ่มเจ้าใหม่</button></div>'+
+    (venErr?'<div class="vn-err" role="alert">'+esc(venErr)+'</div>':'')+
+    (old.length&&!venPick?'<div class="fm-sub">มีชื่อที่เคยใช้ในงาน '+old.length+' เจ้า ยังไม่อยู่ในทะเบียน <button style="margin-left:6px;padding:5px 10px;font-size:12.5px" onclick="venAddOld()">'+(venBusy?'กำลังเพิ่ม...':'เพิ่มทั้งหมด')+'</button><div class="fm-help" style="margin-top:4px;overflow-wrap:anywhere">'+esc(old.slice(0,8).join(' · '))+(old.length>8?' และอีก '+(old.length-8)+' เจ้า':'')+'</div></div>':'')+
+    '<div id="venList"></div>';
+  venList();
+}
+function venList(){
+  const q=venQ.trim().toLowerCase(),dg=q.replace(/\D/g,''),inForm=venPick?new Set(formBidRows(venPick).map(o=>venKey(o.n))):null;
+  const hit=v=>!q||[v.name,v.work,v.contact,v.note].join(' ').toLowerCase().includes(q)||(dg.length>2&&String(v.phone||'').replace(/\D/g,'').includes(dg));
+  const rows=vendors.concat(venPick?venOld().map(n=>({name:n,old:1})):[]).filter(hit);
+  document.getElementById('venList').innerHTML=rows.map(v=>{
+    const tel=String(v.phone||'').replace(/[^\d+]/g,''),i=vendors.indexOf(v);
+    return '<div class="vn-row"><div class="n">'+esc(v.name)+'<small>'+[esc(v.work||''),[esc(v.contact||''),tel?'<a href="tel:'+tel+'">📞 '+esc(v.phone)+'</a>':esc(v.phone||'')].filter(Boolean).join(' '),v.old?'ยังไม่อยู่ในทะเบียน':'เคยเชิญ '+v.inv+' งาน · ได้งาน '+v.won+' งาน',esc(v.note||'')].filter(Boolean).join('<br>')+'</small></div>'+
+      (venPick?(inForm.has(venKey(v.name))?'<span style="color:#15803d;font-size:12.5px;font-weight:700">✓ เลือกแล้ว</span>':'<button class="btn-primary" data-n="'+esc(v.name)+'" onclick="venTake(this.dataset.n)">เลือก</button>'):'<button onclick="venOpen('+i+')">✏️ แก้ไข</button>')+'</div>'}).join('')||
+    '<div class="hist-empty" style="padding:14px 0">'+(q?'ไม่พบ "'+esc(venQ)+'"':'ยังไม่มีซัพพลายเออร์ในทะเบียน')+'</div>';
+}
+function venNew(name){venErr='';venEdit={id:uid(),name:/^[\d\s-]*$/.test(name||'')?'':name};renderVendors();document.getElementById('ven_name').focus()}
+function venOpen(i){venErr='';venEdit=Object.assign({},vendors[i]);renderVendors()}
+function venTake(n){
+  for(let k=1;k<=5;k++)if(!cleanSup(bidEl(venPick,'inv',k).value)){bidEl(venPick,'inv',k).value=cleanSup(n);bidEl(venPick,'rep',k).checked=false;onSupName(venPick);venErr='';renderVendors();return}
+  venErr='ครบ 5 เจ้าแล้ว ลบชื่อในฟอร์มออกก่อนหนึ่งเจ้า';renderVendors();
+}
+async function venCall(p,done){
+  if(venBusy)return;venBusy=true;venErr='';renderVendors();
+  try{const j=await apiCall(Object.assign(p,cred()));vendors=j.vendors;setVendors(vendors);venBusy=false;done(j)}
+  catch(e){venBusy=false;venErr=navigator.onLine?e.message:'ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง'}
+  fillVenNames();renderVendors();
+}
+function venSave(){
+  const v=venEdit;v.name=cleanSup(v.name);if(!v.name){venErr='กรุณาใส่ชื่อ';renderVendors();return}
+  return venCall({action:'vendorSave',vendor:{id:v.id,name:v.name,work:v.work||'',contact:v.contact||'',phone:v.phone||'',note:v.note||''},base:v.upd||0},j=>{
+    if(j.conflict){const c=j.conflict,L={name:'ชื่อ',work:'งานที่ทำ',contact:'ผู้ติดต่อ',phone:'เบอร์โทร',note:'หมายเหตุ'};venErr='ยังไม่ได้บันทึก เพราะ '+c.by+' เพิ่งแก้เจ้านี้ก่อน ตอนนี้ในทะเบียนเป็น '+Object.keys(L).filter(k=>String(v[k]||'').trim()!==c[k]).map(k=>L[k]+': '+(c[k]||'ว่าง')).join(', ')+' — ถ้าจะใช้ของคุณ กดบันทึกอีกครั้ง';v.upd=c.upd;return}
+    if(j.gone){venErr='เจ้านี้ถูกลบออกจากทะเบียนแล้ว กดบันทึกอีกครั้งถ้าต้องการเพิ่มกลับ';v.upd=0;return}
+    venEdit=null;
+  });
+}
+function venDel(){if(confirm('ลบ "'+venEdit.name+'" ออกจากทะเบียน?\nชื่อในงานเดิมยังอยู่'))return venCall({action:'vendorDel',id:venEdit.id},()=>{venEdit=null})}
+function venAddOld(){return venCall({action:'vendorSave',names:venOld()},()=>{})}
+
 /* ===== ประวัติการแก้ไข ===== */
 const LOG_FIELD={project:'โครงการ',loc:'สถานที่',cat:'หมวด',pkg:'หัวข้องาน',status:'สถานะ',detail:'รายละเอียด',boqMat:'BOQ วัสดุ',boqLab:'BOQ ค่าแรง',priceMat:'ราคาวัสดุ',priceLab:'ราคาค่าแรง',
   winner:'ผู้รับเหมาที่เลือก',winnerLab:'ผู้รับเหมาค่าแรงที่เลือก',invited:'Supplier ที่เชิญ',replied:'Supplier ที่ตอบกลับ',invitedLab:'ผรม.ค่าแรงที่เชิญ',repliedLab:'ผรม.ค่าแรงที่ตอบกลับ',reason:'เหตุผลที่เลือก',
-  appdate:'วันที่อนุมัติ',po:'PO / สัญญา',start:'วันเริ่มงาน',end:'วันแล้วเสร็จ',followup:'วันนัด',followupNote:'นัดเพื่ออะไร',owner:'ผู้รับผิดชอบ',note:'หมายเหตุ',buildings:'อาคาร',attachments:'ไฟล์แนบ',history:'บันทึกติดตาม',time:'เวลา',place:'สถานที่',ttype:'ประเภทนัด',linkId:'งานที่ผูก'};
+  appdate:'วันที่อนุมัติ',approver:'ผู้อนุมัติ',needBy:'วันที่หน้างานต้องใช้ของ',lead:'รอของกี่วัน',arrived:'วันที่ของมาแล้ว',boqVat:'ราคา BOQ',po:'PO / สัญญา',start:'วันเริ่มงาน',end:'วันแล้วเสร็จ',followup:'วันนัด',followupNote:'นัดเพื่ออะไร',owner:'ผู้รับผิดชอบ',note:'หมายเหตุ',buildings:'อาคาร',attachments:'ไฟล์แนบ',history:'บันทึกติดตาม',time:'เวลา',place:'สถานที่',ttype:'ประเภทนัด',linkId:'งานที่ผูก'};
+function fieldName(k){const m=/^bid:([ml]):([\s\S]*)$/.exec(k);return m?'ราคาที่เสนอ'+(m[1]==='l'?' (ค่าแรง) ':' (วัสดุ) ')+m[2]:(LOG_FIELD[k]||k)}
 function logVal(l,v){
+  if(l.f==='boqVat')return v==='ex'?'ยังไม่รวม VAT':'รวม VAT แล้ว';
   if(v==='')return 'ว่าง';
   if(l.f==='status')return l.task?(+v>=10?'เสร็จ':'ยังไม่เสร็จ'):(STATUSES[+v]||v);
   if(/^(boq|price)/.test(l.f)&&!isNaN(v))return dispNum(v);
   if(DATE_FIELDS.includes(l.f))return fmtDate(v)||v;
+  if(l.f==='lead')return v+' วัน';
+  if(/^bid:/.test(l.f)){const b=bidParse(v);return b?dispNum(b.n)+' '+BID_TXT[b.vat]:v}
   return v;
 }
 function logLine(l,one){
@@ -1989,7 +2096,7 @@ function logLine(l,one){
   else if(l.a==='all')t='แทนที่ข้อมูลทั้งหมด '+esc(l.s||'');
   else if(l.a==='sys')t=esc(l.s||'');
   else{
-    t=(one?'':what+'<br>')+esc(LOG_FIELD[l.f]||l.f)+': ';
+    t=(one?'':what+'<br>')+esc(fieldName(l.f))+': ';
     if(l.f==='attachments'||l.f==='history')t+=l.o===''?'เพิ่ม '+esc(l.n):'ลบ <span class="lg-o">'+esc(l.o)+'</span>';
     else t+='<span class="lg-o">'+esc(logVal(l,l.o))+'</span> → '+esc(logVal(l,l.n));
   }
@@ -2255,6 +2362,43 @@ function fmtDate(v){
   if(!m)return s||'';
   return m[3]+'/'+m[2]+'/'+(+m[1]+543);
 }
+/* ===== ราคารายเจ้า (ธ.ค. 2026) =====
+ * แต่ละเจ้าเป็นช่องของตัวเอง ชื่อช่อง "bid:m:ชื่อเจ้า" (วัสดุ) / "bid:l:ชื่อเจ้า" (ค่าแรง) สองคนใส่ราคาคนละเจ้าพร้อมกันจึงไม่ทับกัน
+ * ค่า: 452000 = รวม VAT แล้ว / "437000+VAT" = ยังไม่รวม / "50000 ไม่มี VAT" = ผู้ขายไม่อยู่ในระบบ VAT
+ * boqVat: '' = BOQ รวม VAT แล้ว, 'ex' = BOQ ยังไม่รวม → แปลงทุกเจ้าให้ฐานเดียวกับ BOQ ก่อนเทียบ */
+const VAT=0.07,BID_TXT={'':'รวม VAT','+VAT':'ยังไม่รวม VAT',' ไม่มี VAT':'ไม่มี VAT'};
+const SUP_SPLIT=/[,،](?!\s*(?:(?:Co\.?\s*,?\s*)?(?:Ltd|Limited|Inc|LLC|Corp|PLC|PCL)(?![a-z])|\((?:มหาชน|ประเทศไทย)\)))/i;   // ต้องตรงกับ Apps Script
+function splitSup(v){return String(v==null?'':v).split(SUP_SPLIT).map(x=>x.trim()).filter(Boolean)}
+function cleanSup(v){return splitSup(v).join(' ').replace(/\s+/g,' ').trim()}     // จุลภาคอื่นในชื่อ → เว้นวรรค
+function bidParse(v){const m=/^([\d.]+)(\+VAT| ไม่มี VAT)?$/.exec(String(v==null?'':v).trim());return m&&+m[1]>0?{n:+m[1],vat:m[2]||''}:null}
+function bidNorm(v,boqVat){const b=bidParse(v);if(!b)return null;
+  const n=b.vat===' ไม่มี VAT'?b.n:boqVat==='ex'?(b.vat==='+VAT'?b.n:b.n/(1+VAT)):(b.vat==='+VAT'?b.n*(1+VAT):b.n);return Math.round(n*100)/100}
+function bidVals(d,s){return Object.keys(d).filter(k=>k.startsWith('bid:'+s+':')).map(k=>bidNorm(d[k],d.boqVat)).filter(n=>n!=null)}
+// ราคาจริงตามเจ้าที่เลือก: เติมให้เฉพาะตอนที่ยังว่าง หรือเป็นราคาของเจ้าอื่นที่ระบบเติมไว้ ตัวเลขที่พิมพ์เองไม่แตะ
+function winPrice(cur,own,known){cur=Number(cur)||0;if(cur&&!known.includes(cur))return cur;return own!=null?own:''}
+function repriceRec(d,s){const pk=s==='m'?'priceMat':'priceLab',w=cleanSup(s==='m'?d.winner:d.winnerLab),v=bidVals(d,s);if(!v.length)return;
+  d[pk]=winPrice(d[pk],w?bidNorm(d['bid:'+s+':'+w],d.boqVat):null,v);recomputeTotals(d)}
+
+/* ===== วันที่ต้องสั่งของ ===== ต้องสั่งภายใน = วันที่ต้องใช้ − จำนวนวันรอของ; เตือนจนกว่าสถานะถึง "ออก PO" */
+const ORDER_WARN=7;
+function orderBy(d){const n=toYMD(d.needBy);return n&&String(d.lead==null?'':d.lead)!==''?addDaysYMD(n,-Number(d.lead)):''}
+function orderWarn(d){if(isTask(d)||+d.status>=8)return null;const o=orderBy(d);if(!o)return null;const n=daysTo(o);return n>ORDER_WARN?null:{n,c:n<0?'fu-over':n===0?'fu-today':'fu-soon',t:orderTxt(o)}}
+function orderTxt(o){const n=daysTo(o);return n<0?'เลยวันสั่งของ '+(-n)+' วัน ('+fmtDate(o)+')':n===0?'ต้องสั่งของวันนี้':'ต้องสั่งของใน '+n+' วัน ('+fmtDate(o)+')'}
+/* หลังออก PO: เตือนล่วงหน้า 7 วันก่อนวันที่ต้องใช้ จนกว่าจะกด "ของมาแล้ว" หรืองานแล้วเสร็จ (เงื่อนไขต้องตรงกับสคริปต์ปฏิทิน "ตามของ") */
+function waiting(d){return !isTask(d)&&(+d.status===8||+d.status===9)&&!!toYMD(d.needBy)&&!d.arrived}
+function deliverWarn(d){if(!waiting(d))return null;const n=daysTo(d.needBy);return n>ORDER_WARN?null:{n,c:n<0?'fu-over':n===0?'fu-today':'fu-soon',t:deliverTxt(d.needBy)}}
+function deliverTxt(o){const n=daysTo(o);return n<0?'ของยังไม่มา เลย '+(-n)+' วัน ('+fmtDate(o)+')':n===0?'ของต้องเข้าวันนี้':'ของต้องเข้าใน '+n+' วัน ('+fmtDate(o)+')'}
+function supplyWarn(d){return orderWarn(d)||deliverWarn(d)}
+function setArrived(id,on){const d=data.find(x=>x.id===id);if(d){d.arrived=on?todayStr():'';touch(d);save();render();if(document.getElementById('taskListModal').classList.contains('open'))renderTaskList()}}
+function arrivedBtn(d){return `<button class="btn-ok" style="padding:5px 12px;font-size:12.5px" onclick="event.stopPropagation();setArrived('${d.id}',1)">✓ ของมาแล้ว</button>`}
+function ordersDue(all,fn){fn=fn||supplyWarn;const p=fProject.value,own=(document.getElementById('fOwner')||{}).value||'',me=(getUserName()||'').trim();
+  return data.filter(d=>fn(d)&&(all?(!me||isMine(d)):((!p||d.project===p)&&ownerMatch(d,own)&&(!mineOnly||isMine(d))))).sort((a,b)=>fn(a).n-fn(b).n)}
+function orderRows(max){return supplyRows('🛒','ต้องสั่งของ',orderWarn,max)+supplyRows('🚚','รอของเข้า',deliverWarn,max)}
+function supplyRows(ic,title,fn,max){const l=ordersDue(false,fn);if(!l.length)return '';
+  return '<div class="tb-gh" style="color:#c2410c">'+ic+' '+title+' ('+l.length+')</div>'+l.slice(0,max||999).map(d=>{const w=fn(d);return '<div class="tk-row '+(w.n<0?'over':w.n===0?'today':'')+'" onclick="openOrder(\''+d.id+'\')"><div class="tk-main"><div class="tk-title">'+ic+' '+esc(d.pkg)+'</div><div class="tk-sub">'+[w.t,d.winner&&fn===deliverWarn?'🏪 '+esc(d.winner):'',d.owner?'👤 '+esc(d.owner):'','📁 '+esc(d.project)].filter(Boolean).join(' · ')+'</div>'+(fn===deliverWarn&&!max?'<div style="margin-top:6px">'+arrivedBtn(d)+'</div>':'')+'</div></div>'}).join('')+
+    (max&&l.length>max?'<div class="ct-more" onclick="openTaskList()">+ อีก '+(l.length-max)+' รายการ — ดูทั้งหมด</div>':'')}
+function openOrder(id){document.getElementById('taskListModal').classList.remove('open');openForm(id);showFormTab(4)}
+function bellCount(){return bellTasks().length+ordersDue(true).length}
 function fuClass(d){if(!isTask(d))return null;   // การ์ดงานแสดงนัดในหัวข้อ "📅 นัด / ตามงาน" แทน
   const n=daysTo(d.followup);if(n==null||d.status>=10)return null;
   const note=(d.followupNote||'').trim();const suf=note?' — '+esc(note):'';
@@ -2277,7 +2421,7 @@ function filtered(){
     (!bldg||inBldg(d,bldg))&&
     (!q||[d.pkg,d.winner,d.invited,d.detail].join(' ').toLowerCase().includes(q))&&
     (!mineOnly||isMine(d))&&
-    (!dueOnly||isDue(d)||isSoon(d)));
+    (!dueOnly||isDue(d)||isSoon(d)||supplyWarn(d)));
   const sort=(document.getElementById('fSort')||{}).value||'';
   const num=(x)=>Number(x)||0;
   const cmp={
@@ -2404,7 +2548,7 @@ function goHome(){closeMenu();closePal();backToFolders();window.scrollTo(0,0)}
 function toggleFilters(){document.querySelector('.toolbar').classList.toggle('fopen');syncBbar()}
 function syncBbar(){
   const $=id=>document.getElementById(id);if(!$('bbar'))return;
-  const mem=isMember(),n=bellTasks().length;
+  const mem=isMember(),n=bellCount();
   $('bbMine').style.display=mem?'none':'';$('bbDue').style.display=mem?'':'none';   // ทีมงานเห็นแค่งานตัวเองอยู่แล้ว จึงได้ปุ่มต้องตามแทน
   $('bbMine').classList.toggle('on',mineOnly);$('bbDue').classList.toggle('on',dueOnly);$('bbHome').classList.toggle('on',folderView());
   $('bbBadge').style.display=n?'':'none';$('bbBadge').textContent=n>99?'99+':n;
@@ -2455,7 +2599,8 @@ function render(){
    const a1=openAcc.has(d.id+':1'), a2=openAcc.has(d.id+':2'), a3=openAcc.has(d.id+':3'), tk=pkgTaskAcc(d,a3);
    const tabBtn=(n,lbl,open,full,over)=>`<button class="pc-tab${over?' over':''}" title="${full}" onclick="toggleAcc(event,'${d.id}','${n}')">${over?'⚠️ ':''}${lbl}<span class="pc-acc-cr" id="cr_${d.id}_${n}">${open?'▾':'▸'}</span></button>`;
    const winRow=(lbl,name)=>`<div class="pc-winrow"><span class="pc-winlbl">${lbl}</span>${name?`<span class="pc-winname">${esc(name)}</span><span class="pc-wbadge ok">เลือกแล้ว</span>`:`<span class="pc-wbadge no">ยังไม่ได้เลือก</span>`}</div>`;
-   const chips=(list,winner,fn)=>(list||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="winchip ${s===winner?'sel':''}" onclick="${fn}('${d.id}','${s.replace(/'/g,"\\'")}')" title="กดเพื่อเลือก">${s===winner?'🏆 ':''}${esc(s)}</span>`).join(' ');
+   const chips=(list,winner,fn,side)=>splitSup(list).map(s=>{const b=bidNorm(d['bid:'+side+':'+cleanSup(s)],d.boqVat);return `<span class="winchip ${s===winner?'sel':''}" data-n="${esc(s)}" onclick="${fn}('${d.id}',this.dataset.n)" title="กดเพื่อเลือก">${s===winner?'🏆 ':''}${esc(s)}${b!=null?' <b>'+dispNum(b)+'</b>':''}</span>`}).join(' ');
+   const ow=orderWarn(d),dw=deliverWarn(d);
    return `
    <div class="pkgcard cL-${d.cat} ${d.status>=10?'done':(d.status===0?'notstarted':'')}">
      <div class="pc-top">
@@ -2475,7 +2620,7 @@ function render(){
          STATUSES.map((s,i)=>`<option value="${i}" ${i==d.status?'selected':''}>${i+1}. ${s}</option>`).join('')}</select>
        ${d.status<10?`<button class="stepbtn" onclick="stepStatus('${d.id}')">▸ ถัดไป</button>`:''}
      </div>
-     ${(fc||d.owner||tk.sum)?`<div class="pc-line">${fc?`<span class="fu ${fc.c}" style="display:inline-block;margin:0">${fc.t}</span>`:''}${d.owner?`<span class="pc-owner">👤 ${esc(d.owner)}</span>`:''}${tk.sum}</div>`:''}
+     ${(fc||ow||dw||d.owner||tk.sum)?`<div class="pc-line">${dw?`<span class="fu ${dw.c}" style="display:inline-block;margin:0;cursor:pointer" onclick="openOrder('${d.id}')">🚚 ${dw.t}</span>${arrivedBtn(d)}`:''}${ow?`<span class="fu ${ow.c}" style="display:inline-block;margin:0;cursor:pointer" onclick="openOrder('${d.id}')">🛒 ${ow.t}</span>`:''}${fc?`<span class="fu ${fc.c}" style="display:inline-block;margin:0">${fc.t}</span>`:''}${d.owner?`<span class="pc-owner">👤 ${esc(d.owner)}</span>`:''}${tk.sum}</div>`:''}
      ${(bq!=null||pr!=null)?`<div class="pc-budget">
        <div class="pc-bd-row"><span>BOQ รวม</span><b>${bq!=null?bq.toLocaleString():'—'}</b></div>
        <div class="pc-bd-row"><span>ราคาจริงรวม</span><b>${pr!=null?pr.toLocaleString():'—'}</b></div>
@@ -2504,7 +2649,7 @@ function render(){
              <input type="text" inputmode="numeric" value="${dispNum(d.boqLab)}" placeholder="—" oninput="fmtLive(this)" onchange="setNumSub('${d.id}','boqLab',this.value)">
              <input type="text" inputmode="numeric" value="${dispNum(d.priceLab)}" placeholder="—" oninput="fmtLive(this)" onchange="setNumSub('${d.id}','priceLab',this.value)"></div>
          </div>
-         ${(d.appdate||d.po)?`<div class="pc-meta">${d.appdate?`อนุมัติ: ${esc(fmtDate(d.appdate))} `:''}${d.po?`• PO: ${esc(d.po)}`:''}</div>`:''}
+         ${orderBy(d)&&+d.status<8?`<div class="pc-meta">🛒 ต้องสั่งของภายใน ${fmtDate(orderBy(d))}</div>`:''}${d.arrived?`<div class="pc-meta">🚚 ของมาแล้ว ${fmtDate(d.arrived)} <a href="#" onclick="event.preventDefault();setArrived('${d.id}',0)">ยกเลิก</a></div>`:waiting(d)&&!dw?`<div class="pc-meta">🚚 ของต้องเข้า ${fmtDate(d.needBy)} ${arrivedBtn(d)}</div>`:''}${(d.appdate||d.po||d.approver)?`<div class="pc-meta">${(d.appdate||d.approver)?`อนุมัติ: ${esc([fmtDate(d.appdate),d.approver?'โดย '+d.approver:''].filter(Boolean).join(' '))} `:''}${d.po?`• PO: ${esc(d.po)}`:''}</div>`:''}
          ${activityLabel(d)?`<div class="pc-meta pc-time">🕒 ${esc(activityLabel(d))}</div>`:''}
        </div>
      </div>
@@ -2512,12 +2657,12 @@ function render(){
        <div class="pc-acc-b" id="acc_${d.id}_2" style="display:${a2?'block':'none'}">
          <div class="pc-fld" style="margin-bottom:6px"><label>🧱 ผู้รับเหมา/ซัพพลาย ที่เลือก (วัสดุ)</label>
            <input list="wl_${d.id}" value="${esc(d.winner||'')}" placeholder="—" onchange="setField('${d.id}','winner',this.value)">
-           <datalist id="wl_${d.id}">${(d.invited||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
-         ${d.invited?`<div class="pc-meta" style="margin-bottom:4px">เชิญ(วัสดุ): ${chips(d.invited,d.winner,'pickWinnerCard')}</div>`:''}
+           <datalist id="wl_${d.id}">${splitSup(d.invited).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+         ${d.invited?`<div class="pc-meta" style="margin-bottom:4px">เชิญ(วัสดุ): ${chips(d.invited,d.winner,'pickWinnerCard','m')}</div>`:''}
          <div class="pc-fld" style="margin-bottom:6px"><label>🔧 ผู้รับเหมาค่าแรง ที่เลือก</label>
            <input list="wll_${d.id}" value="${esc(d.winnerLab||'')}" placeholder="—" onchange="setField('${d.id}','winnerLab',this.value)">
-           <datalist id="wll_${d.id}">${(d.invitedLab||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
-         ${d.invitedLab?`<div class="pc-meta" style="margin-bottom:4px">เชิญ(ค่าแรง): ${chips(d.invitedLab,d.winnerLab,'pickWinnerLabCard')}</div>`:''}
+           <datalist id="wll_${d.id}">${splitSup(d.invitedLab).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+         ${d.invitedLab?`<div class="pc-meta" style="margin-bottom:4px">เชิญ(ค่าแรง): ${chips(d.invitedLab,d.winnerLab,'pickWinnerLabCard','l')}</div>`:''}
          ${d.replied?`<div class="pc-meta">✓ ตอบกลับแล้ว(วัสดุ): ${esc(d.replied)}</div>`:''}
          ${d.repliedLab?`<div class="pc-meta">✓ ตอบกลับแล้ว(ค่าแรง): ${esc(d.repliedLab)}</div>`:''}
          <div class="pc-meta">📎 ไฟล์แนบ ${(d.attachments||[]).length} รายการ • 📝 บันทึกติดตาม ${(d.history||[]).length} รายการ</div>
@@ -2618,7 +2763,7 @@ function renderTaskBox(){
   const over=open.filter(t=>daysTo(t.followup)<0), tdy=open.filter(t=>daysTo(t.followup)===0), tmr=open.filter(t=>daysTo(t.followup)===1);
   let h=`<div class="tb-head"><span>📅 นัดหมาย / ตามงาน</span><span style="display:flex;gap:4px">${remindBellBtn()}<button onclick="openTask(null)" title="เพิ่ม">+ เพิ่ม</button><button onclick="openTaskList()" title="ดูทั้งหมด">ทั้งหมด</button></span></div>`;
   const grp=(lbl,col,arr)=>arr.length?`<div class="tb-gh" style="color:${col}">${lbl} (${arr.length})</div>`+arr.slice(0,5).map(taskRow).join('')+(arr.length>5?`<div class="ct-more" onclick="openTaskList()">+ อีก ${arr.length-5} รายการ — ดูทั้งหมด</div>`:''):'';
-  h+=grp('🔴 เลยกำหนด','#dc2626',over)+grp('🟠 วันนี้','#ea580c',tdy)+grp('🟡 พรุ่งนี้','#d97706',tmr);
+  h+=orderRows(3)+grp('🔴 เลยกำหนด','#dc2626',over)+grp('🟠 วันนี้','#ea580c',tdy)+grp('🟡 พรุ่งนี้','#d97706',tmr);
   if(!over.length&&!tdy.length&&!tmr.length){
     const next=open.find(t=>daysTo(t.followup)>1);
     h+=`<div class="tk-empty">— ไม่มีนัดวันนี้/พรุ่งนี้ —${next?`<br><span style="font-size:11px">ถัดไป: ${esc(next.pkg)} (${taskWhen(next)})</span>`:''}</div>`;
@@ -2640,7 +2785,7 @@ function renderTaskList(){
   const rowA=t=>taskRow(t).replace(/<\/div><\/div>\s*$/,taskActs(t)+'</div></div>');
   const grp=(lbl,col,arr)=>arr.length?`<div style="margin:10px 0 6px;font-weight:700;color:${col}">${lbl} <span style="color:var(--muted);font-weight:400">(${arr.length})</span></div>`+arr.map(rowA).join(''):'';
   if(!taskListShowDone){
-    h+='<div class="tk-list">'+grp('🔴 เลยกำหนด','#dc2626',open.filter(t=>daysTo(t.followup)<0))+grp('🟠 วันนี้','#ea580c',open.filter(t=>daysTo(t.followup)===0))+
+    h+='<div class="tk-list">'+orderRows()+grp('🔴 เลยกำหนด','#dc2626',open.filter(t=>daysTo(t.followup)<0))+grp('🟠 วันนี้','#ea580c',open.filter(t=>daysTo(t.followup)===0))+
       grp('🟡 พรุ่งนี้','#d97706',open.filter(t=>daysTo(t.followup)===1))+grp('🟢 ใน 7 วัน','#16a34a',open.filter(t=>{const n=daysTo(t.followup);return n>=2&&n<=7}))+
       grp('📅 ต่อไป','var(--muted)',open.filter(t=>daysTo(t.followup)>7))+'</div>';
     if(!open.length)h+=`<div class="tk-empty" style="padding:22px">— ไม่มีนัดค้าง — กด “+ เพิ่มนัด” ด้านบน</div>`;
@@ -3243,22 +3388,22 @@ function renderKPIs(){
 }
 function renderBell(){
   const badge=document.getElementById('bellBadge');if(!badge)return;
-  const n=bellTasks().length;
+  const n=bellCount();
   badge.style.display=n?'flex':'none';
   badge.textContent=n>99?'99+':n;
 }
 
 function setStatus(id,v){const d=data.find(x=>x.id===id);if(d){const was=d.status;d.status=+v;touch(d);save();render();cheer(d,was)}}
 function stepStatus(id){const d=data.find(x=>x.id===id);if(d&&d.status<10){const was=d.status;d.status++;touch(d);save();render();cheer(d,was)}}
-function setField(id,k,v){const d=data.find(x=>x.id===id);if(d){d[k]=(k==='price'?v:v.trim());touch(d);save();render()}}
+function setField(id,k,v){const d=data.find(x=>x.id===id);if(d){d[k]=(k==='price'?v:v.trim());if(k==='winner'||k==='winnerLab')repriceRec(d,k==='winner'?'m':'l');touch(d);save();render()}}
 // การ์ดแบบย่อ–ขยาย: จำสถานะเปิด accordion ใน localStorage (ไม่ส่งขึ้นชีท)
 let openAcc=(function(){try{const a=JSON.parse(localStorage.getItem('openAcc'));return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}})();
 function saveOpenAcc(){try{localStorage.setItem('openAcc',JSON.stringify([...openAcc]))}catch(e){}}
 function toggleAcc(ev,id,sec){if(ev)ev.stopPropagation();const b=document.getElementById('acc_'+id+'_'+sec),c=document.getElementById('cr_'+id+'_'+sec);if(!b)return;const show=b.style.display==='none';b.style.display=show?'block':'none';if(c)c.textContent=show?'▾':'▸';if(show)openAcc.add(id+':'+sec);else openAcc.delete(id+':'+sec);saveOpenAcc();}
 function togglePcMenu(ev,id){ev.stopPropagation();document.querySelectorAll('.pc-menu-pop.open').forEach(el=>{if(el.id!=='pcm_'+id)el.classList.remove('open')});const el=document.getElementById('pcm_'+id);if(el)el.classList.toggle('open');}
 document.addEventListener('click',e=>{if(e.target.closest('.pc-menu'))return;document.querySelectorAll('.pc-menu-pop.open').forEach(el=>el.classList.remove('open'))});
-function pickWinnerCard(id,name){const d=data.find(x=>x.id===id);if(d){d.winner=(d.winner===name)?'':name;touch(d);save();render()}}
-function pickWinnerLabCard(id,name){const d=data.find(x=>x.id===id);if(d){d.winnerLab=(d.winnerLab===name)?'':name;touch(d);save();render()}}
+function pickWinnerCard(id,name){const d=data.find(x=>x.id===id);if(d){d.winner=(d.winner===name)?'':name;repriceRec(d,'m');touch(d);save();render()}}
+function pickWinnerLabCard(id,name){const d=data.find(x=>x.id===id);if(d){d.winnerLab=(d.winnerLab===name)?'':name;repriceRec(d,'l');touch(d);save();render()}}
 function setNum(id,k,v){const d=data.find(x=>x.id===id);if(d){const n=String(v).replace(/[^\d.]/g,'');d[k]=n===''?'':Number(n);touch(d);save();render()}}
 function setNumSub(id,k,v){const d=data.find(x=>x.id===id);if(d){const n=String(v).replace(/[^\d.]/g,'');d[k]=n===''?'':Number(n);recomputeTotals(d);touch(d);save();render()}}
 function calcFormTotal(){
@@ -3279,7 +3424,7 @@ function showFormTab(n){
   const body=document.querySelector('.fm-body');if(body)body.scrollTop=0;
   if(n===2)renderBidSummary();
   if(n===3){calcFormTotal();renderPriceRef();}
-  if(n===4){calcDuration();renderFormTimeline();}
+  if(n===4){renderOrderBox();calcDuration();renderFormTimeline();}
 }
 function updateFormStatusBadge(){
   const b=document.getElementById('mStatusBadge');if(!b)return;
@@ -3288,19 +3433,28 @@ function updateFormStatusBadge(){
 }
 function fmNum(id){return Number((((document.getElementById(id)||{}).value)||'').replace(/[^\d.]/g,''))||0;}
 function renderBidSummary(){
-  const inv=[],lab=[];
-  for(let k=1;k<=5;k++){const v=((document.getElementById('m_inv'+k)||{}).value||'').trim();if(v)inv.push({n:v,rep:!!(document.getElementById('m_rep'+k)||{}).checked});}
-  for(let k=1;k<=5;k++){const v=((document.getElementById('m_labinv'+k)||{}).value||'').trim();if(v)lab.push({n:v,rep:!!(document.getElementById('m_labrep'+k)||{}).checked});}
+  const inv=formBidRows('m'),lab=formBidRows('l');
   const mc=document.getElementById('m_matCount');if(mc)mc.textContent=inv.length?('('+inv.length+'/5 เจ้า)'):'';
   const lc=document.getElementById('m_labCount');if(lc)lc.textContent=lab.length?('('+lab.length+'/5 เจ้า)'):'';
-  const win=((document.getElementById('m_winner')||{}).value||'').trim(),winL=((document.getElementById('m_winnerLab')||{}).value||'').trim();
   const el=document.getElementById('m_bidSummary');if(!el)return;
   if(!inv.length&&!lab.length){el.innerHTML='<div class="fm-help">ยังไม่มีผู้เสนอราคา — เพิ่มในการ์ดด้านบน</div>';return;}
-  const row=(o,isWin)=>'<tr><td>'+esc(o.n)+(isWin?' <span class="fm-tag-win">เลือกเจ้านี้</span>':'')+'</td><td style="text-align:center">'+(o.rep?'✓ ตอบกลับแล้ว':'<span style="color:var(--muted)">รอตอบกลับ</span>')+'</td><td style="text-align:center">'+(isWin?'🏆':'')+'</td></tr>';
-  let h='<div class="fm-help" style="margin-bottom:8px">ระบบเก็บ “ยอดรวม” ราคา ไม่ได้เก็บราคาแยกรายเจ้า จึงเทียบได้ระดับ ตอบกลับ/ผู้ชนะ (ยอดรวมดูที่แท็บงบประมาณ)</div>';
-  if(inv.length)h+='<div class="fm-subh">วัสดุ</div><table class="fm-tbl"><tr><th>ผู้เสนอราคา</th><th style="text-align:center">สถานะ</th><th style="text-align:center">ผู้ชนะ</th></tr>'+inv.map(o=>row(o,o.n===win)).join('')+'</table>';
-  if(lab.length)h+='<div class="fm-subh" style="margin-top:10px">ค่าแรง</div><table class="fm-tbl"><tr><th>ผู้รับเหมา</th><th style="text-align:center">สถานะ</th><th style="text-align:center">ผู้ชนะ</th></tr>'+lab.map(o=>row(o,o.n===winL)).join('')+'</table>';
-  el.innerHTML=h;
+  const ex=m_boqVat.value==='ex',basis=ex?'ก่อน VAT':'รวม VAT';
+  const vb=(v,t)=>'<button type="button" class="'+(m_boqVat.value===v?'on':'')+'" aria-pressed="'+(m_boqVat.value===v)+'" onclick="setBoqVat(\''+v+'\')">'+(m_boqVat.value===v?'✓ ':'')+t+'</button>';
+  let h='<div class="bidvat"><span>ราคา BOQ ของงานนี้</span>'+vb('','รวม VAT แล้ว')+vb('ex','ยังไม่รวม VAT')+'</div>';
+  const table=(s,title,rows)=>{
+    if(!rows.length)return '';
+    const boq=fmNum(s==='m'?'m_boqMat':'m_boqLab'),win=cleanSup((s==='m'?m_winner:m_winnerLab).value),price=fmNum(s==='m'?'m_priceMat':'m_priceLab');
+    const got=rows.filter(o=>o.v!=null).sort((a,b)=>a.v-b.v),low=got.length>1?got[0].v:null;
+    const tag=o=>(o.n===win?' <span class="fm-tag-win">🏆 เลือกเจ้านี้</span>':'')+(o.v!=null&&o.v===low?' <span class="fm-tag-win">ต่ำสุด</span>':'');
+    const cmp=o=>{if(!boq)return '<span style="color:var(--muted)">ยังไม่มี BOQ</span>';const x=Math.round((boq-o.v)*100)/100;return x===0?'เท่า BOQ':'<span class="'+(x>0?'g':'b')+'">'+(x>0?'ประหยัด ':'เกิน ')+dispNum(Math.abs(x))+'</span><small>'+(Math.abs(x)/boq*100).toFixed(1)+'%</small>'};
+    const raw=o=>{const b=bidParse(o.bid),same=b.n===o.v;return same&&!b.vat?'':'<small>'+(same?'':'เสนอมา '+dispNum(b.n)+' ')+BID_TXT[b.vat]+'</small>'};
+    const me=got.find(o=>o.n===win);
+    return '<div class="fm-subh" style="margin-top:12px">'+title+(boq?' · BOQ '+dispNum(boq)+' ('+basis+')':'')+'</div><table class="fm-tbl bidt"><tr><th>ผู้เสนอราคา</th><th class="r">ราคา ('+basis+')</th><th class="r">เทียบ BOQ</th></tr>'+
+      got.map(o=>'<tr class="'+(o.v===low?'low':'')+'"><td>'+esc(o.n)+tag(o)+'</td><td class="r"><b>'+dispNum(o.v)+'</b>'+raw(o)+'</td><td class="r">'+cmp(o)+'</td></tr>').join('')+
+      rows.filter(o=>o.v==null).map(o=>'<tr><td>'+esc(o.n)+tag(o)+'</td><td class="r" colspan="2" style="color:var(--muted)">'+(o.rep?'ตอบกลับแล้ว ยังไม่ได้ใส่ราคา':'รอตอบกลับ')+'</td></tr>').join('')+'</table>'+
+      (me&&price!==me.v?'<div class="fm-sub">ช่อง "ราคาจริง" เป็น <b>'+(price?dispNum(price):'ว่าง')+'</b> ไม่ตรงกับราคาที่ '+esc(win)+' เสนอ <button type="button" style="margin-left:6px;padding:5px 10px;font-size:12.5px" onclick="useBid(\''+s+'\')">ใช้ '+dispNum(me.v)+'</button></div>':'');
+  };
+  el.innerHTML=h+table('m','🧱 วัสดุ',inv)+table('l','🔧 ค่าแรง',lab)+(inv.concat(lab).some(o=>o.v!=null)?'<div class="fm-help" style="margin-top:8px">คิด VAT 7% ให้ทุกเจ้าอยู่บนฐานเดียวกับ BOQ ก่อนเทียบ</div>':'');
 }
 function renderBudget(){
   const boq=fmNum('m_boqMat')+fmNum('m_boqLab'),real=fmNum('m_priceMat')+fmNum('m_priceLab'),diff=boq-real;
@@ -3344,7 +3498,16 @@ function parseThaiInput(s){s=(s||'').trim();if(!s)return '';const m=/^(\d{1,2})[
   const dt=new Date(y,mo-1,d);if(isNaN(dt)||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;   // กัน invalid + อธิกสุรทิน
   return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function pickDate(id){const el=document.getElementById(id);if(!el)return;try{if(el.showPicker)el.showPicker();else el.click();}catch(e){try{el.click()}catch(e2){}}}
-function dateRecompute(){if(document.getElementById('m_duration'))calcDuration();if(document.getElementById('m_timeline'))renderFormTimeline();}
+function renderOrderBox(){
+  const el=document.getElementById('m_orderBox');if(!el)return;
+  const d={needBy:m_needBy.value,lead:m_lead.value},o=orderBy(d),n=daysTo(o),done=+m_status.value>=8;
+  el.className='ordbox'+(o&&!done?(n<0?' over':n<=ORDER_WARN?' soon':''):'');
+  el.innerHTML=!o?(d.needBy||d.lead!==''?'ใส่ให้ครบทั้งสองช่อง ระบบถึงจะเตือนได้':'ใส่สองช่องนี้ ระบบจะคิดวันสั่งของให้ และเตือนล่วงหน้า '+ORDER_WARN+' วัน')
+    :'ต้องสั่งภายใน <b>'+fmtDate(o)+'</b> '+(done?'(ออก PO แล้ว ไม่เตือน)':n<0?'<b>เลยมาแล้ว '+(-n)+' วัน</b>':n===0?'<b>คือวันนี้</b>':'เหลืออีก <b>'+n+' วัน</b>');
+  if(done&&d.needBy){const a=m_arrived.value,k=daysTo(d.needBy);el.className='ordbox'+(a||+m_status.value>=10?'':k<0?' over':k<=ORDER_WARN?' soon':'');
+    el.innerHTML=a?'✓ ของมาแล้วเมื่อ <b>'+fmtDate(a)+'</b>':+m_status.value>=10?'งานแล้วเสร็จ ไม่เตือน':deliverTxt(d.needBy)}
+}
+function dateRecompute(){renderOrderBox();if(document.getElementById('m_duration'))calcDuration();if(document.getElementById('m_timeline'))renderFormTimeline();}
 function onNativeDate(id){const el=document.getElementById(id),th=document.getElementById(id+'_th');if(th){th.value=toThaiDisplay(el.value);th.classList.remove('bad');}dateRecompute();}
 function onThInput(id,commit){const el=document.getElementById(id),th=document.getElementById(id+'_th');if(!el||!th)return;
   const v=th.value.trim();
@@ -3575,7 +3738,7 @@ function renameProject(oldName){
 }
 function bellTasks(){const me=(getUserName()||'').trim();return tasks.filter(t=>{const n=daysTo(t.followup);return t.status<10&&n!=null&&n<=3&&(!me||isMine(t))})}
 function notifyDue(){
-  const items=bellTasks().filter(t=>daysTo(t.followup)<=0).map(t=>({project:t.project||'',pkg:t.pkg}));
+  const items=bellTasks().filter(t=>daysTo(t.followup)<=0).map(t=>({project:t.project||'',pkg:t.pkg})).concat(ordersDue(true).filter(d=>supplyWarn(d).n<=0).map(d=>({project:d.project||'',pkg:(orderWarn(d)?'ต้องสั่งของ ':'ของยังไม่มา ')+d.pkg})));
   if(!items.length)return;
   if(!notifySupported())return;
   const fire=()=>{try{new Notification('🔔 ตามงานจัดซื้อจัดจ้าง',{body:items.length+' รายการเลยกำหนด/ครบวันนี้\n'+items.slice(0,4).map(d=>'• '+d.project+' – '+d.pkg).join('\n')})}catch(e){}};
@@ -3594,12 +3757,17 @@ function openForm(id,preset){
   m_cat.value=g('cat','Structural');fillPkgList();
   m_pkg.value=g('pkg');m_status.value=g('status',0);m_detail.value=g('detail');
   m_buildings.value=(Array.isArray(d.buildings)?d.buildings:[]).join(', ');fillBldgList(m_project.value);
-  const invArr=String(g('invited')||'').split(',').map(x=>x.trim());
-  const repSet=new Set(String(g('replied')||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const invArr=splitSup(g('invited'));
+  const repSet=new Set(splitSup(g('replied')));
   for(let k=1;k<=5;k++){const nm=invArr[k-1]||'';document.getElementById('m_inv'+k).value=nm;document.getElementById('m_rep'+k).checked=!!nm&&repSet.has(nm)}
-  const labInvArr=String(g('invitedLab')||'').split(',').map(x=>x.trim());
-  const labRepSet=new Set(String(g('repliedLab')||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const labInvArr=splitSup(g('invitedLab'));
+  const labRepSet=new Set(splitSup(g('repliedLab')));
   for(let k=1;k<=5;k++){const nm=labInvArr[k-1]||'';document.getElementById('m_labinv'+k).value=nm;document.getElementById('m_labrep'+k).checked=!!nm&&labRepSet.has(nm)}
+  formBidKeys=Object.keys(d).filter(k=>/^bid:[ml]:/.test(k));m_boqVat.value=g('boqVat');
+  m_needBy.value=g('needBy');m_arrived.value=g('arrived');m_lead.value=g('lead');m_approver.value=g('approver');
+  document.getElementById('approverList').innerHTML=[...new Set(data.map(x=>String(x.approver||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th')).map(n=>`<option value="${esc(n)}">`).join('');
+  ['m','l'].forEach(s=>{for(let k=1;k<=5;k++){const nm=cleanSup(bidEl(s,'inv',k).value),b=nm&&bidParse(d['bid:'+s+':'+nm]);bidEl(s,'bid',k).value=b?dispNum(b.n):'';bidEl(s,'vat',k).value=b?b.vat:''}});
+  document.querySelectorAll('.venpick').forEach(e=>e.style.display=srv.v>=9?'':'none');fillVenNames();
   m_boqMat.value=dispNum(g('boqMat'));m_priceMat.value=dispNum(g('priceMat'));m_boqLab.value=dispNum(g('boqLab'));m_priceLab.value=dispNum(g('priceLab'));calcFormTotal();
   m_winner.value=g('winner');m_winnerLab.value=g('winnerLab');m_reason.value=g('reason');m_appdate.value=g('appdate');
   m_po.value=g('po');m_start.value=g('start');m_end.value=g('end');
@@ -3612,25 +3780,43 @@ function openForm(id,preset){
   formHistory=(d.history&&Array.isArray(d.history))?d.history.slice():[];formHistDel=Array.isArray(d.histDel)?d.histDel.slice():[];pendingHistImgs=[];renderHistList();renderPendingImgs();renderFormTasks();
   refreshWinnerHighlight();
   const e1=document.getElementById('fmErr1');if(e1)e1.style.display='none';
-  syncThaiDates(['m_appdate','m_start','m_end','m_followup']);
+  bidKnown={m:formBidVals('m'),l:formBidVals('l')};
+  syncThaiDates(['m_needBy','m_arrived','m_appdate','m_start','m_end','m_followup']);
   updateFormStatusBadge();showFormTab(1);
   formOpen=id?{orig:JSON.parse(JSON.stringify(d)),view:readForm()}:null;
   document.getElementById('modal').classList.add('open');
 }
+// ----- ราคารายเจ้าในฟอร์ม -----
+let formBidKeys=[],bidKnown={m:[],l:[]};      // ช่องราคาที่งานนี้มีตอนเปิดฟอร์ม / ราคาที่ระบบอาจเติมไว้ในช่องราคาจริง
+function bidEl(s,what,k){return document.getElementById('m_'+(s==='l'?'lab':'')+what+k)}
+function formBid(s,k){const n=bidEl(s,'bid',k).value.replace(/[^\d.]/g,''),v=bidEl(s,'vat',k).value;return +n>0?(v?+n+v:+n):''}
+function formBidVals(s){return [1,2,3,4,5].map(k=>bidNorm(formBid(s,k),m_boqVat.value)).filter(n=>n!=null)}
+function formBidRows(s){return [1,2,3,4,5].map(k=>{const n=cleanSup(bidEl(s,'inv',k).value),bid=formBid(s,k);return {k,n,rep:bidEl(s,'rep',k).checked,bid,v:bidNorm(bid,m_boqVat.value)}}).filter(o=>o.n)}
+// ทุกครั้งที่ราคา/VAT/เจ้าที่เลือกเปลี่ยน: ปรับราคาจริงตาม (เฉพาะที่ระบบเติมไว้) แล้วเทียบใหม่
+function bidChanged(){
+  ['m','l'].forEach(s=>{const el=s==='m'?m_priceMat:m_priceLab,w=cleanSup((s==='m'?m_winner:m_winnerLab).value),me=formBidRows(s).find(o=>o.n===w&&w),now=formBidVals(s),cur=el.value.replace(/[^\d.]/g,'');
+    if(now.length||bidKnown[s].length){const v=winPrice(cur,me?me.v:null,bidKnown[s].concat(now));if(+v!==+cur)el.value=dispNum(v)}
+    bidKnown[s]=now});
+  calcFormTotal();renderBidSummary();
+}
+function onBid(s,k){if(formBid(s,k)!=='')bidEl(s,'rep',k).checked=true;bidChanged()}
+function onSupName(s){for(let k=1;k<=5;k++){const e=bidEl(s,'inv',k);e.value=cleanSup(e.value)}refreshWinnerHighlight();bidChanged()}
+function setBoqVat(v){m_boqVat.value=v;bidChanged()}
+function useBid(s){const w=cleanSup((s==='m'?m_winner:m_winnerLab).value),me=formBidRows(s).find(o=>o.n===w);if(!me||me.v==null)return;(s==='m'?m_priceMat:m_priceLab).value=dispNum(me.v);bidChanged()}
 // กด 🏆 ที่แถว Supplier เพื่อเลือก/ยกเลิกเป็นผู้รับเหมาที่เลือก แทนการพิมพ์ชื่อซ้ำ
 function pickWinner(k){
-  const nm=document.getElementById('m_inv'+k).value.trim();
+  const nm=cleanSup(document.getElementById('m_inv'+k).value);
   if(!nm){alert('กรอกชื่อเจ้าที่ '+k+' ก่อน');return}
   m_winner.value=(m_winner.value.trim()===nm)?'':nm;
   if(m_winner.value)document.getElementById('m_rep'+k).checked=true;
-  refreshWinnerHighlight();
+  refreshWinnerHighlight();bidChanged();
 }
 function pickWinnerLab(k){
-  const nm=document.getElementById('m_labinv'+k).value.trim();
+  const nm=cleanSup(document.getElementById('m_labinv'+k).value);
   if(!nm){alert('กรอกชื่อผู้รับเหมาค่าแรงที่ '+k+' ก่อน');return}
   m_winnerLab.value=(m_winnerLab.value.trim()===nm)?'':nm;
   if(m_winnerLab.value)document.getElementById('m_labrep'+k).checked=true;
-  refreshWinnerHighlight();
+  refreshWinnerHighlight();bidChanged();
 }
 function refreshWinnerHighlight(){
   const w=m_winner.value.trim();
@@ -3947,10 +4133,8 @@ async function removeAttach(i){
   formAttachments.splice(i,1);renderAttachList();
 }
 function readForm(){
-  const invited=[1,2,3,4,5].map(k=>document.getElementById('m_inv'+k).value.trim()).filter(Boolean).join(', ');
-  const replied=[1,2,3,4,5].map(k=>{const nm=document.getElementById('m_inv'+k).value.trim();return (nm&&document.getElementById('m_rep'+k).checked)?nm:''}).filter(Boolean).join(', ');
-  const invitedLab=[1,2,3,4,5].map(k=>document.getElementById('m_labinv'+k).value.trim()).filter(Boolean).join(', ');
-  const repliedLab=[1,2,3,4,5].map(k=>{const nm=document.getElementById('m_labinv'+k).value.trim();return (nm&&document.getElementById('m_labrep'+k).checked)?nm:''}).filter(Boolean).join(', ');
+  const sup=(s,rep)=>formBidRows(s).filter(o=>!rep||o.rep).map(o=>o.n).join(', ');
+  const invited=sup('m'),replied=sup('m',1),invitedLab=sup('l'),repliedLab=sup('l',1);
   const rec={
     project:m_project.value.trim(),cat:m_cat.value,pkg:m_pkg.value.trim(),
     status:+m_status.value,detail:m_detail.value.trim(),invited:invited,
@@ -3958,10 +4142,17 @@ function readForm(){
     reason:m_reason.value.trim(),appdate:m_appdate.value,po:m_po.value.trim(),
     start:m_start.value,end:m_end.value,followup:m_followup.value,followupNote:m_followupNote.value.trim(),owner:m_owner.value.trim(),note:m_note.value.trim(),buildings:m_buildings.value.split(',').map(x=>x.trim()).filter(Boolean),attachments:formAttachments.slice(),folders:[...new Set(formFolders.map(n=>(n||'').trim()).filter(Boolean))],history:formHistory.slice()};
   ['boqMat','priceMat','boqLab','priceLab'].forEach(k=>{rec[k]=(rec[k]===''||rec[k]==null)?'':Number(rec[k])});
+  Object.assign(rec,{needBy:m_needBy.value,arrived:m_arrived.value,lead:m_lead.value===''?'':+m_lead.value,approver:m_approver.value.trim(),boqVat:m_boqVat.value});
+  formBidKeys.forEach(k=>{rec[k]=''});       // เจ้าที่ถูกลบ/เปลี่ยนชื่อ = ล้างราคาเดิม
+  ['m','l'].forEach(s=>formBidRows(s).forEach(o=>{const k='bid:'+s+':'+o.n;if(!rec[k]&&(o.bid!==''||k in rec))rec[k]=o.bid}));
   return rec;
 }
 function saveForm(){
   if(!m_project.value.trim()||!m_pkg.value.trim()){alert('กรุณากรอกโครงการ และ หัวข้องาน');showFormTab(1);const e=document.getElementById('fmErr1');if(e)e.style.display='inline-block';return}
+  for(const s of ['m','l']){
+    const rows=formBidRows(s),dup=rows.find((o,i)=>rows.some((x,j)=>j<i&&x.n===o.n)),lost=[1,2,3,4,5].find(k=>formBid(s,k)!==''&&!cleanSup(bidEl(s,'inv',k).value));
+    if(dup||lost){alert(dup?'มีชื่อ "'+dup.n+'" ซ้ำกัน 2 แถว ลบออกหนึ่งแถวก่อน':'มีราคาที่ยังไม่ได้ใส่ชื่อเจ้า');showFormTab(2);(dup?bidEl(s,'inv',dup.k):bidEl(s,'inv',lost)).focus();return}
+  }
   const now=readForm(),wasRec=editId?data.find(x=>x.id===editId):null;
   let rec;
   if(editId){
@@ -4118,29 +4309,30 @@ function exportSheet(){
   const numFmt="mso-number-format:'#,##0';text-align:right;"+bd;
   const td=(v,style)=>`<td style="${style||bd}">${esc(v)}</td>`;
   const tdN=(v,style)=>`<td style="${style||numFmt}">${(v===''||v==null)?'':Number(v)}</td>`;
-  const head=['หัวข้องาน','สถานะ','ราคา BOQ','ราคาจริง','ส่วนต่าง','ผู้รับเหมา','วันตามงาน'];
+  const head=['หัวข้องาน','สถานะ','ราคา BOQ','ราคาจริง','ส่วนต่าง','ผู้รับเหมา','วันตามงาน','ราคาที่แต่ละเจ้าเสนอ','ต้องสั่งของภายใน','วันที่ต้องใช้ของ','วันที่ของมาแล้ว','วันที่อนุมัติ','ผู้อนุมัติ'];
+  const bidsTxt=d=>['m','l'].map(s=>splitSup(s==='m'?d.invited:d.invitedLab).map(n=>{const b=bidParse(d['bid:'+s+':'+cleanSup(n)]);return b?n+' '+fmt(b.n)+' ('+BID_TXT[b.vat]+')':''}).filter(Boolean).map(x=>(s==='l'?'ค่าแรง ':'')+x).join(' / ')).filter(Boolean).join(' / ');
   const rows=filtered();
   const byProj={};
   rows.forEach(d=>{(byProj[d.project]=byProj[d.project]||[]).push(d)});
-  let body=`<tr><td colspan="7" style="font-size:15px;font-weight:bold;background:#1b2733;color:#ffffff;padding:6px">สรุปจัดซื้อจัดจ้าง — ${esc(fProject.value||'ทุกโครงการ')} (${todayStr()})</td></tr>`;
-  body+=`<tr><td colspan="7"></td></tr>`;
+  let body=`<tr><td colspan="13" style="font-size:15px;font-weight:bold;background:#1b2733;color:#ffffff;padding:6px">สรุปจัดซื้อจัดจ้าง — ${esc(fProject.value||'ทุกโครงการ')} (${todayStr()})</td></tr>`;
+  body+=`<tr><td colspan="13"></td></tr>`;
   let gBoq=0,gReal=0;
   Object.keys(byProj).sort((a,b)=>a.localeCompare(b,'th')).forEach(p=>{
     const g=byProj[p].slice().sort((a,b)=>a.status-b.status||String(a.pkg).localeCompare(String(b.pkg),'th'));
-    body+=`<tr><td colspan="7" style="font-weight:bold;background:#dbeafe;color:#1e3a5f;padding:4px 6px">📁 ${esc(p)} (${g.length} หัวข้องาน)</td></tr>`;
+    body+=`<tr><td colspan="13" style="font-weight:bold;background:#dbeafe;color:#1e3a5f;padding:4px 6px">📁 ${esc(p)} (${g.length} หัวข้องาน)</td></tr>`;
     body+=`<tr>`+head.map(h=>`<td style="background:#374151;color:#ffffff;font-weight:bold;${bd}">${esc(h)}</td>`).join('')+`</tr>`;
     let pBoq=0,pReal=0;
     g.forEach(d=>{
       pBoq+=Number(d.boq)||0; pReal+=Number(d.price)||0;
-      body+=`<tr>`+td(d.pkg)+td((+d.status+1)+'. '+STATUSES[d.status])+tdN(d.boq)+tdN(d.price)+td(diffTxt(d.boq,d.price))+td(d.winner)+td(fmtDate(pkgFu(d)))+`</tr>`;
+      body+=`<tr>`+td(d.pkg)+td((+d.status+1)+'. '+STATUSES[d.status])+tdN(d.boq)+tdN(d.price)+td(diffTxt(d.boq,d.price))+td(d.winner)+td(fmtDate(pkgFu(d)))+td(bidsTxt(d))+td(fmtDate(orderBy(d)))+td(fmtDate(d.needBy))+td(fmtDate(d.arrived))+td(fmtDate(d.appdate))+td(d.approver)+`</tr>`;
     });
     gBoq+=pBoq; gReal+=pReal;
     const tb='font-weight:bold;background:#eef2ff;'+bd;
-    body+=`<tr>`+td('รวม '+p,tb)+td('',tb)+tdN(pBoq,'mso-number-format:\'#,##0\';text-align:right;'+tb)+tdN(pReal,'mso-number-format:\'#,##0\';text-align:right;'+tb)+td(diffTxt(pBoq,pReal),tb)+td('',tb)+td('',tb)+`</tr>`;
-    body+=`<tr><td colspan="7"></td></tr>`;
+    body+=`<tr>`+td('รวม '+p,tb)+td('',tb)+tdN(pBoq,'mso-number-format:\'#,##0\';text-align:right;'+tb)+tdN(pReal,'mso-number-format:\'#,##0\';text-align:right;'+tb)+td(diffTxt(pBoq,pReal),tb)+td('',tb).repeat(8)+`</tr>`;
+    body+=`<tr><td colspan="13"></td></tr>`;
   });
   const gs='font-weight:bold;background:#22c55e;color:#04160b;'+bd;
-  body+=`<tr>`+td('รวมทั้งหมดทุกโครงการ',gs)+td('',gs)+tdN(gBoq,'mso-number-format:\'#,##0\';text-align:right;'+gs)+tdN(gReal,'mso-number-format:\'#,##0\';text-align:right;'+gs)+td(diffTxt(gBoq,gReal),gs)+td('',gs)+td('',gs)+`</tr>`;
+  body+=`<tr>`+td('รวมทั้งหมดทุกโครงการ',gs)+td('',gs)+tdN(gBoq,'mso-number-format:\'#,##0\';text-align:right;'+gs)+tdN(gReal,'mso-number-format:\'#,##0\';text-align:right;'+gs)+td(diffTxt(gBoq,gReal),gs)+td('',gs).repeat(8)+`</tr>`;
   const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">`+
     `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>สรุป</x:Name>`+
     `<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->`+
@@ -4239,7 +4431,7 @@ function seedDemo(){
 
 ['fProject','fBuilding','fCat','fStatus','fOwner','fSearch','fSort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeForm()});
-['teamModal','logModal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('open')}));
+['teamModal','logModal','venModal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('open')}));
 document.getElementById('calModal').addEventListener('click',e=>{if(e.target.id==='calModal')e.currentTarget.classList.remove('open')});
 document.getElementById('apptModal').addEventListener('click',e=>{if(e.target.id==='apptModal')e.currentTarget.classList.remove('open')});
 document.getElementById('apptDoneModal').addEventListener('click',e=>{if(e.target.id==='apptDoneModal')e.currentTarget.classList.remove('open')});
