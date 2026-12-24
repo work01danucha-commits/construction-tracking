@@ -963,18 +963,20 @@ html[data-theme="dark"] .nx-g.r{color:#fca5a5}html[data-theme="dark"] .nx-n{colo
 #miniCal .sm-h{display:flex;align-items:center;gap:4px;margin-bottom:8px}#miniCal .sm-h b{flex:1;font-size:15px;text-align:center;white-space:nowrap}
 #miniCal .sm-h button{height:32px;min-width:32px;padding:0 9px;font-size:13.5px;border-radius:9px;white-space:nowrap}
 #miniCal .nx-mm div{min-height:33px;font-size:13px;line-height:18px;padding-top:3px}#miniCal .nx-mm{gap:2px}#miniCal .nx-mm s{padding:2px 0}
-.sm-l{border-top:1px solid rgba(148,163,184,.35);margin-top:8px;padding-top:8px;font-size:13px}.sm-l>b{display:block;margin-bottom:5px;font-size:13.5px}
-.sm-r{display:flex;gap:8px;padding:5px 0;line-height:1.4;cursor:pointer;color:var(--txt)}.sm-r input{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:#22a75a}.sm-r.done{color:var(--muted);text-decoration:line-through}
 #totalBox .tb-t{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:2px}#totalBox .big{font-size:24px;font-weight:700;color:#15803d;line-height:1.25}#totalBox .big.neg{color:#dc2626}
 #totalBox .s{font-size:13px;color:var(--muted);line-height:1.5}
 #totalBox .wall{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin:10px 0 8px}#totalBox .wall i{height:9px;border-radius:2px;border:1.2px dashed #94a3b8;box-sizing:border-box}#totalBox .wall i.on{background:#d98a5f;border:0}
 #totalBox .rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0;color:var(--txt)}#totalBox .rw span{color:var(--muted)}
 #miniCal .sk{margin-bottom:4px}.sk-m{font-size:13px;color:var(--muted);text-align:center;margin-bottom:4px}
 .nx-late{color:#b91c1c}html[data-theme="dark"] .nx-late{color:#fca5a5}
-#miniCal .sm-add{width:100%;margin-top:6px;padding:7px;font-size:13px;border-radius:9px}
 .nx-i:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #totalBox .big{color:#86efac}html[data-theme="dark"] #totalBox .big.neg{color:#fca5a5}html[data-theme="dark"] .stamp{color:#86efac}html[data-theme="dark"] .cdow.wend{color:#fca5a5}
-@media(max-width:760px){#miniCal .sm-h button{height:44px;min-width:44px}#miniCal .nx-mm div{min-height:42px;font-size:15px;line-height:22px}.sm-r{padding:9px 0;font-size:14.5px}.sm-r input{width:24px;height:24px}#miniCal .sm-add{min-height:44px}}
+@media(max-width:760px){#miniCal .sm-h button{height:44px;min-width:44px}#miniCal .nx-mm div{min-height:42px;font-size:15px;line-height:22px}}
+/* สถานะงานจริงในนัด */
+#tk_status{font-weight:700}.tk-hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.tk-nolink{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--txt)}.tk-nolink button{white-space:nowrap}
+.nx-i.done .nx-st{text-decoration:none}#calModal .nx-st{display:block;width:auto;max-width:100%;margin-top:8px;padding:6px 10px;font-size:13.5px;font-weight:700;border-radius:9px;cursor:pointer}
+@media(max-width:760px){#calModal .nx-st{min-height:44px;font-size:16px}.tk-nolink button{min-height:44px}}
 </style>
 <script>
   // ตั้งธีมก่อนหน้าเว็บวาดผล เพื่อไม่ให้กระพริบสีตอนโหลด
@@ -1190,8 +1192,9 @@ html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #total
   <div class="field"><label>👤 ผู้เกี่ยวข้อง (หลายคนคั่นด้วย , )</label><input id="tk_owner" list="ownerList" autocomplete="off" placeholder="เช่น ชา, พี่เอ"></div>
   <div class="grid2">
     <div class="field"><label>📁 โครงการ (ไม่บังคับ)</label><input id="tk_project" list="projList" autocomplete="off" oninput="fillTaskLink()" onchange="fillTaskLink()"></div>
-    <div class="field"><label>🔗 ผูกกับหัวข้องาน (ไม่บังคับ)</label><select id="tk_link"><option value="">— ไม่ผูก —</option></select></div>
+    <div class="field"><label>🔗 ผูกกับหัวข้องาน (ไม่บังคับ)</label><select id="tk_link" onchange="tkStatus()"><option value="">— ไม่ผูก —</option></select></div>
   </div>
+  <div class="field" id="tk_stBox"></div>
   <div class="field"><label>📝 สรุป / บันทึก</label><textarea id="tk_note" rows="3" placeholder="สรุปผลประชุม หรือสิ่งที่ต้องทำต่อ"></textarea></div>
   <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:13px;cursor:pointer"><input type="checkbox" id="tk_done" style="width:18px;height:18px"> ✅ เสร็จแล้ว</label>
   <div class="modal-actions" style="display:flex;justify-content:space-between;gap:8px">
@@ -2826,7 +2829,39 @@ function fillTaskLink(keep){
   const pk=data.filter(d=>!p||d.project===p).sort((a,b)=>String(a.pkg).localeCompare(String(b.pkg),'th'));
   sel.innerHTML='<option value="">— ไม่ผูก —</option>'+pk.map(d=>`<option value="${d.id}">${esc(d.pkg)}${p?'':' · '+esc(d.project)}</option>`).join('');
   sel.value=pk.some(d=>d.id===cur)?cur:'';
+  tkStatus();
 }
+// ===== สถานะงานจริงในนัด: ช่องเดียวกับสถานะของหัวข้องานที่ผูก (24 ธ.ค. 2026) =====
+let tkSt=null,newJobTask=null;   // tkSt = งานที่ผูกในฟอร์มนัด + สถานะตอนที่เห็น, newJobTask = นัดที่รอผูกกับงานใหม่
+function stOpts(v){return STATUSES.map((s,i)=>`<option value="${i}" ${i==v?'selected':''}>${i+1}. ${s}</option>`).join('')}
+function tkStatus(){
+  const el=document.getElementById('tk_stBox');if(!el)return;
+  const id=document.getElementById('tk_link').value,d=id?data.find(x=>x.id===id):null;
+  if(d&&tkSt&&tkSt.id===id&&document.getElementById('tk_status'))return;   // งานเดิม = เก็บค่าที่เลือกไว้
+  tkSt=d?{id,from:d.status}:null;
+  if(d){el.innerHTML=`<label for="tk_status">🚦 สถานะงานจริง ของงานที่ผูก</label><select id="tk_status" class="s${+d.status||0}" onchange="this.className='s'+this.value">${stOpts(d.status)}</select><div class="tk-hint">เปลี่ยนตรงนี้ สถานะในหน้างานเปลี่ยนตามเมื่อกดบันทึก</div>`;return}
+  const lost=taskOpen&&taskOpen.orig.linkId&&!data.some(x=>x.id===taskOpen.orig.linkId),busy=document.getElementById('modal').classList.contains('open');
+  el.innerHTML=`<label>🚦 สถานะงานจริง</label><div class="tk-nolink"><span>${lost?'ไม่พบงานที่ผูกไว้ (ถูกลบ หรือไม่ใช่งานของคุณ)':'นัดนี้ยังไม่ผูกกับงาน จึงไม่มีสถานะ'}</span>${lost||busy?'':'<button type="button" onclick="taskToJob()">+ เปิดเป็นงานใหม่</button>'}</div>`;
+}
+// บันทึกนัดแล้ว → เปลี่ยนสถานะงานที่ผูก (ส่งค่าเดิมที่เห็นไปด้วย ถ้าคนอื่นเพิ่งเปลี่ยน ระบบจะถามก่อนทับ)
+function tkApplyStatus(){
+  const e=document.getElementById('tk_status'),st=tkSt;if(!e||!st)return null;
+  const d=data.find(x=>x.id===st.id),v=+e.value;if(!d||v===+st.from||v===+d.status)return null;
+  const was=d.status;editBase[d.id]=Object.assign({},editBase[d.id],{status:st.from==null?'':st.from});d.status=v;touch(d);
+  // ฟอร์มของงานนี้เปิดอยู่ข้างหลังและยังไม่ได้แก้ช่องสถานะ → ให้แสดงค่าใหม่ด้วย
+  if(editId===d.id&&formOpen&&document.getElementById('modal').classList.contains('open')&&cmpVal(m_status.value)===cmpVal(formOpen.view.status)){m_status.value=v;formOpen.view.status=readForm().status;formOpen.orig.status=v;updateFormStatusBadge()}
+  return {d,was};
+}
+// นัดที่ไม่ได้ผูก → บันทึกนัด แล้วเปิดฟอร์มงานใหม่ที่เติมชื่อกับโครงการให้ พอบันทึกงาน นัดจะผูกเอง
+function taskToJob(){
+  const id=saveTask();if(!id)return;const t=tasks.find(x=>x.id===id);if(!t)return;
+  openForm();newJobTask=id;m_pkg.value=t.pkg;if(t.project)m_project.value=t.project;if(t.note)m_note.value=t.note;
+  fillBldgList(m_project.value);
+}
+function linkNewJob(rec){const t=newJobTask&&tasks.find(x=>x.id===newJobTask);newJobTask=null;if(!t)return;t.linkId=rec.id;t.project=rec.project;touch(t)}
+// ชื่องานต่อท้ายชื่อนัด (ไม่ใส่ซ้ำถ้าชื่อนัดมีชื่องานอยู่แล้ว)
+function linkName(t){const d=isTask(t)?linkedPkg(t):null,n=d?String(d.pkg||'').trim():'';return n&&!String(t.pkg).includes(n)?' · '+n:''}
+function nxStatus(x){const d=isTask(x)?linkedPkg(x):null;return d?`<select class="nx-st s${+d.status||0}" aria-label="สถานะงาน ${esc(d.pkg)}" title="สถานะงาน: ${esc(d.pkg)}" onclick="event.stopPropagation()" onchange="setStatus('${d.id}',this.value)">${stOpts(d.status)}</select>`:''}
 // เปิดฟอร์ม: id=null คือเพิ่มใหม่; preset {date, project, linkId}
 function openTask(id,preset){
   const t=id?tasks.find(x=>x.id===id):null; preset=preset||{};
@@ -2848,6 +2883,7 @@ function openTask(id,preset){
   document.getElementById('tk_del').style.visibility=t?'visible':'hidden';
   syncThaiDates(['tk_date']);
   taskOpen=t?{orig:JSON.parse(JSON.stringify(t)),view:readTask()}:null;
+  tkSt=null;document.getElementById('tk_stBox').innerHTML='';tkStatus();
   if(typeof fillOwnerList==='function')fillOwnerList();
   document.getElementById('taskModal').classList.add('open');
   setTimeout(()=>{try{document.getElementById('tk_title').focus()}catch(e){}},50);
@@ -2872,9 +2908,11 @@ function saveTask(){
   }
   if(rec.status>=10&&!(old&&old.status>=10))logTaskToPkg(rec);
   if(old)tasks=tasks.map(x=>x.id===old.id?rec:x);else tasks.push(rec);
-  save();closeTask();render();renderFormTasks();
+  const st=tkApplyStatus();
+  save();closeTask();render();renderFormTasks();if(st)cheer(st.d,st.was);
   if(rec.time&&rec.status<10)askNotifyPermission(false);
   checkReminders();
+  return rec.id;
 }
 function deleteTask(){
   const t=taskEditId?tasks.find(x=>x.id===taskEditId):null;if(!t)return;
@@ -3124,10 +3162,9 @@ function dropOnDate(e,ds){
 }
 function renderMiniCal(){
   const el=document.getElementById('miniCal');if(!el)return;
-  const y=calMonth.getFullYear(),m=calMonth.getMonth(),by=nxAll(),l=miniDay?by[miniDay]||[]:[],dt=miniDay&&ymdDt(miniDay);
+  const y=calMonth.getFullYear(),m=calMonth.getMonth(),by=nxAll();
   el.innerHTML=`<div class="sm-h"><button onclick="miniShift(-1)" aria-label="เดือนก่อนหน้า">‹</button><b>${MONTHS_TH[m]} ${y+543}</b><button onclick="miniShift(1)" aria-label="เดือนถัดไป">›</button><button class="btn-primary" onclick="openBigCal()">ขยาย</button></div>`+
-    (funOn()?skyline(by,Math.max(220,el.clientWidth-26),'pickMini',true):'')+miniMonth(by,y,m,miniDay,'pickMini')+
-    (miniDay?`<div class="sm-l"><b>${DOW_L[dt.getDay()]} ${dt.getDate()}: ${l.length?l.length+' งาน':'ไม่มีนัด'}</b>${l.slice(0,5).map(x=>`<div class="sm-r ${nxDone(x)?'done':''}" onclick="${nxOpen(x)}">${nxBox(x)}<span>${nxTitle(x)}</span></div>`).join('')}${l.length>5?`<div class="ct-more" onclick="openBigCal()">+ อีก ${l.length-5} งาน</div>`:''}<button class="sm-add" onclick="openTask(null,{date:'${miniDay}'})">+ เพิ่มนัดวันที่ ${dt.getDate()}</button></div>`:'')}
+    (funOn()?skyline(by,Math.max(220,el.clientWidth-26),'pickMini',true):'')+miniMonth(by,y,m,null,'pickMini')}
 // Agenda: สรุปงานตามงานที่ใกล้ถึง/เลยกำหนด (แตะเพื่อแก้ไข)
 function renderAgenda(){
   const el=document.getElementById('agenda');if(!el)return;
@@ -3156,7 +3193,7 @@ function renderAgenda(){
   el.innerHTML=h;
 }
 // ===== ปฏิทินงาน (24 ธ.ค. 2026): ปฏิทินใหญ่ + ปฏิทินเล็กหน้าแรก + แถบไซต์งาน =====
-let selCalDay=null,calView='month',calShowOk=false,miniDay=null,skNew=null;
+let selCalDay=null,calView='month',calShowOk=false,skNew=null;
 const DOW_S=['อา','จ','อ','พ','พฤ','ศ','ส'],DOW_L=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const NX_COL={over:'#dc2626',today:'#f59e0b',next:'#3b82f6',sup:'#7c5cd6'};
 function dtYMD(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
@@ -3164,15 +3201,15 @@ function ymdDt(ds){const q=ds.split('-').map(Number);return new Date(q[0],q[1]-1
 function calWeeks(y,m){return Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7)}
 function selectCalDay(ds){selCalDay=ds;renderBigCal()}
 function setCalView(v){calView=v;renderBigCal()}
-function openBigCal(){const now=todayStr().slice(0,7)===dtYMD(calMonth).slice(0,7);selCalDay=miniDay||(now?todayStr():dtYMD(calMonth));
+function openBigCal(ds){if(ds){const s=ymdDt(ds);calMonth=new Date(s.getFullYear(),s.getMonth(),1);renderMiniCal()}const now=todayStr().slice(0,7)===dtYMD(calMonth).slice(0,7);selCalDay=ds||(now?todayStr():dtYMD(calMonth));
   document.getElementById('calModal').classList.add('open');renderBigCal()}
 function bigShift(n){
   if(calView==='week')selCalDay=addDaysYMD(selCalDay,7*n);
   else{const p=dtYMD(new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1)),t=todayStr();selCalDay=t.slice(0,7)===p.slice(0,7)?t:p}
-  miniDay=null;const s=ymdDt(selCalDay);calMonth=new Date(s.getFullYear(),s.getMonth(),1);render()}
-function bigToday(){selCalDay=todayStr();miniDay=null;calToday()}
-function miniShift(n){miniDay=null;calShift(n)}
-function pickMini(ds){miniDay=miniDay===ds?null:ds;renderMiniCal()}
+  const s=ymdDt(selCalDay);calMonth=new Date(s.getFullYear(),s.getMonth(),1);render()}
+function bigToday(){selCalDay=todayStr();calToday()}
+function miniShift(n){calShift(n)}
+function pickMini(ds){openBigCal(ds)}
 // งานตามวัน = นัด/งานย่อย + วันตามงาน + วันต้องสั่งของ/ของต้องเข้า (เงื่อนไขเดียวกับ orderWarn/waiting แต่ไม่จำกัด 7 วัน)
 function nxAll(){
   const by=calByDay(),add=(k,x)=>{(by[k]=by[k]||[]).push(x)};
@@ -3185,7 +3222,7 @@ function nxKind(x,ds){const t=todayStr();return ds<t?'over':ds===t?'today':x.sup
 function nxOpen(x){return x.sup?`openOrder('${x.d.id}')`:isTask(x)?`openTask('${x.id}')`:`openForm('${x.id}')`}
 function nxDrag(x){return x.sup?'':`draggable="true" ondragstart="dragStartCard(event,'${x.id}')" ondragend="dragEndCard(event)"`}
 function nxDrop(ds){return `ondragover="cellDragOver(event)" ondragleave="cellDragLeave(event)" ondrop="dropOnDate(event,'${ds}')"`}
-function nxTitle(x){return (x.time?esc(thTime(x.time))+' ':'')+(x.sup?x.ic+' '+esc(x.t):(isTask(x)?taskIcon(x)+' ':'')+esc(x.pkg))}
+function nxTitle(x){return (x.time?esc(thTime(x.time))+' ':'')+(x.sup?x.ic+' '+esc(x.t):(isTask(x)?taskIcon(x)+' ':'')+esc(x.pkg)+esc(linkName(x)))}
 function nxBox(x){return isTask(x)?`<input type="checkbox" aria-label="เสร็จแล้ว" title="ติ๊กเมื่อเสร็จ" ${nxDone(x)?'checked':''} onclick="event.stopPropagation();toggleTaskDone('${x.id}',this.checked)">`:''}
 function nxChip(x,ds,names){
   if(nxDone(x))return names?`<div class="nx-ok" ${nxDrag(x)} onclick="event.stopPropagation();${nxOpen(x)}">${esc(x.pkg)}</div>`:'';
@@ -3194,7 +3231,7 @@ function nxChip(x,ds,names){
 function nxCard(x,late){
   const r=x.sup?x.d:x,done=nxDone(x),line=[r.project?'📁 '+esc(r.project):'',x.place?'📍 '+esc(x.place):'',r.owner?'👤 '+esc(r.owner):'',!isTask(x)?esc(STATUSES[r.status]||''):''].filter(Boolean).join(' ');
   const act=done?'':isTask(x)?`<div class="nx-a"><button onclick="event.stopPropagation();taskSnooze('${x.id}',1)">เลื่อน 1 วัน</button><button onclick="event.stopPropagation();taskSnooze('${x.id}',7)">เลื่อน 7 วัน</button></div>`:x.sup&&waiting(r)?`<div class="nx-a">${arrivedBtn(r)}</div>`:'';
-  return `<div class="nx-i ${done?'done':''}" tabindex="0" role="button" ${nxDrag(x)} onclick="${nxOpen(x)}" onkeydown="if(event.key==='Enter'&&event.target===this){${nxOpen(x)}}">${nxBox(x)}<div><h4>${nxTitle(x)}</h4><p>${late?`<b class="nx-late">${fmtDate(late)}</b> `:''}${line}</p>${!isTask(x)&&!x.sup&&x.followupNote?`<p>🎯 ${esc(x.followupNote)}</p>`:''}${act}</div></div>`}
+  return `<div class="nx-i ${done?'done':''}" tabindex="0" role="button" ${nxDrag(x)} onclick="${nxOpen(x)}" onkeydown="if(event.key==='Enter'&&event.target===this){${nxOpen(x)}}">${nxBox(x)}<div><h4>${nxTitle(x)}</h4><p>${late?`<b class="nx-late">${fmtDate(late)}</b> `:''}${line}</p>${!isTask(x)&&!x.sup&&x.followupNote?`<p>🎯 ${esc(x.followupNote)}</p>`:''}${nxStatus(x)}${act}</div></div>`}
 function nxDots(l,ds){const p=l.filter(x=>!nxDone(x));
   return `<em>${p.length?p.slice(0,3).map(x=>`<i style="background:${NX_COL[nxKind(x,ds)]}"></i>`).join(''):l.length?'<i style="background:#b6c0ce"></i>':''}</em>`}
 // ตารางเดือนย่อ: fn = ชื่อฟังก์ชันตอนกดวัน, week = วันแรกของสัปดาห์ (ถ้าดูแบบสัปดาห์)
@@ -3871,7 +3908,7 @@ function refreshWinnerHighlight(){
   }
   document.getElementById('m_labwinnerLbl').textContent=wl?('— เลือก: 🏆 '+wl):'';
 }
-function closeForm(){document.getElementById('modal').classList.remove('open');renderConf()}
+function closeForm(){newJobTask=null;document.getElementById('modal').classList.remove('open');renderConf()}
 
 /* ===== แนบไฟล์ (เก็บไฟล์จริงบน Google Drive ผ่าน Apps Script) ===== */
 /* ===== ชื่อผู้ใช้ในเครื่อง (ปูทางระบบแอคเคาท์อนาคต) 30 ก.ค. 2026 =====
@@ -4205,7 +4242,7 @@ function saveForm(){
   if(editId&&!wasRec){   // งานถูกลบ/ย้ายไประหว่างเปิดฟอร์ม → ถามก่อน ไม่ทิ้งสิ่งที่พิมพ์ไว้
     delete editBase[editId];saveConf(loadConf().filter(x=>x.id!==editId).concat({gone:1,id:editId,rec,m:{},by:'',t:0}));closeForm();return;
   }
-  if(editId){data=data.map(x=>x.id===editId?rec:x)}else{data.push(rec)}
+  if(editId){data=data.map(x=>x.id===editId?rec:x)}else{data.push(rec);linkNewJob(rec)}
   save();closeForm();render();if(wasRec)cheer(rec,wasRec.status);
   if(document.getElementById('apptModal').classList.contains('open'))renderAppts();  // ค้างหน้านัดไว้ + อัปเดต
 }
