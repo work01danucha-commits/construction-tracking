@@ -977,6 +977,48 @@ html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #total
 .tk-nolink{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--txt)}.tk-nolink button{white-space:nowrap}
 .nx-i.done .nx-st{text-decoration:none}#calModal .nx-st{display:block;width:auto;max-width:100%;margin-top:8px;padding:6px 10px;font-size:13.5px;font-weight:700;border-radius:9px;cursor:pointer}
 @media(max-width:760px){#calModal .nx-st{min-height:44px;font-size:16px}.tk-nolink button{min-height:44px}}
+/* ===== หน้าสรุปงบ (25 ธ.ค. 2026) ===== กระจก = สีโปร่งแสงบนพื้นไล่สีนิ่งของธีม ไม่ใช้ backdrop-filter สักชิ้น จึงไม่วาดใหม่ตอนเลื่อน */
+#finPage{display:none}body.fin-on>header,body.fin-on>.wrap,body.fin-on>#bbar,body.fin-on>#fltBtn{display:none!important}
+body.fin-on>#finPage{display:block;--fg:#0f172a;--mu:#475569;--gl:rgba(255,255,255,.66);--gl2:rgba(255,255,255,.88);--ed:rgba(255,255,255,.95);--ln:rgba(71,85,105,.18);--up:#0b7350;--dn:#c02437;--lu:#0ea47a;--ld:#e5484d;--ba:#6d8bd6;--sh:0 10px 30px rgba(30,41,59,.09);
+  color:var(--fg);max-width:1160px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));font-size:15px;box-sizing:border-box}
+html[data-theme="dark"] body.fin-on>#finPage{--fg:#f4f7ff;--mu:#c3cde4;--gl:rgba(8,13,32,.58);--gl2:rgba(8,13,32,.78);--ed:rgba(255,255,255,.17);--ln:rgba(255,255,255,.14);--up:#5eead4;--dn:#ffa59b;--lu:#2dd4bf;--ld:#ff7a70;--ba:#8ea8f5;--sh:0 12px 30px rgba(2,6,23,.3)}
+#finPage *{box-sizing:border-box}
+#finPage .g{background:var(--gl);border:1px solid var(--ed);border-radius:20px;box-shadow:var(--sh),inset 0 1px 0 var(--ed)}
+#finPage .up{color:var(--up)}#finPage .dn{color:var(--dn)}
+#finPage .tp{display:flex;align-items:center;gap:10px;margin-bottom:16px}#finPage .tp h1{flex:1;margin:0;font-size:24px;line-height:1.3;color:var(--fg)}
+html #finPage button{font-family:inherit;color:var(--fg);cursor:pointer}
+html #finPage .tp button{min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--ed);background:var(--gl2);font-size:14.5px;font-weight:600}
+#finPage .gr{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+/* รายชื่อโครงการ */
+#finPage .wl{padding:8px;display:grid;gap:4px}
+html #finPage .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:12px;text-align:left;background:none;border:1.5px solid transparent;border-radius:14px;font-weight:400;font-size:13px;box-shadow:none;transform:none}
+html #finPage .w.on{background:var(--gl2);border-color:var(--lu)}
+#finPage .w .n{grid-column:1/3;font-weight:700;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}#finPage .w .v{text-align:right}#finPage .w .v b{display:block;font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums}#finPage .w small,#finPage .w .d{color:var(--mu);font-size:13px}#finPage .w .d{grid-column:1/3;font-variant-numeric:tabular-nums}
+@media(hover:hover){html #finPage .w:not(.on):hover,#finPage .ah:hover{background:var(--gl)}}
+/* กราฟ */
+#finPage .mn{padding:20px 22px 8px;min-width:0}#finPage .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+#finPage .hd p{margin:0;color:var(--mu);font-size:14.5px}#finPage .big{font-size:40px;font-weight:700;line-height:1.2;letter-spacing:-.5px;font-variant-numeric:tabular-nums}#finPage .chg{font-size:15px;color:var(--mu)}#finPage .chg b{font-variant-numeric:tabular-nums}
+#finPage .sg{display:flex;padding:3px;border-radius:13px;background:var(--ln)}html #finPage .sg button{border:0;background:none;padding:8px 13px;min-height:38px;border-radius:10px;font-size:14px;color:var(--mu);box-shadow:none}html #finPage .sg button.on{background:var(--gl2);color:var(--fg);font-weight:700}
+#finPage .ct{position:relative;margin-top:12px;touch-action:pan-y;outline:0}#finPage .ct:focus-visible{outline:2px solid var(--lu);outline-offset:3px;border-radius:8px}
+#finPage svg{display:block}#finPage svg text{font:13px inherit;font-family:inherit;font-size:13px;fill:var(--mu)}
+#finPage .ln{stroke:var(--ln)}#finPage .z{stroke:var(--mu);opacity:.55}#finPage .lu,#finPage .ld{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}#finPage .lu{stroke:var(--lu)}#finPage .ld{stroke:var(--ld)}#finPage .ba{fill:var(--ba)}
+#finPage .s1{stop-color:var(--lu)}#finPage .s2{stop-color:var(--ld)}#finPage .dt{fill:var(--lu);stroke:var(--gl2);stroke-width:2.5}#finPage .dt.n{fill:var(--ld)}
+#finPage .xl{position:absolute;top:0;left:0;width:1px;background:var(--fg);opacity:.4;pointer-events:none;display:none}
+#finPage .tip{position:absolute;top:0;left:0;z-index:1;display:none;max-width:270px;padding:9px 13px;border-radius:12px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13.5px;line-height:1.55;pointer-events:none}#finPage .tip b{display:block}#finPage .tip .up{color:#5eead4}#finPage .tip .dn{color:#ffa59b}
+@media(prefers-reduced-motion:no-preference){#finPage .go .lu,#finPage .go .ld{stroke-dasharray:1;animation:fnGo .4s ease-out}#finPage .go .dt{transform-box:fill-box;transform-origin:center;animation:fnPop .3s .3s cubic-bezier(.3,1.7,.5,1) both}@keyframes fnGo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fnPop{from{transform:scale(0)}}}
+#finPage .kv{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln);margin-top:12px}#finPage .kv div{padding:12px 10px 12px 0}#finPage .kv span{display:block;color:var(--mu);font-size:13.5px}#finPage .kv b{font-size:18px;font-variant-numeric:tabular-nums}
+#finPage .nt{margin:0;padding:10px 0 12px;border-top:1px solid var(--ln);color:var(--mu);font-size:13.5px;line-height:1.6}
+/* แยกตามงาน */
+#finPage .jb{margin-top:14px;padding:12px 20px 8px}#finPage .jb h2{margin:0 0 2px;font-size:14px;font-weight:400;color:var(--mu)}
+html #finPage .ah{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:8px;background:none;font-size:14.5px;text-align:left;font-weight:400;box-shadow:none}#finPage .ac+.ac{border-top:1px solid var(--ln)}
+#finPage .ah span{flex:1}#finPage .ah em{font-style:normal;color:var(--mu);margin-left:8px}#finPage .ah b{font-weight:600;font-variant-numeric:tabular-nums}#finPage .ah i{width:7px;height:7px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 2px}#finPage .ah[aria-expanded=true] i{transform:rotate(-135deg);margin-top:4px}
+#finPage .jl{padding:0 4px 10px 14px}#finPage .jr{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 130px;gap:2px 10px;align-items:center;padding:8px 0;font-size:14px;font-variant-numeric:tabular-nums}#finPage .jr+.jr{border-top:1px solid var(--ln)}#finPage .jr>span{text-align:right}#finPage .jr.h{color:var(--mu);font-size:13px}#finPage .jr small{display:block;color:var(--mu);font-size:13px;line-height:1.45;overflow-wrap:anywhere}#finPage .jr .m{display:none}
+html #finPage .jn{padding:0;border:0;background:none;text-align:left;font-size:14.5px;line-height:1.45;font-weight:600;min-height:0;box-shadow:none;overflow-wrap:anywhere}html #finPage .jn:hover{text-decoration:underline}
+#finPage .jr.u{grid-template-columns:minmax(0,1fr) 210px}#finPage .thdate-txt{min-height:42px;padding:6px 10px;border-radius:10px;font-size:15px;color:var(--fg);background:var(--gl2);border:1px solid var(--ln)}html #finPage .thdate-btn{border:1px solid var(--ln);background:var(--gl2);border-radius:10px}
+#finPage .em{padding:36px 10px;text-align:center;color:var(--mu);line-height:1.7}
+@media(max-width:900px){#finPage .gr{grid-template-columns:minmax(0,1fr);gap:12px}#finPage .wl{order:2}#finPage .rt{display:contents}#finPage .mn{order:1}#finPage .jb{order:3;margin:0}}
+@media(max-width:760px){body.fin-on>#finPage{padding-left:12px;padding-right:12px}#finPage .tp{margin-bottom:12px}#finPage .tp h1{font-size:21px}html #finPage .tp button{min-height:44px;padding:8px 13px}#finPage .mn{padding:16px 14px 4px}#finPage .big{font-size:34px}#finPage .sg{width:100%}html #finPage .sg button{flex:1;padding:8px 2px;min-height:44px}#finPage .kv{grid-template-columns:1fr 1fr}#finPage .kv div+div+div{border-top:1px solid var(--ln)}
+ #finPage .jb{padding:12px 14px 6px}#finPage .jl{padding-left:4px}#finPage .jr{grid-template-columns:minmax(0,1fr) auto}#finPage .jr.h,#finPage .jr .c{display:none}#finPage .jr .m{display:block}#finPage .jr.u{grid-template-columns:1fr}html #finPage .jn{min-height:32px}#finPage .thdate-txt{min-height:44px;font-size:16px}}
 /* ใส่ราคาที่ยังขาด */
 html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-weight:400;text-align:left;cursor:pointer;align-items:center}#totalBox button.rw span{color:var(--txt)}#totalBox button.rw b::after{content:" ›";color:var(--accent)}
 #priceModal .sheet{max-width:680px;display:flex;flex-direction:column;max-height:92vh;box-sizing:border-box}#prBody{overflow-y:auto;flex:1;min-height:0}
@@ -1030,6 +1072,7 @@ html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;bo
     <button id="mnVen" style="display:none" onclick="openVendors();closeMenu()">🏪 ทะเบียนซัพพลายเออร์</button>
     <button id="mnLog" style="display:none" onclick="openLog();closeMenu()">🕘 ประวัติการแก้ไขล่าสุด</button>
     <button onclick="undoLast();closeMenu()">↩️ Undo (ย้อนกลับล่าสุด)</button>
+    <button id="mnFin" onclick="closeMenu();openFin()">📈 สรุปงบ</button>
     <button id="mnReport" onclick="closeMenu();openReport()">📄 รายงานผู้บริหาร</button>
     <button onclick="exportSheet();closeMenu()">⬇️ ส่งออก Excel</button>
     <button id="mnImport" onclick="document.getElementById('imp').click();closeMenu()" title="ใส่ BOQ โครงการใหม่ หรือไฟล์สำรอง">⬆️ นำเข้า BOQ / ข้อมูล</button>
@@ -1170,6 +1213,7 @@ html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;bo
   </div>
 </div></div>
 
+<main id="finPage"></main>
 <div id="remindHost" aria-live="polite"></div>
 <div id="cheer" role="status" aria-live="polite"></div>
 <div id="mergeToast" role="status" aria-live="polite"></div>
@@ -1429,7 +1473,7 @@ let editId = null, formOpen = null, taskOpen = null;   // *Open = ค่าต�
  *       ปฏิทินเทียบคีย์ด้วย 'YYYY-MM-DD' จึงหาไม่เจอ และวันคลาดไป 1 วัน
  * แก้: บีบทุกช่องวันที่ให้เป็น 'YYYY-MM-DD' (เวลาไทย) ทั้งตอนโหลดและตอนดึงจากชีท
  */
-const DATE_FIELDS=['followup','appdate','start','end','needBy','arrived'];
+const DATE_FIELDS=['followup','appdate','priceAt','start','end','needBy','arrived'];
 function ymdParts(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function toYMD(v){
   if(v==null||v==='')return '';
@@ -1552,7 +1596,7 @@ function renderAccount(){
   if(mem&&mineOnly){mineOnly=false;try{localStorage.setItem('mineOnly','0')}catch(e){}}
   const me=getMe(),on=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
   on('mnLogin',!me&&srv.v>=7);on('mnTeam',me&&me.role==='admin');on('mnVen',srv.v>=9);on('mnLog',srv.v>=7);
-  ['mineBtn','fOwner','mnImport','mnBackup','mnReport'].forEach(id=>on(id,!mem));
+  ['mineBtn','fOwner','mnImport','mnBackup','mnReport','mnFin'].forEach(id=>on(id,!mem));
   if(mem){const fo=document.getElementById('fOwner');if(fo)fo.value=''}
   ['m_owner','tk_owner'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=mem;e.title=mem?'เปลี่ยนผู้รับผิดชอบได้เฉพาะผู้ดูแล':''}});
   renderUserName();syncBbar();
@@ -2119,7 +2163,7 @@ function venAddOld(){return venCall({action:'vendorSave',names:venOld()},()=>{})
 /* ===== ประวัติการแก้ไข ===== */
 const LOG_FIELD={project:'โครงการ',loc:'สถานที่',cat:'หมวด',pkg:'หัวข้องาน',status:'สถานะ',detail:'รายละเอียด',boqMat:'BOQ วัสดุ',boqLab:'BOQ ค่าแรง',priceMat:'ราคาวัสดุ',priceLab:'ราคาค่าแรง',
   winner:'ผู้รับเหมาที่เลือก',winnerLab:'ผู้รับเหมาค่าแรงที่เลือก',invited:'Supplier ที่เชิญ',replied:'Supplier ที่ตอบกลับ',invitedLab:'ผรม.ค่าแรงที่เชิญ',repliedLab:'ผรม.ค่าแรงที่ตอบกลับ',reason:'เหตุผลที่เลือก',
-  appdate:'วันที่อนุมัติ',approver:'ผู้อนุมัติ',needBy:'วันที่หน้างานต้องใช้ของ',lead:'รอของกี่วัน',arrived:'วันที่ของมาแล้ว',boqVat:'ราคา BOQ',po:'PO / สัญญา',start:'วันเริ่มงาน',end:'วันแล้วเสร็จ',followup:'วันนัด',followupNote:'นัดเพื่ออะไร',owner:'ผู้รับผิดชอบ',note:'หมายเหตุ',buildings:'อาคาร',attachments:'ไฟล์แนบ',history:'บันทึกติดตาม',time:'เวลา',place:'สถานที่',ttype:'ประเภทนัด',linkId:'งานที่ผูก'};
+  appdate:'วันที่อนุมัติ',priceAt:'วันที่ได้ราคา',approver:'ผู้อนุมัติ',needBy:'วันที่หน้างานต้องใช้ของ',lead:'รอของกี่วัน',arrived:'วันที่ของมาแล้ว',boqVat:'ราคา BOQ',po:'PO / สัญญา',start:'วันเริ่มงาน',end:'วันแล้วเสร็จ',followup:'วันนัด',followupNote:'นัดเพื่ออะไร',owner:'ผู้รับผิดชอบ',note:'หมายเหตุ',buildings:'อาคาร',attachments:'ไฟล์แนบ',history:'บันทึกติดตาม',time:'เวลา',place:'สถานที่',ttype:'ประเภทนัด',linkId:'งานที่ผูก'};
 function fieldName(k){const m=/^bid:([ml]):([\s\S]*)$/.exec(k);return m?'ราคาที่เสนอ'+(m[1]==='l'?' (ค่าแรง) ':' (วัสดุ) ')+m[2]:(LOG_FIELD[k]||k)}
 function logVal(l,v){
   if(l.f==='boqVat')return v==='ex'?'ยังไม่รวม VAT':'รวม VAT แล้ว';
@@ -2620,7 +2664,7 @@ async function checkNewVersion(){
 document.addEventListener('visibilitychange',checkNewVersion);setInterval(checkNewVersion,300000);
 
 function render(){
-  refreshProjectFilters();syncBbar();renderInbox();renderFun();syncPrices();
+  refreshProjectFilters();syncBbar();renderInbox();renderFun();syncPrices();renderFin();
   renderTaskBox();
   if(document.getElementById('taskListModal')&&document.getElementById('taskListModal').classList.contains('open'))renderTaskList();
   if(folderView()){
@@ -2635,7 +2679,7 @@ function render(){
   const rows=filtered();
   const backbar=(fProject.value?`<div class="backbar"><button onclick="backToFolders()">← ทุกโครงการ</button><b>📁 ${esc(fProject.value)}</b><button onclick="renameProject('${fProject.value.replace(/'/g,"\\'")}')" title="แก้ชื่อโครงการ" style="padding:4px 8px;font-size:12px">✏️</button><span style="color:var(--muted);font-size:12px">${rows.length} หัวข้องาน</span></div>`:'');
   const cardHTML=d=>{
-   const bq=(d.boq!==''&&d.boq!=null)?Number(d.boq):null;
+   const bq=(d.boq!==''&&d.boq!=null)?Number(d.boq):isExtra(d)?0:null;
    const pr=(d.price!==''&&d.price!=null)?Number(d.price):null;
    const diff=(bq!=null&&pr!=null)?(bq-pr):null;
    const fc=fuClass(d);
@@ -3312,7 +3356,9 @@ function renderBigCal(){
     (rest.length?`<div class="nx-g r">ค้างจากวันก่อน (${rest.length})</div>`+rest.map(([k,x])=>nxCard(x,k)).join(''):'')}
 // ===== กดจากสรุปยอด → รายการงานที่ราคายังขาด พร้อมช่องใส่ราคา (25 ธ.ค. 2026) =====
 // wait = มี BOQ ยังไม่มีราคา, part = มีงบทั้งวัสดุและค่าแรงแต่ใส่ราคาอย่างเดียว (ยกเว้นกดบอกว่าเป็นราคารวม), noBoq = มีราคาแต่ไม่มี BOQ
-function priceKind(d){const N=v=>Number(v)||0,b=N(d.boq),p=N(d.price);
+// งานเพิ่ม/ตกหล่นที่ไม่มีใน BOQ = ใส่ BOQ เป็น 0 ชัดเจน และมีราคาจริง → ราคาจริงทั้งก้อนถูกหักจากยอดประหยัด (เว้นว่าง = ยังไม่ได้ใส่ ไม่นับ)
+function isExtra(d){const z=v=>v===0||String(v==null?'':v).trim()==='0';return !(Number(d.boq)||0)&&(Number(d.price)||0)>0&&(z(d.boqMat)||z(d.boqLab))}
+function priceKind(d){const N=v=>Number(v)||0,b=N(d.boq),p=N(d.price);if(isExtra(d))return 'ok';
   if(b&&p)return N(d.boqMat)&&N(d.boqLab)&&!N(d.priceMat)!==!N(d.priceLab)&&d.priceAll!=='1'?'part':'ok';
   return b?'wait':p?'noBoq':''}
 const PR_T={wait:'งานที่ยังไม่ได้ราคา',part:'งานที่ใส่ราคาไม่ครบวัสดุ/ค่าแรง',noBoq:'งานที่มีราคาแต่ไม่มี BOQ'};
@@ -3361,11 +3407,11 @@ function prSet(id,k,el){
 function prAll(id,v){const d=data.find(x=>x.id===id);if(!d)return;d.priceAll=v?'1':'';touch(d);save();render();prDone(d)}
 function prNext(el){const l=[...document.querySelectorAll('#prBody .pr-in')],n=l[l.indexOf(el)+1];if(n)n.focus();else el.blur()}
 function prJob(id){openForm(id);showFormTab(prOpen.kind==='wait'&&prBids(data.find(d=>d.id===id)||{})?2:3)}
-// ประหยัด/เกิน คิดเฉพาะงานที่มีทั้ง BOQ และราคาจริง งานที่ยังไม่ได้ราคาไม่นับเป็นเงินที่ประหยัด (24 ธ.ค. 2026)
+// ประหยัด/เกิน คิดเฉพาะงานที่มีทั้ง BOQ (รวมที่ใส่ 0) และราคาจริง งานที่ยังไม่ได้ราคาไม่นับเป็นเงินที่ประหยัด (24 ธ.ค. 2026)
 function saveStats(list){
   const N=v=>Number(v)||0,r={all:0,real:0,b:0,p:0,n:0,wait:0,waitB:0,noBoq:0,part:0};
   list.forEach(d=>{const b=N(d.boq),p=N(d.price);r.all+=b;r.real+=p;
-    if(b&&p){r.n++;r.b+=b;r.p+=p;if(priceKind(d)==='part')r.part++}
+    if((b&&p)||isExtra(d)){r.n++;r.b+=b;r.p+=p;if(priceKind(d)==='part')r.part++}
     else if(b){r.wait++;r.waitB+=b}else if(p)r.noBoq++});
   r.diff=r.b-r.p;return r}
 function renderTotals(){
@@ -3373,7 +3419,7 @@ function renderTotals(){
   const row=(k,v,t)=>`<div class="rw" ${t?`title="${t}"`:''}><span>${k}</span><b>${v}</b></div>`;
   const go=(kind,k,v)=>`<button type="button" class="rw" onclick="openPrices('${kind}')" title="กดเพื่อใส่ให้ครบ"><span>${k}</span><b>${v}</b></button>`;
   document.getElementById('totalBox').innerHTML=`<div class="tb-t">สรุปยอด ${esc(fProject.value||'ทุกโครงการ')}</div>`+
-    (s.n?`<div class="big ${s.diff<0?'neg':''}">${s.diff<0?'เกิน':'ประหยัด'} ${f(Math.abs(s.diff))}</div><div class="s">${(Math.abs(s.diff)/s.b*100).toFixed(1)}% ของงบ คิดจาก ${s.n} งานที่ได้ราคาแล้ว</div>`:'<div class="s">ยังไม่มีงานที่ได้ราคา จึงยังบอกประหยัดไม่ได้</div>')+
+    (s.n?`<div class="big ${s.diff<0?'neg':''}">${s.diff<0?'เกิน':'ประหยัด'} ${f(Math.abs(s.diff))}</div><div class="s">${s.b?(Math.abs(s.diff)/s.b*100).toFixed(1)+'% ของงบ ':''}คิดจาก ${s.n} งานที่ได้ราคาแล้ว</div>`:'<div class="s">ยังไม่มีงานที่ได้ราคา จึงยังบอกประหยัดไม่ได้</div>')+
     `<div class="wall" role="img" aria-label="ได้ราคาแล้ว ${s.all?Math.round(s.b/s.all*100):0}% ของงบทั้งหมด" title="ได้ราคาแล้ว ${s.all?Math.round(s.b/s.all*100):0}% ของงบทั้งหมด">${Array.from({length:20},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>`+
     row('งบทั้งหมด (BOQ)',f(s.all))+(s.n?row('งบของงานที่ได้ราคา',f(s.b))+row('ราคาจริง',f(s.p)):'')+
     (s.wait?go('wait',`ยังไม่ได้ราคา ${s.wait} งาน`,'งบ '+f(s.waitB)):'')+
@@ -3606,12 +3652,12 @@ function renderBudget(){
   const bs=document.getElementById('m_boqSum');if(bs)bs.innerHTML='รวม BOQ: <b>'+(boq?boq.toLocaleString():'—')+'</b> บาท';
   const rs=document.getElementById('m_realSum');if(rs)rs.innerHTML='รวมราคาจริง: <b>'+(real?real.toLocaleString():'—')+'</b> บาท';
   const el=document.getElementById('m_budgetSummary');if(!el)return;
-  const hasBoth=boq>0&&real>0, pct=boq>0?Math.round(diff/boq*100):0;
+  const ext=isExtra({boqMat:m_boqMat.value,boqLab:m_boqLab.value,boq,price:real}),hasBoth=(boq>0&&real>0)||ext, pct=boq>0?Math.round(diff/boq*100):0;
   const kpi=(l,v,c)=>'<div class="fm-kpi"><div class="fm-kpi-l">'+l+'</div><div class="fm-kpi-v" style="color:'+c+'">'+v+'</div></div>';
   const dcol=!hasBoth?'#64748b':(diff>=0?'#22a75a':'#ef4444');
-  const dtxt=!hasBoth?'—':((diff>=0?'ประหยัด ':'เกิน ')+Math.abs(diff).toLocaleString()+' ('+(diff>=0?'':'-')+Math.abs(pct)+'%)');
-  let h='<div class="fm-kpis">'+kpi('งบประมาณ BOQ',boq?boq.toLocaleString():'—','#2563eb')+kpi('ราคาจริง',real?real.toLocaleString():'—','#f97316')+kpi('ประหยัด/เกินงบ',dtxt,dcol)+'</div>';
-  if(hasBoth){const w=Math.max(0,Math.min(100,Math.round(real/boq*100)));h+='<div class="fm-bar"><i style="width:'+w+'%;background:'+(real<=boq?'#22a75a':'#ef4444')+'"></i></div><div class="fm-help" style="margin-top:6px">ราคาจริงคิดเป็น '+w+'% ของ BOQ</div>';}
+  const dtxt=!hasBoth?'—':((diff>=0?'ประหยัด ':'เกิน ')+Math.abs(diff).toLocaleString()+(ext?'':' ('+(diff>=0?'':'-')+Math.abs(pct)+'%)'));
+  let h='<div class="fm-kpis">'+kpi('งบประมาณ BOQ',boq||ext?boq.toLocaleString():'—','#2563eb')+kpi('ราคาจริง',real?real.toLocaleString():'—','#f97316')+kpi('ประหยัด/เกินงบ',dtxt,dcol)+'</div>';
+  if(hasBoth&&!ext){const w=Math.max(0,Math.min(100,Math.round(real/boq*100)));h+='<div class="fm-bar"><i style="width:'+w+'%;background:'+(real<=boq?'#22a75a':'#ef4444')+'"></i></div><div class="fm-help" style="margin-top:6px">ราคาจริงคิดเป็น '+w+'% ของ BOQ</div>';}
   el.innerHTML=h;
 }
 function renderPriceRef(){
@@ -3704,11 +3750,11 @@ function splitItem(id){
   data.splice(i,1,mat,lab);save();render();
 }
 function migrateBoq(){
-  const n=data.filter(d=>(d.boq===undefined||d.boq==='')&&d.price!==''&&d.price!=null).length;
+  const n=data.filter(d=>(d.boq===undefined||d.boq==='')&&!isExtra(d)&&d.price!==''&&d.price!=null).length;
   if(!n){alert('ไม่มีรายการที่ต้องย้าย (ราคา BOQ มีอยู่แล้ว)');return}
   if(confirm('ย้ายเลขราคาเดิม '+n+' รายการ ไปเป็น "ราคา BOQ" และเว้นช่องราคาจริงให้ว่าง?\n(ใช้กับข้อมูลที่นำเข้าก่อนอัปเดตนี้)')){
     pushUndo('ก่อนย้ายราคาเดิม→BOQ');
-    data.forEach(d=>{if((d.boq===undefined||d.boq==='')&&d.price!==''&&d.price!=null){d.boq=d.price;d.price=''}});
+    data.forEach(d=>{if((d.boq===undefined||d.boq==='')&&!isExtra(d)&&d.price!==''&&d.price!=null){d.boq=d.price;d.price=''}});
     save();render();alert('ย้ายแล้ว '+n+' รายการ');
   }
 }
@@ -3739,7 +3785,7 @@ function decodeIdTime(id){
   return n;
 }
 /* ===== แสดงเวลาแก้ไข/เพิ่มล่าสุดในการ์ด (Option A) + เรียงตามแก้ไขล่าสุด (Option C) ===== */
-function touch(d){d.upd=Date.now()}
+function touch(d){d.upd=Date.now();stampPrice(d)}
 const MONTHS_TH_SHORT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function relTime(ms){
   if(!ms)return '';
@@ -4317,6 +4363,150 @@ function saveForm(){
 }
 function delItem(){if(confirm('ลบรายการนี้?')){pushUndo('ก่อนลบรายการ');data=data.filter(x=>x.id!==editId);save();closeForm();render();if(document.getElementById('apptModal').classList.contains('open'))renderAppts();}}
 
+// ===== หน้าสรุปงบ (25 ธ.ค. 2026) =====
+// กำไร = BOQ − ราคาจริง ของงานที่ได้ราคาแล้ว (กติกาเดียวกับ saveStats) ไม่ใช่กำไรของบริษัท และไม่ใช่เงินที่จ่ายจริง
+// วันที่ของงานบนกราฟ = วันที่อนุมัติ ถ้าไม่มีใช้ priceAt (เว็บจดเองวันที่งานมีครบทั้ง BOQ และราคาจริงครั้งแรก) ไม่มีทั้งคู่ = ยอดยกมา
+function finHas(d){return !!d&&((Number(d.boq)>0&&Number(d.price)>0)||isExtra(d))}
+function stampPrice(d){
+  if(isTask(d))return;
+  if(!finHas(d)){if(d.priceAt)d.priceAt='';return}
+  if(d.priceAt)return;
+  let was=null;try{was=JSON.parse(lastSynced[d.id]||'null')}catch(e){}
+  if(!finHas(was))d.priceAt=todayStr();          // งานที่มีราคาอยู่ก่อนแล้ว ไม่เดาวันให้
+}
+function finDate(d){const v=toYMD(d.appdate)||toYMD(d.priceAt),t=todayStr();return !/^(19|20)\d\d-\d\d-\d\d$/.test(v)?'':v>t?t:v}
+const FN_R=[['1 สัปดาห์',7],['1 เดือน',30],['3 เดือน',91],['ทั้งหมด',0]],FN_NO='ไม่ระบุโครงการ';
+let finS={on:false,p:null,r:2,open:'',x:0},finC=null;
+const finF=n=>Math.round(Math.abs(n)).toLocaleString('en-US'),finSg=n=>(n<0?'−':'+')+finF(n),finCl=n=>n<0?'dn':'up';
+const finP=d=>String(d.project||'').trim()||FN_NO,finRows=p=>p==null?data:data.filter(d=>finP(d)===p);
+const finD=(v,y)=>{const m=v.split('-');return new Date(+m[0],m[1]-1,+m[2]).toLocaleDateString('th-TH-u-ca-buddhist',Object.assign({day:'numeric',month:'short'},y?{year:'2-digit'}:{}))};
+function finSeries(rows,r){
+  const T=todayStr(),ev={};let open=0,min=T;
+  rows.filter(finHas).forEach(d=>{const k=finDate(d),n=(Number(d.boq)||0)-Number(d.price);if(!k){open+=n;return}(ev[k]=ev[k]||[]).push({d,n});if(k<min)min=k});
+  let from=r?addDaysYMD(T,-r):addDaysYMD(min,-1);if(!r&&min===T)from=addDaysYMD(T,-7);
+  let s=open;for(const k in ev)if(k<=from)ev[k].forEach(e=>s+=e.n);
+  const days=[from],v=[s];for(let k=from;k<T&&days.length<4000;){k=addDaysYMD(k,1);(ev[k]||[]).forEach(e=>s+=e.n);days.push(k);v.push(s)}
+  return {days,v,ev,open,sp:days.map((k,i)=>i?(ev[k]||[]).reduce((a,e)=>a+Number(e.d.price),0):0)};
+}
+function finTicks(v){
+  const hi=Math.max(0,...v),lo=Math.min(0,...v),sp=(hi-lo)||1000,p=Math.pow(10,Math.floor(Math.log10(sp/3))),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>sp/x<=4.01);
+  return {st,mx:Math.ceil(hi/st-1e-9)*st||(lo<0?0:st),mn:lo>-st/2?lo:Math.floor(lo/st+1e-9)*st};
+}
+function finK(n){const a=Math.abs(n),t=x=>String(+x.toFixed(2));return (n<0?'−':'')+(a>=1e6?t(a/1e6)+' ล้าน':a>=1000?t(a/1000)+' พัน':t(a))}
+function finPath(v,X,Y){let s='M'+X(0).toFixed(1)+' '+Y(v[0]).toFixed(1);for(let i=1;i<v.length;i++)if(i===v.length-1||v[i]!==v[i-1]||v[i]!==v[i+1])s+='L'+X(i).toFixed(1)+' '+Y(v[i]).toFixed(1);return s}
+function finSpark(v,w,h){const mx=Math.max(0,...v),mn=Math.min(0,...v),X=i=>2+(w-4)*i/(v.length-1),Y=n=>4+(h-8)*(mx-n)/((mx-mn)||1);
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><line class="ln" x2="${w}" y1="${Y(0)}" y2="${Y(0)}"/><path class="${v[v.length-1]<0?'ld':'lu'}" style="stroke-width:2" d="${finPath(v,X,Y)}"/></svg>`}
+function finChart(S,W,id,h1,h2){
+  const nr=W<520,L=nr?58:66,R=10,T=12,H1=h1||(nr?200:240),H2=h2||(nr?48:58),B=T+H1+42,t=finTicks(S.v),n=S.days.length-1,X=i=>L+(W-L-R)*i/n,Y=x=>T+H1*(t.mx-x)/(t.mx-t.mn),mm=Math.max(...S.sp);
+  let g='';for(let k=Math.ceil(t.mn/t.st-1e-9);k<=Math.round(t.mx/t.st);k++){const y=Y(k*t.st);k=k||0;g+=`<line class="${k?'ln':'z'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-9}" y="${y+4}" text-anchor="end">${finK(k*t.st)}</text>`}
+  const nt=Math.min(n,nr?3:5);for(let k=0;k<=nt;k++){const i=Math.round(n*k/nt);g+=`<text x="${X(i)}" y="${B+H2+20}" text-anchor="${k?k===nt?'end':'middle':'start'}">${finD(S.days[i],n>330)}</text>`}
+  const bw=Math.max(3,Math.min(16,(W-L-R)/n*.6)),z=Y(0),p=finPath(S.v,X,Y),area=p+`L${X(n)} ${z}L${X(0)} ${z}Z`,last=S.v[n];
+  const bars=mm?S.sp.map((x,i)=>x?`<rect class="ba" x="${(Math.min(X(i),W-R-bw/2)-bw/2).toFixed(1)}" y="${(B+H2-Math.max(3,H2*x/mm)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(3,H2*x/mm).toFixed(1)}" rx="${Math.min(3,bw/2).toFixed(1)}"/>`:'').join(''):'';
+  return {X,Y,L,R,W,B,H2,n,svg:`<svg width="${W}" height="${B+H2+26}" aria-hidden="true"><defs><linearGradient id="${id}a" x2="0" y2="1"><stop class="s1" stop-opacity=".34"/><stop class="s1" offset="1" stop-opacity=".03"/></linearGradient><linearGradient id="${id}b" x2="0" y2="1"><stop class="s2" stop-opacity=".04"/><stop class="s2" offset="1" stop-opacity=".32"/></linearGradient><clipPath id="${id}u"><rect width="${W}" height="${z+1.2}"/></clipPath><clipPath id="${id}d"><rect y="${z+1.2}" width="${W}" height="999"/></clipPath></defs>${g}<path d="${area}" fill="url(#${id}a)" clip-path="url(#${id}u)"/><path d="${area}" fill="url(#${id}b)" clip-path="url(#${id}d)"/><path class="lu" pathLength="1" d="${p}" clip-path="url(#${id}u)"/><path class="ld" pathLength="1" d="${p}" clip-path="url(#${id}d)"/><circle class="dt${last<0?' n':''}" cx="${X(n)}" cy="${Y(last)}" r="5.5"/>
+   <text x="${L}" y="${B-10}">${mm?'ราคาจริงของงานที่ตกลงในวันนั้น':'ช่วงนี้ยังไม่มีงานที่ตกลงราคา'}</text><line class="ln" x1="${L}" x2="${W-R}" y1="${B+H2}" y2="${B+H2}"/>${mm?`<text x="${L-9}" y="${B+11}" text-anchor="end">${finK(mm)}</text>`:''}${bars}</svg>`}}
+const FN_G=[['up','งานกำไร',d=>!isExtra(d)&&d.boq-d.price>=0],['dn','งานขาดทุน',d=>!isExtra(d)&&d.boq-d.price<0],['ex','งานเพิ่ม',isExtra]];
+const finDiff=d=>(Number(d.boq)||0)-Number(d.price);
+function finGroups(rows){const l=rows.filter(finHas);return FN_G.map(([k,t,f])=>({k,t,l:l.filter(f).sort((a,b)=>Math.abs(finDiff(b))-Math.abs(finDiff(a)))}))}
+function finJobs(rows){
+  const ac=(k,t,n,sum,body)=>`<div class="ac"><button type="button" class="ah" aria-expanded="${finS.open===k}" onclick="finOpen('${k}')"><span>${t}<em>${n} งาน</em></span>${sum}<i></i></button>${finS.open===k?`<div class="jl">${body}</div>`:''}</div>`;
+  const nm=d=>`<div><button type="button" class="jn" onclick="openForm('${d.id}')">${esc(d.pkg)}</button>${finS.p==null?`<small>${esc(finP(d))}</small>`:''}`;
+  const h=finGroups(rows).map(g=>{const s=g.l.reduce((a,d)=>a+finDiff(d),0);return ac(g.k,g.t,g.l.length,g.l.length?`<b class="${finCl(s)}">${finSg(s)}</b>`:'',
+    g.l.length?`<div class="jr h"><div>งาน</div><span>BOQ</span><span>ราคาจริง</span><span>กำไร / ขาดทุน</span></div>`+g.l.map(d=>{const x=finDiff(d),b=isExtra(d)?'ไม่มี':finF(d.boq);return `<div class="jr">${nm(d)}<small class="m">BOQ ${b} ราคาจริง ${finF(d.price)}</small></div><span class="c">${b}</span><span class="c">${finF(d.price)}</span><span class="${finCl(x)}"><b>${x<0?'▼':'▲'} ${finF(x)}</b></span></div>`}).join(''):'<div class="jr h" style="display:block">ยังไม่มี</div>')});
+  const u=rows.filter(d=>finHas(d)&&!finDate(d));
+  if(u.length)h.push(ac('nd','ยังไม่มีวันที่ได้ราคา',u.length,'',`<p class="nt" style="border:0;padding:0 0 6px">กราฟนับรวมเป็นยอดยกมา ใส่วันที่แล้วกราฟจะขยับในวันนั้น</p>`+u.map(d=>`<div class="jr u">${nm(d)}</div><div class="thdate"><input id="fd_${d.id}_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" aria-label="วันที่ได้ราคา ${esc(d.pkg)}" onchange="finSetDate('${d.id}',parseThaiInput(this.value),this)"><button type="button" class="thdate-btn" onclick="pickDate('fd_${d.id}')" aria-label="เลือกวันที่ ${esc(d.pkg)}">📅</button><input id="fd_${d.id}" type="date" max="${todayStr()}" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="finSetDate('${d.id}',this.value)"></div></div>`).join('')));
+  return `<h2>รายละเอียดแยกตามงาน</h2>`+h.join('')}
+function finSetDate(id,v,el){
+  if(v===''||(!v||v>todayStr())){if(el)el.classList.toggle('bad',v!=='');return}
+  const d=data.find(x=>x.id===id);if(!d)return;d.priceAt=v;touch(d);save();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();render()}
+function finOpen(k){finS.open=finS.open===k?'':k;const b=document.querySelector('#finPage .jb');b.innerHTML=finJobs(finRows(finS.p));const f=b.querySelector(`.ah[onclick*="'${k}'"]`);if(f)f.focus({preventScroll:true})}
+function finPick(i){const p=finC.ps[i];if(p===finS.p)return;finS.p=p;renderFin(true);if(innerWidth<=900)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function finRange(i){finS.r=i;try{localStorage.setItem('finRange',i)}catch(e){}renderFin(true)}
+function renderFin(go){
+  if(!finS.on)return;if(isMember()){closeFin();return}
+  const el=document.getElementById('finPage');
+  if(!go&&el.contains(document.activeElement)&&document.activeElement.classList.contains('thdate-txt'))return;   // กำลังพิมพ์วันที่อยู่
+  const names=[...new Set(data.filter(d=>Number(d.boq)||Number(d.price)||isExtra(d)).map(finP))].sort((a,b)=>finRows(b).reduce((s,d)=>s+(+d.boq||0),0)-finRows(a).reduce((s,d)=>s+(+d.boq||0),0));
+  if(finS.p!=null&&!names.includes(finS.p))finS.p=null;
+  const top=`<div class="tp"><h1>สรุปงบ</h1><button type="button" onclick="printFin()" ${names.length?'':'disabled'}>พิมพ์</button><button type="button" onclick="closeFin()">← กลับหน้างาน</button></div>`;
+  if(!names.length){finC=null;el.innerHTML=top+'<div class="g em">ยังไม่มีงานที่ใส่ราคา<br>ใส่ BOQ และราคาจริงในใบงาน แล้วกราฟจะเริ่มขึ้นที่นี่</div>';return}
+  const ps=[null,...names],R=FN_R[finS.r],rows=finRows(finS.p),s=saveStats(rows),S=finSeries(rows,R[1]),n=S.v.length-1,ch=S.v[n]-S.v[0];
+  const wl=ps.map((p,i)=>{const q=saveStats(finRows(p)),v=finSeries(finRows(p),R[1]).v;return `<button type="button" class="w${p===finS.p?' on':''}" aria-pressed="${p===finS.p}" onclick="finPick(${i})"><span class="n">${p==null?'ทุกโครงการ':esc(p)}</span>${q.n?`${finSpark(v,140,42)}<span class="v"><b class="${finCl(q.diff)}">${finSg(q.diff)}</b><small>${q.b?(q.diff<0?'เกินงบ ':'เหลือ ')+(Math.abs(q.diff)/q.b*100).toFixed(1)+'%':'งานนอก BOQ'}</small></span><span class="d">ราคาจริง ${finF(q.p)} จากงบ ${finF(q.b)}</span>`:`<span class="d">ยังไม่มีงานที่ได้ราคา งบ ${finF(q.all)}</span>`}</button>`}).join('');
+  const warn=[s.part?`${s.part} งานใส่ราคาไม่ครบวัสดุ/ค่าแรง กำไรอาจสูงเกินจริง`:'',s.noBoq?`${s.noBoq} งานมีราคาแต่ไม่มี BOQ ยังไม่นับ`:''].filter(Boolean);
+  el.innerHTML=top+`<div class="gr"><div class="g wl" role="group" aria-label="เลือกโครงการ">${wl}</div><div class="rt"><div class="g mn">
+   <div class="hd"><div><p>กำไรเทียบงบ ${finS.p==null?'ทุกโครงการ':esc(finS.p)}</p><div class="big ${finCl(s.diff)}">${s.n?finSg(s.diff):'0'}</div><div class="chg">${ch?`<b class="${finCl(ch)}">${ch<0?'▼':'▲'} ${finF(ch)}</b>`:'ไม่เปลี่ยน'} ${R[1]?'ใน '+R[0]:'ตั้งแต่ '+finD(S.days[0],1)}</div></div>
+   <div class="sg" role="group" aria-label="ช่วงเวลา">${FN_R.map((x,i)=>`<button type="button" class="${i===finS.r?'on':''}" aria-pressed="${i===finS.r}" onclick="finRange(${i})">${x[0]}</button>`).join('')}</div></div>
+   <div class="ct${go&&funOn()?' go':''}" tabindex="0" role="img" aria-label="กราฟกำไรเทียบงบ ตั้งแต่ ${finD(S.days[0],1)} ${finSg(S.v[0])} ถึงวันนี้ ${finSg(S.v[n])} บาท"></div>
+   <div class="kv"><div><span>งบทั้งหมด (BOQ)</span><b>${finF(s.all)}</b></div><div><span>ตกลงราคาแล้ว</span><b>${finF(s.p)}</b></div><div><span>งบที่ยังไม่ได้ใช้</span><b>${finF(s.waitB)}</b></div><div><span>คาดว่าจบงานที่</span><b>${finF(s.p+s.waitB)}</b></div></div>
+   ${warn.length?`<p class="nt">${warn.join('<br>')}</p>`:''}</div><div class="g jb">${finJobs(rows)}</div></div></div>`;
+  const c=el.querySelector('.ct'),K=finChart(S,Math.max(260,Math.floor(c.clientWidth)),'fn');c.innerHTML=K.svg+'<div class="xl"></div><div class="tip"></div>';finC={ps,S,K,i:-1};
+  c.onpointermove=c.onpointerdown=e=>finHover(Math.round((e.clientX-c.getBoundingClientRect().left-K.L)/(K.W-K.L-K.R)*K.n));
+  c.onpointerleave=c.onblur=()=>finHover(-1);
+  c.onkeydown=e=>{const k=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!k)return;e.preventDefault();let i=finC.i<0?(k<0?K.n+1:-1):finC.i;do{i+=k}while(i>0&&i<K.n&&!S.ev[S.days[i]]);finHover(Math.max(0,Math.min(K.n,i)))};
+}
+// แตะ/ชี้บนกราฟ: ย้ายเส้นกับกล่องด้วย transform อย่างเดียว ไม่วาดกราฟใหม่
+function finHover(i){
+  if(!finC)return;const c=document.querySelector('#finPage .ct'),x=c.querySelector('.xl'),t=c.querySelector('.tip'),{S,K}=finC;
+  if(i<0||i>K.n){if(finC.i>=0){x.style.display=t.style.display='none';finC.i=-1}return}
+  if(i===finC.i)return;finC.i=i;
+  const e=(i?S.ev[S.days[i]]:null)||[],px=K.X(i);
+  t.innerHTML=`<b>${finD(S.days[i],1)}</b>`+e.slice(0,4).map(o=>`${esc(o.d.pkg)} <span class="${finCl(o.n)}">${o.n<0?'▼':'▲'} ${finF(o.n)}</span><br>`).join('')+(e.length>4?`และอีก ${e.length-4} งาน<br>`:'')+`สะสม ${finSg(S.v[i])}`;
+  x.style.cssText=`display:block;height:${K.B+K.H2}px;transform:translateX(${px}px)`;t.style.display='block';
+  const w=t.offsetWidth,left=px+14+w>K.W?px-14-w:px+14,y=K.Y(S.v[i]);t.style.transform=`translate(${Math.max(0,Math.min(K.W-w,left))}px,${Math.max(0,y>t.offsetHeight+26?y-t.offsetHeight-14:y+16)}px)`;
+}
+function openFin(boot){
+  if(isMember())return;if(finS.on)return;
+  try{const r=localStorage.getItem('finRange');if(r!==null&&FN_R[+r])finS.r=+r}catch(e){}
+  Object.assign(finS,{on:true,open:'',p:fProject.value?String(fProject.value).trim():null,x:scrollY});
+  if(!boot)history.pushState({fin:1},'','#budget');
+  document.body.classList.add('fin-on');scrollTo(0,0);renderFin(true)}
+function hideFin(){if(!finS.on)return;finS.on=false;finC=null;document.body.classList.remove('fin-on');document.getElementById('finPage').innerHTML='';render();scrollTo(0,finS.x)}
+function closeFin(){if(history.state&&history.state.fin)history.back();else{history.replaceState(null,'',location.pathname+location.search);hideFin()}}
+addEventListener('popstate',()=>{if(location.hash==='#budget')openFin(true);else hideFin()});
+let finRz=0;addEventListener('resize',()=>{if(!finS.on)return;clearTimeout(finRz);finRz=setTimeout(()=>{const c=document.querySelector('#finPage .ct');if(finC&&c&&Math.floor(c.clientWidth)!==finC.K.W)renderFin()},150)});
+// ใบสรุปงบสำหรับพิมพ์ (A4) จอแสดงเป็นแผ่นกระดาษจริง ย่อให้พอดีจอมือถือ ฟอนต์โหลดเฉพาะตอนเปิดใบนี้ โหลดไม่ได้ใช้ฟอนต์ไทยของเครื่อง
+const FN_PCSS=`#repModal .fp{--lu:#0b7350;--ld:#c02437;box-sizing:border-box;width:794px;min-height:1123px;margin:20px auto 40px;padding:46px 49px;background:#fff;color:#14213d;font:400 13px/1.5 "IBM Plex Sans Thai","Leelawadee UI","Thonburi",sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 8px 30px rgba(0,0,0,.3);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fp *{box-sizing:border-box}.fp .up{color:#0b7350}.fp .dn{color:#c02437}
+.fp header{all:unset;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:12px;border-bottom:3px solid #14213d}.fp h1{margin:0;font-size:27px;line-height:1.3;font-weight:700;color:#14213d}.fp header p{margin:0;font-size:15px;color:#4d586b;overflow-wrap:anywhere}.fp header div+div{text-align:right;white-space:nowrap;color:#4d586b}.fp header b{display:block;color:#14213d;font-size:15px;font-weight:600}
+.fp .hero{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;margin:16px 0 0;background:#f2f5f9;border-radius:10px}.fp .hero div{padding:14px 14px 13px}.fp .hero div:first-child{padding-left:18px}.fp .hero span{display:block;font-size:12.5px;color:#4d586b}.fp .hero b{display:block;font-size:18px;line-height:1.45;font-weight:600}.fp .hero div:first-child b{font-size:29px;line-height:1.25;font-weight:700}
+.fp h2{margin:16px 0 3px;font-size:15.5px;line-height:1.4;font-weight:600;color:#14213d;break-after:avoid}
+.fp table{width:100%;border-collapse:collapse;background:none;table-layout:fixed}.fp tr{background:none;break-inside:avoid}.fp thead{display:table-header-group}
+.fp th{position:static;background:none;padding:5px 0 5px 10px;border:0;border-bottom:1.5px solid #14213d;font-size:12px;font-weight:400;color:#4d586b;text-align:right;vertical-align:bottom;white-space:nowrap}.fp td{padding:4px 0 4px 10px;white-space:nowrap;border:0;border-bottom:1px solid #e3e8ef;background:none;color:#14213d;font-size:13px;text-align:right;vertical-align:top}
+.fp th:first-child,.fp td:first-child{padding-left:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.fp .tx{text-align:left;white-space:normal;color:#4d586b;overflow-wrap:anywhere}.fp .tot td{font-weight:700;border-bottom:0;border-top:2px solid #14213d}.fp .rs{font-weight:600}
+.fp .gh td{padding-top:9px;border-bottom:1px solid #9aa5b5;font-weight:600;font-size:13.5px;break-after:avoid}.fp .gh{break-after:avoid}.fp .gh small{font-weight:400;font-size:12.5px;color:#4d586b;margin-left:7px}
+.fp .ch{display:grid;grid-template-columns:330px 336px;justify-content:space-between;break-inside:avoid}.fp svg{display:block}.fp svg text{font-family:inherit;font-size:11.5px;fill:#4d586b}.fp svg text.v{font-weight:600;font-size:12.5px;fill:#14213d}
+.fp .ln{stroke:#e3e8ef}.fp .z{stroke:#9aa5b5}.fp .lu,.fp .ld{fill:none;stroke-width:2;stroke-linejoin:round}.fp .lu{stroke:#0b7350}.fp .ld{stroke:#c02437}.fp .ba{fill:#7f93b8}.fp .s1{stop-color:#0b7350}.fp .s2{stop-color:#c02437}.fp .dt{fill:#0b7350}.fp .dt.n{fill:#c02437}
+.fp .ft{margin-top:18px;font-size:11.5px;line-height:1.6;color:#4d586b;break-inside:avoid}
+@media print{@page{size:A4 portrait;margin:12mm 13mm 14mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font:9pt "IBM Plex Sans Thai","Leelawadee UI",sans-serif;color:#4d586b}}#repModal .fp{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;zoom:var(--pz,1)!important}}`;
+function finFall(g,W,H){   // เงินเหลือมาจากไหน: กำไร → ขาดทุน → งานเพิ่ม → เหลือ
+  const a=g.map(x=>x.l.reduce((s,d)=>s+finDiff(d),0)),T=24,b=H-26,c=[0];a.forEach(n=>c.push(c[c.length-1]+n));
+  const mx=Math.max(...c),mn=Math.min(...c),Y=n=>T+(b-T)*(mx-n)/((mx-mn)||1),w=W/4,bw=w*.66,r=c[3];
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line class="z" x2="${W}" y1="${Y(0)}" y2="${Y(0)}"/>`+[...a,r].map((n,k)=>{const f=k<3?c[k]:0,t=k<3?c[k+1]:r,y=Y(Math.max(f,t)),x=w*k+(w-bw)/2;return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1,Math.abs(Y(f)-Y(t)))}" rx="2" fill="${k===3?'#14213d':n<0?'#c02437':'#0b7350'}"/>${k<3?`<line class="z" x1="${x+bw}" x2="${x+w}" y1="${Y(t)}" y2="${Y(t)}"/>`:''}<text class="v" x="${x+bw/2}" y="${y-7}" text-anchor="middle">${n?finSg(n):'0'}</text><text x="${x+bw/2}" y="${H-7}" text-anchor="middle">${k<3?g[k].t:r<0?'เกินงบ':'เหลือ'}</text>`}).join('')+'</svg>'}
+function finHTML(p){
+  const all=finRows(p),ns=p==null?finC.ps.slice(1):[p],s=saveStats(all),g=finGroups(all),S=finSeries(all,FN_R[finS.r][1]),one=ns.length<2;
+  const df=x=>x.n?`<span class="rs ${finCl(x.diff)}">${finSg(x.diff)}</span>`:'–',tr=(n,x,c)=>`<tr class="${c||''}"><td>${n}</td><td>${finF(x.all)}</td><td>${finF(x.waitB)}</td><td>${finF(x.b)}</td><td>${finF(x.p)}</td><td>${df(x)}</td><td>${finF(x.p+x.waitB)}</td></tr>`;
+  const jobs=g.filter(x=>x.l.length).map(x=>{const t=x.l.reduce((a,d)=>a+finDiff(d),0);return `<tr class="gh"><td colspan="${one?3:4}">${x.t}<small>${x.l.length} งาน</small></td><td class="${finCl(t)}">${finSg(t)}</td></tr>`+x.l.map(d=>`<tr><td>${esc(d.pkg)}</td>${one?'':`<td class="tx">${esc(finP(d))}</td>`}<td>${isExtra(d)?'ไม่มี':finF(d.boq)}</td><td>${finF(d.price)}</td><td class="${finCl(finDiff(d))}">${finSg(finDiff(d))}</td></tr>`).join('')}).join('');
+  const cg=l=>`<colgroup>${l.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>`;
+  return `<header><div><h1>ใบสรุปงบ</h1><p>${p==null?'ทุกโครงการ':esc(p)}</p></div><div>ข้อมูล ณ วันที่<b>${repDay(Date.now())}</b></div></header>
+  <div class="hero"><div><span>${s.diff<0?'เกินงบ':'เหลือจากงบ'}${s.b?' '+(Math.abs(s.diff)/s.b*100).toFixed(1)+'%':''}</span><b class="${finCl(s.diff)}">${s.n?finSg(s.diff):'0'}</b></div><div><span>งบทั้งหมด (BOQ)</span><b>${finF(s.all)}</b></div><div><span>ตกลงราคาแล้ว</span><b>${finF(s.p)}</b></div><div><span>คาดว่าจบงานที่</span><b>${finF(s.p+s.waitB)}</b></div></div>
+  <h2>${one?'งบของโครงการ':'งบแยกตามโครงการ'} (บาท)</h2><table>${cg([24,13,12.5,12.5,12.5,12,13.5])}<thead><tr><th>โครงการ</th><th>งบทั้งหมด</th><th>ยังไม่ได้ราคา</th><th>งบที่ได้ราคา</th><th>ราคาจริง</th><th>เหลือ / เกิน</th><th>คาดว่าจบที่</th></tr></thead><tbody>${ns.map(n=>tr(esc(n),saveStats(finRows(n)))).join('')}${one?'':tr('รวม',s,'tot')}</tbody></table>
+  ${s.n?`<div class="ch"><div><h2>เงินเหลือมาจากไหน</h2>${finFall(g,330,206)}</div><div><h2>กำไรเทียบงบ สะสม${FN_R[finS.r][1]?' '+FN_R[finS.r][0]:''}</h2>${finChart(S,336,'fp',104,30).svg}</div></div>
+  <h2>รายละเอียดแยกตามงาน (บาท)</h2><table>${cg(one?[49,17,17,17]:[33,28,13,13,13])}<thead><tr><th>งาน</th>${one?'':'<th class="tx">โครงการ</th>'}<th>BOQ</th><th>ราคาจริง</th><th>กำไร / ขาดทุน</th></tr></thead><tbody>${jobs}</tbody></table>`:''}
+  <div class="ft">กำไรในใบนี้คือส่วนต่างระหว่าง BOQ กับราคาที่ตกลง ยังไม่หักค่าดำเนินการ และไม่ใช่ยอดเงินที่จ่ายแล้ว งานเพิ่มคืองานที่ไม่มีใน BOQ คาดว่าจบที่ = ราคาจริง + งบของงานที่ยังไม่ได้ราคา${s.part?`<br>${s.part} งานใส่ราคาไม่ครบวัสดุ/ค่าแรง กำไรอาจสูงเกินจริง`:''}${s.noBoq?`<br>ไม่นับ ${s.noBoq} งานที่มีราคาแต่ยังไม่มี BOQ`:''}</div>`}
+function finZoom(){const f=document.querySelector('#repModal .fp');if(f)f.style.zoom=Math.min(1,document.getElementById('repModal').clientWidth/794)}
+addEventListener('resize',finZoom);
+async function printFin(){
+  if(!finC)return;closeReport();
+  if(!document.getElementById('finFont')){const l=document.createElement('link');l.id='finFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap';l.onerror=()=>l.remove();document.head.appendChild(l);
+    await Promise.race([new Promise(r=>{l.addEventListener('load',r);l.addEventListener('error',r)}),new Promise(r=>setTimeout(r,2500))]);if(!finC)return}
+  const m=document.createElement('div');m.id='repModal';
+  m.innerHTML='<style>'+REP_CSS+FN_PCSS+'</style><div class="rp-bar"><button class="go" id="repPrint" disabled onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button><button onclick="closeReport()">ปิด</button></div><div class="fp">'+finHTML(finS.p)+'</div>';
+  closeReport();document.body.appendChild(m);repTitle=document.title;document.title='ใบสรุปงบ_'+todayStr();finZoom();
+  await Promise.race([Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 13px "IBM Plex Sans Thai"','งบ 1')).concat(document.fonts.ready)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+  // เกินแผ่นเดียวไม่มาก ย่อให้จบในแผ่นเดียว (ย่อได้ถึง 84%) ยาวกว่านั้นขึ้นแผ่นใหม่ขนาดปกติ
+  const f=m.querySelector('.fp'),z0=+f.style.zoom||1,R=f.firstElementChild.getBoundingClientRect().top,h=(f.lastElementChild.getBoundingClientRect().bottom-R)/(f.offsetWidth?f.getBoundingClientRect().width/794:z0),q=1012/h;
+  if(q<1&&q>=.84)f.style.setProperty('--pz',q.toFixed(3));
+  const b=m.querySelector('#repPrint');if(b)b.disabled=false}
+
 /* ===== รายงานผู้บริหารประจำสัปดาห์ (23 ธ.ค. 2026) =====
  * ตัวเลขทุกตัวคิดจากข้อมูลในเว็บ ณ ตอนกด นับทุกโครงการ (เมนูนี้มีเฉพาะผู้ดูแล เพราะทีมงานเห็นแค่งานตัวเอง)
  * "ใน 7 วันนี้" อ่านจากประวัติการแก้ไข ซึ่งเริ่มจดวันที่ REP_LOG0 */
@@ -4388,14 +4578,14 @@ function repWeekHTML(j,since){
 }
 function reportHTML(now){
   const rows=data,N=rows.length,since=repSince(now),cnt=r=>REP_G.map(g=>r.filter(g[1]).length),T=cnt(rows),sum=(r,k)=>r.reduce((a,d)=>a+repN(d[k]),0);
-  const both=r=>r.filter(d=>repN(d.boq)>0&&repN(d.price)>0),order=d=>{const i=REP_CATS.findIndex(c=>c[0]===d.cat);return i<0?9:i};
+  const both=r=>r.filter(d=>(repN(d.boq)>0&&repN(d.price)>0)||isExtra(d)),order=d=>{const i=REP_CATS.findIndex(c=>c[0]===d.cat);return i<0?9:i};
   const prs=[...new Set(rows.map(d=>d.project||'ไม่ระบุโครงการ'))].map(p=>({p,pct:pctOfRows(rows.filter(d=>(d.project||'ไม่ระบุโครงการ')===p))})).sort((a,b)=>b.pct-a.pct||a.p.localeCompare(b.p,'th',{numeric:true}));
   const P=rows.filter(REP_G[1][1]).sort((a,b)=>order(a)-order(b)||String(a.project).localeCompare(String(b.project),'th')),Pp=P.filter(d=>repN(d.price)>0),Pb=both(P);
   const S=rows.filter(REP_G[0][1]),Sb=both(S),diff=sum(Sb,'boq')-sum(Sb,'price');
   const who=d=>[d.winner,d.winnerLab&&d.winnerLab!==d.winner?(d.winner?'ค่าแรง: ':'')+d.winnerLab:''].filter(Boolean).map(esc).join('<br>')||'<span class="bad">ยังไม่ระบุผู้รับเหมา</span>';
   const amt=v=>repN(v)>0?repM(repN(v)):'<span class="bad">ยังไม่ใส่</span>';
   const decide=!P.length?'<p style="margin:0">ไม่มีงานรออนุมัติ</p>':'<table style="--c:3"><thead><tr><th>งาน</th><th>ผู้รับเหมาที่เสนอ และเหตุผล</th><th class="r">BOQ</th><th class="r">ราคาที่เสนอ</th><th class="r">เทียบ BOQ</th><th>ผลพิจารณา</th></tr></thead><tbody>'+
-    P.map(d=>'<tr><td class="w"><b>'+esc(d.pkg)+'</b><small>'+esc(d.project)+'</small></td><td class="w">'+who(d)+(d.reason?'<small>'+esc(d.reason)+'</small>':'')+'</td><td class="r" data-l="BOQ">'+amt(d.boq)+'</td><td class="r" data-l="ราคาที่เสนอ">'+amt(d.price)+'</td><td class="r" data-l="เทียบ BOQ">'+(both([d]).length?repDiff(repN(d.boq)-repN(d.price)):'–')+'</td><td class="ck w">☐ อนุมัติ &nbsp;<br>☐ ให้ทบทวน</td></tr>').join('')+
+    P.map(d=>'<tr><td class="w"><b>'+esc(d.pkg)+'</b><small>'+esc(d.project)+'</small></td><td class="w">'+who(d)+(d.reason?'<small>'+esc(d.reason)+'</small>':'')+'</td><td class="r" data-l="BOQ">'+(isExtra(d)?repM(0):amt(d.boq))+'</td><td class="r" data-l="ราคาที่เสนอ">'+amt(d.price)+'</td><td class="r" data-l="เทียบ BOQ">'+(both([d]).length?repDiff(repN(d.boq)-repN(d.price)):'–')+'</td><td class="ck w">☐ อนุมัติ &nbsp;<br>☐ ให้ทบทวน</td></tr>').join('')+
     (Pb.length?'<tr class="tot"><td class="w" colspan="2">รวม '+(Pb.length<P.length?'เฉพาะ '+Pb.length+' งานที่มีราคาครบ':P.length+' งาน')+' (ล้านบาท)</td><td class="r" data-l="BOQ">'+repM(sum(Pb,'boq'))+'</td><td class="r" data-l="ราคาที่เสนอ">'+repM(sum(Pb,'price'))+'</td><td class="r" data-l="เทียบ BOQ">'+repDiff(sum(Pb,'boq')-sum(Pb,'price'))+'</td><td></td></tr>':'')+'</tbody></table>';
   const cats=REP_CATS.map(([c,t])=>[t,rows.filter(d=>d.cat===c)]).concat([['ไม่ระบุหมวด',rows.filter(d=>order(d)===9)]]).filter(x=>x[1].length);
   const lb=i=>REP_G[i][0].replace(' รอราคา','');
@@ -4450,6 +4640,8 @@ function exportSheet(){
     const d=Number(boq)-Number(price);
     return(d>=0?'ประหยัด ':'เกิน ')+fmt(Math.abs(d));
   };
+  // ยอดรวมคิดแบบเดียวกับกล่องสรุปยอด: ไม่นับงานที่ยังไม่ได้ราคา
+  const sumTxt=l=>{const x=saveStats(l);return x.n?(x.diff>=0?'ประหยัด ':'เกิน ')+fmt(Math.abs(x.diff))+(x.wait||x.noBoq?' (คิดจาก '+x.n+' งานที่ได้ราคา)':''):''};
   const bd='border:0.5pt solid #cccccc;padding:3px 6px';
   const numFmt="mso-number-format:'#,##0';text-align:right;"+bd;
   const td=(v,style)=>`<td style="${style||bd}">${esc(v)}</td>`;
@@ -4469,15 +4661,15 @@ function exportSheet(){
     let pBoq=0,pReal=0;
     g.forEach(d=>{
       pBoq+=Number(d.boq)||0; pReal+=Number(d.price)||0;
-      body+=`<tr>`+td(d.pkg)+td((+d.status+1)+'. '+STATUSES[d.status])+tdN(d.boq)+tdN(d.price)+td(diffTxt(d.boq,d.price))+td(d.winner)+td(fmtDate(pkgFu(d)))+td(bidsTxt(d))+td(fmtDate(orderBy(d)))+td(fmtDate(d.needBy))+td(fmtDate(d.arrived))+td(fmtDate(d.appdate))+td(d.approver)+`</tr>`;
+      body+=`<tr>`+td(d.pkg)+td((+d.status+1)+'. '+STATUSES[d.status])+tdN(isExtra(d)?0:d.boq)+tdN(d.price)+td(isExtra(d)?'เกิน '+fmt(d.price):diffTxt(d.boq,d.price))+td(d.winner)+td(fmtDate(pkgFu(d)))+td(bidsTxt(d))+td(fmtDate(orderBy(d)))+td(fmtDate(d.needBy))+td(fmtDate(d.arrived))+td(fmtDate(d.appdate))+td(d.approver)+`</tr>`;
     });
     gBoq+=pBoq; gReal+=pReal;
     const tb='font-weight:bold;background:#eef2ff;'+bd;
-    body+=`<tr>`+td('รวม '+p,tb)+td('',tb)+tdN(pBoq,'mso-number-format:\'#,##0\';text-align:right;'+tb)+tdN(pReal,'mso-number-format:\'#,##0\';text-align:right;'+tb)+td(diffTxt(pBoq,pReal),tb)+td('',tb).repeat(8)+`</tr>`;
+    body+=`<tr>`+td('รวม '+p,tb)+td('',tb)+tdN(pBoq,'mso-number-format:\'#,##0\';text-align:right;'+tb)+tdN(pReal,'mso-number-format:\'#,##0\';text-align:right;'+tb)+td(sumTxt(g),tb)+td('',tb).repeat(8)+`</tr>`;
     body+=`<tr><td colspan="13"></td></tr>`;
   });
   const gs='font-weight:bold;background:#22c55e;color:#04160b;'+bd;
-  body+=`<tr>`+td('รวมทั้งหมดทุกโครงการ',gs)+td('',gs)+tdN(gBoq,'mso-number-format:\'#,##0\';text-align:right;'+gs)+tdN(gReal,'mso-number-format:\'#,##0\';text-align:right;'+gs)+td(diffTxt(gBoq,gReal),gs)+td('',gs).repeat(8)+`</tr>`;
+  body+=`<tr>`+td('รวมทั้งหมดทุกโครงการ',gs)+td('',gs)+tdN(gBoq,'mso-number-format:\'#,##0\';text-align:right;'+gs)+tdN(gReal,'mso-number-format:\'#,##0\';text-align:right;'+gs)+td(sumTxt(rows),gs)+td('',gs).repeat(8)+`</tr>`;
   const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">`+
     `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>สรุป</x:Name>`+
     `<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->`+
@@ -4586,6 +4778,7 @@ function updateBackupBar(){
   const b=document.getElementById('backupBar');if(b)b.style.display='none';
 }
 initSelects();render();notifyDue();setTimeout(checkReminders,1500);updateBackupBar();initSaveFile();syncThemeBtn();initSync();initGate();
+if(location.hash==='#budget')openFin(true);
 try{const mb=document.getElementById('mineBtn');if(mb)mb.classList.toggle('on',mineOnly)}catch(e){}
 try{document.querySelectorAll('input,textarea').forEach(el=>{if(el.type!=='checkbox'&&el.type!=='date'&&el.type!=='file')el.setAttribute('autocomplete','off')})}catch(e){}
 </script>
