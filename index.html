@@ -977,6 +977,17 @@ html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #total
 .tk-nolink{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--txt)}.tk-nolink button{white-space:nowrap}
 .nx-i.done .nx-st{text-decoration:none}#calModal .nx-st{display:block;width:auto;max-width:100%;margin-top:8px;padding:6px 10px;font-size:13.5px;font-weight:700;border-radius:9px;cursor:pointer}
 @media(max-width:760px){#calModal .nx-st{min-height:44px;font-size:16px}.tk-nolink button{min-height:44px}}
+/* ใส่ราคาที่ยังขาด */
+html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-weight:400;text-align:left;cursor:pointer;align-items:center}#totalBox button.rw span{color:var(--txt)}#totalBox button.rw b::after{content:" ›";color:var(--accent)}
+#priceModal .sheet{max-width:680px;display:flex;flex-direction:column;max-height:92vh;box-sizing:border-box}#prBody{overflow-y:auto;flex:1;min-height:0}
+.pr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.pr-top h2{margin:0}.pr-top p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+#prBody h3{margin:14px 0 2px;font-size:15.5px}.pr-hint{margin:0 0 8px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.pr-r{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--card)}
+.pr-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pr-h b{font-size:15.5px}.pr-h small{color:var(--muted);font-size:13px}.pr-h p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.45}.pr-h button{white-space:nowrap;font-size:13px;padding:6px 11px}
+.pr-g{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}.pr-f{flex:1 1 200px;font-size:13.5px;color:var(--txt)}.pr-f small{color:var(--muted);font-size:13px}.pr-f input{width:100%;box-sizing:border-box;margin-top:4px;text-align:right;font-size:16px;min-height:42px}
+.pr-b{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--txt)}.pr-all{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13.5px;cursor:pointer}.pr-all input{width:20px;height:20px;flex:0 0 auto;margin:0}
+.pr-x:not(:empty){margin-top:8px;font-size:14px}.pr-warn{color:#b45309}html[data-theme="dark"] .pr-warn{color:#fcd34d}
+@media(max-width:760px){html #totalBox button.rw{min-height:44px}.pr-h button{min-height:44px}.pr-all{min-height:44px}}
 </style>
 <script>
   // ตั้งธีมก่อนหน้าเว็บวาดผล เพื่อไม่ให้กระพริบสีตอนโหลด
@@ -1172,6 +1183,12 @@ html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #total
     <button onclick="document.getElementById('taskListModal').classList.remove('open')">✕ ปิด</button></div>
   </div>
   <div id="taskListBody"></div>
+</div></div>
+
+<!-- ===== ใส่ราคาที่ยังขาด ===== -->
+<div class="modal" id="priceModal"><div class="sheet" role="dialog" aria-labelledby="prTitle">
+  <div class="pr-top"><div><h2 id="prTitle"></h2><p id="prCount" aria-live="polite"></p></div><button onclick="closePrices()">✕ ปิด</button></div>
+  <div id="prBody"></div>
 </div></div>
 
 <!-- ===== นัด/งานย่อย: ฟอร์ม ===== -->
@@ -2603,7 +2620,7 @@ async function checkNewVersion(){
 document.addEventListener('visibilitychange',checkNewVersion);setInterval(checkNewVersion,300000);
 
 function render(){
-  refreshProjectFilters();syncBbar();renderInbox();renderFun();
+  refreshProjectFilters();syncBbar();renderInbox();renderFun();syncPrices();
   renderTaskBox();
   if(document.getElementById('taskListModal')&&document.getElementById('taskListModal').classList.contains('open'))renderTaskList();
   if(folderView()){
@@ -3293,23 +3310,75 @@ function renderBigCal(){
     (days.length>1?days.filter(d=>by[d]).map(d=>`<div class="nx-g">${d===T?'วันนี้ ':''}${nm(d)}</div>`+by[d].map(x=>nxCard(x)).join('')).join(''):(by[selCalDay]||[]).map(x=>nxCard(x)).join(''))+
     (days.some(d=>by[d])?'':'<div class="cs-empty">ยังไม่มีนัด กด + เพิ่มนัด ได้เลย</div>')+
     (rest.length?`<div class="nx-g r">ค้างจากวันก่อน (${rest.length})</div>`+rest.map(([k,x])=>nxCard(x,k)).join(''):'')}
+// ===== กดจากสรุปยอด → รายการงานที่ราคายังขาด พร้อมช่องใส่ราคา (25 ธ.ค. 2026) =====
+// wait = มี BOQ ยังไม่มีราคา, part = มีงบทั้งวัสดุและค่าแรงแต่ใส่ราคาอย่างเดียว (ยกเว้นกดบอกว่าเป็นราคารวม), noBoq = มีราคาแต่ไม่มี BOQ
+function priceKind(d){const N=v=>Number(v)||0,b=N(d.boq),p=N(d.price);
+  if(b&&p)return N(d.boqMat)&&N(d.boqLab)&&!N(d.priceMat)!==!N(d.priceLab)&&d.priceAll!=='1'?'part':'ok';
+  return b?'wait':p?'noBoq':''}
+const PR_T={wait:'งานที่ยังไม่ได้ราคา',part:'งานที่ใส่ราคาไม่ครบวัสดุ/ค่าแรง',noBoq:'งานที่มีราคาแต่ไม่มี BOQ'};
+let prOpen=null;   // {kind, ids} รายชื่อคงที่ตั้งแต่เปิด ใส่ราคาแล้วแถวไม่หายไประหว่างพิมพ์
+function openPrices(kind){
+  prOpen={kind,ids:filtered().filter(d=>priceKind(d)===kind).sort((a,b)=>b.status-a.status||(+b.boq||0)-(+a.boq||0)).map(d=>d.id)};
+  document.getElementById('priceModal').classList.add('open');renderPrices();document.getElementById('prBody').scrollTop=0}
+function closePrices(){document.getElementById('priceModal').classList.remove('open');prOpen=null}
+function prSide(d,s){   // ช่องที่ขาดของฝั่งวัสดุ/ค่าแรง
+  const M=s==='m',bk=M?'boqMat':'boqLab',pk=M?'priceMat':'priceLab',has=v=>v!==''&&v!=null&&+v!==0,no=prOpen.kind==='noBoq';
+  if(!(no?has(d[pk]):has(d[bk])))return '';
+  const k=no?bk:pk,nm=(M?'วัสดุ':'ค่าแรง');
+  return `<label class="pr-f"><span>${nm} <small>${no?'ราคาจริง '+dispNum(d[pk]):'BOQ '+dispNum(d[bk])}</small></span><input type="text" inputmode="numeric" autocomplete="off" class="pr-in" value="${dispNum(d[k])}" data-k="${k}" data-v="${esc(cmpVal(d[k]))}" placeholder="${no?'ใส่ BOQ':'ใส่ราคาจริง'}" aria-label="${no?'BOQ':'ราคาจริง'} ${nm} ${esc(d.pkg)}" oninput="fmtLive(this)" onchange="prSet('${d.id}','${k}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();prNext(this)}"></label>`}
+function prResult(d){
+  const k=priceKind(d);if(k==='ok'){const n=d.boq-d.price;return `<b class="${n<0?'diffneg':'diffpos'}">✓ ครบแล้ว ${n<0?'เกิน':'ประหยัด'} ${Math.abs(n).toLocaleString()}</b>`}
+  return k==='part'?`<span class="pr-warn">ยังขาดราคา${+d.priceMat?'ค่าแรง':'วัสดุ'}</span>`:''}
+function prBids(d){   // มีราคาจากเจ้าที่เสนอมาแล้ว แต่ยังไม่ได้เลือกเจ้า
+  const out=[['m','winner'],['l','winnerLab']].flatMap(([s,w])=>String(d[w]||'').trim()?[]:Object.keys(d).filter(k=>k.startsWith('bid:'+s+':')&&bidParse(d[k])).map(k=>`${esc(k.slice(6))} ${dispNum(bidParse(d[k]).n)}${bidParse(d[k]).vat}`));
+  return out.length?`<div class="pr-b">มีราคาเสนอแล้ว: ${out.join(', ')} (เปิดใบงานเพื่อเลือกเจ้า)</div>`:''}
+function prRow(d){
+  const win=[...new Set([d.winner,d.winnerLab].map(x=>String(x||'').trim()).filter(Boolean))].join(' / ');
+  return `<div class="pr-r" data-id="${d.id}"><div class="pr-h"><div><b>${esc(d.pkg)}</b>${d.detail?` <small>${esc(d.detail)}</small>`:''}<p>${+d.status+1}. ${STATUSES[d.status]||''} · ${esc(d.project)}${win?' · '+esc(win):''}</p></div><button onclick="prJob('${d.id}')">เปิดใบงาน</button></div>
+    ${prOpen.kind==='wait'?prBids(d):''}<div class="pr-g">${prSide(d,'m')}${prSide(d,'l')}</div>
+    ${prOpen.kind==='part'?`<label class="pr-all"><input type="checkbox" ${d.priceAll==='1'?'checked':''} onchange="prAll('${d.id}',this.checked)"> ราคาที่ใส่ไว้รวมทั้งวัสดุและค่าแรงแล้ว</label>`:''}<div class="pr-x">${prResult(d)}</div></div>`}
+function prLeft(){return prOpen.ids.filter(id=>{const d=data.find(x=>x.id===id);return d&&!['ok',''].includes(priceKind(d))}).length}
+function prHead(){const n=prLeft(),t=prOpen.ids.length;document.getElementById('prCount').textContent=n?`เหลือ ${n} จาก ${t} งาน`:t?'ครบทุกงานแล้ว':'ไม่มีงานที่ขาดราคา'}
+function renderPrices(){
+  if(!prOpen)return;const l=prOpen.ids.map(id=>data.find(d=>d.id===id)).filter(Boolean),k=prOpen.kind;
+  document.getElementById('prTitle').textContent=PR_T[k];
+  const grp=(t,h,a)=>a.length?`<h3>${t} (${a.length})</h3>${h?`<p class="pr-hint">${h}</p>`:''}`+a.map(prRow).join(''):'';
+  document.getElementById('prBody').innerHTML=k==='wait'
+    ?grp('เลือกผู้รับเหมาแล้ว แต่ยังไม่ใส่ราคา','ควรมีราคาแล้ว ใส่กลุ่มนี้ก่อน',l.filter(d=>d.status>=7))+grp('ยังไม่ได้เลือกผู้รับเหมา','ใส่เมื่อได้ราคาที่ตกลงแล้ว ถ้าใส่ราคาคร่าวๆ ยอดประหยัดจะผิด',l.filter(d=>!(d.status>=7)))
+    :`<p class="pr-hint">${k==='part'?'ตอนนี้ยอดประหยัดของงานกลุ่มนี้สูงเกินจริง เพราะงบนับทั้งสองอย่าง แต่ราคามีอย่างเดียว':'ใส่ BOQ แล้วงานจะถูกนับในยอดประหยัด'}</p>`+l.map(prRow).join('');
+  prHead()}
+// ข้อมูลในเครื่องเปลี่ยน (ดึงจากชีท / เลือกค่าที่ชนกัน) → อัปเดตช่องที่ไม่ได้กำลังพิมพ์
+function syncPrices(){
+  if(!prOpen)return;document.querySelectorAll('#prBody .pr-in').forEach(e=>{const d=data.find(x=>x.id===e.closest('.pr-r').dataset.id);
+    if(d&&e!==document.activeElement&&cmpVal(d[e.dataset.k])!==e.dataset.v){e.value=dispNum(d[e.dataset.k]);e.dataset.v=cmpVal(d[e.dataset.k]);prDone(d)}});prHead()}
+function prDone(d){const r=[...document.querySelectorAll('#prBody .pr-r')].find(e=>e.dataset.id===d.id);if(r)r.querySelector('.pr-x').innerHTML=prResult(d);prHead()}
+function prSet(id,k,el){
+  const d=data.find(x=>x.id===id);if(!d){el.closest('.pr-r').querySelector('.pr-x').textContent='งานนี้ถูกลบไปแล้ว';return}
+  const now=cmpVal(d[k]);
+  if(now!==el.dataset.v){   // มีคนใส่เข้ามาระหว่างเปิดหน้านี้ → แสดงของเขา ไม่ทับ
+    el.value=dispNum(d[k]);el.dataset.v=now;prDone(d);el.closest('.pr-r').querySelector('.pr-x').insertAdjacentHTML('beforeend',' <span class="pr-warn">มีคนเพิ่งใส่ราคานี้ ถ้าจะแก้ให้พิมพ์ใหม่อีกครั้ง</span>');return}
+  setNumSub(id,k,el.value);el.value=dispNum(d[k]);el.dataset.v=cmpVal(d[k]);prDone(d)}
+function prAll(id,v){const d=data.find(x=>x.id===id);if(!d)return;d.priceAll=v?'1':'';touch(d);save();render();prDone(d)}
+function prNext(el){const l=[...document.querySelectorAll('#prBody .pr-in')],n=l[l.indexOf(el)+1];if(n)n.focus();else el.blur()}
+function prJob(id){openForm(id);showFormTab(prOpen.kind==='wait'&&prBids(data.find(d=>d.id===id)||{})?2:3)}
 // ประหยัด/เกิน คิดเฉพาะงานที่มีทั้ง BOQ และราคาจริง งานที่ยังไม่ได้ราคาไม่นับเป็นเงินที่ประหยัด (24 ธ.ค. 2026)
 function saveStats(list){
   const N=v=>Number(v)||0,r={all:0,real:0,b:0,p:0,n:0,wait:0,waitB:0,noBoq:0,part:0};
   list.forEach(d=>{const b=N(d.boq),p=N(d.price);r.all+=b;r.real+=p;
-    if(b&&p){r.n++;r.b+=b;r.p+=p;if(N(d.boqMat)&&N(d.boqLab)&&!N(d.priceMat)!==!N(d.priceLab))r.part++}
+    if(b&&p){r.n++;r.b+=b;r.p+=p;if(priceKind(d)==='part')r.part++}
     else if(b){r.wait++;r.waitB+=b}else if(p)r.noBoq++});
   r.diff=r.b-r.p;return r}
 function renderTotals(){
   const s=saveStats(filtered()),f=n=>n.toLocaleString(),on=s.all?Math.round(s.b/s.all*20):0;
   const row=(k,v,t)=>`<div class="rw" ${t?`title="${t}"`:''}><span>${k}</span><b>${v}</b></div>`;
+  const go=(kind,k,v)=>`<button type="button" class="rw" onclick="openPrices('${kind}')" title="กดเพื่อใส่ให้ครบ"><span>${k}</span><b>${v}</b></button>`;
   document.getElementById('totalBox').innerHTML=`<div class="tb-t">สรุปยอด ${esc(fProject.value||'ทุกโครงการ')}</div>`+
     (s.n?`<div class="big ${s.diff<0?'neg':''}">${s.diff<0?'เกิน':'ประหยัด'} ${f(Math.abs(s.diff))}</div><div class="s">${(Math.abs(s.diff)/s.b*100).toFixed(1)}% ของงบ คิดจาก ${s.n} งานที่ได้ราคาแล้ว</div>`:'<div class="s">ยังไม่มีงานที่ได้ราคา จึงยังบอกประหยัดไม่ได้</div>')+
     `<div class="wall" role="img" aria-label="ได้ราคาแล้ว ${s.all?Math.round(s.b/s.all*100):0}% ของงบทั้งหมด" title="ได้ราคาแล้ว ${s.all?Math.round(s.b/s.all*100):0}% ของงบทั้งหมด">${Array.from({length:20},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>`+
     row('งบทั้งหมด (BOQ)',f(s.all))+(s.n?row('งบของงานที่ได้ราคา',f(s.b))+row('ราคาจริง',f(s.p)):'')+
-    (s.wait?row(`ยังไม่ได้ราคา ${s.wait} งาน`,'งบ '+f(s.waitB)):'')+
-    (s.part?row('ใส่ราคาไม่ครบวัสดุ/ค่าแรง',s.part+' งาน','งานกลุ่มนี้มีงบทั้งวัสดุและค่าแรง แต่ใส่ราคาจริงแค่อย่างเดียว ยอดประหยัดอาจสูงเกินจริง'):'')+
-    (s.noBoq?row('มีราคาแต่ไม่มี BOQ',s.noBoq+' งาน','ไม่นับในยอดประหยัด'):'')}
+    (s.wait?go('wait',`ยังไม่ได้ราคา ${s.wait} งาน`,'งบ '+f(s.waitB)):'')+
+    (s.part?go('part','ใส่ราคาไม่ครบวัสดุ/ค่าแรง',s.part+' งาน'):'')+
+    (s.noBoq?go('noBoq','มีราคาแต่ไม่มี BOQ',s.noBoq+' งาน'):'')}
 // ===== Dashboard หน้าแรก (Modern) : summary cards + คืบหน้าแยกหมวด + แยกอาคาร =====
 let DASH_BLUE='#2563eb',DASH_BLUEDK='#1e3a8a',DASH_ORANGE='#f97316',DASH_TRACK='#eef1f5',DASH_TXT='#1f2937',DASH_MUTE='#8a94a6',DASH_BG='#fff',DASH_LINE='#eef1f5',DASH_PANEL='#f5f7fa';
 function dashTheme(){const r=document.documentElement,lg=(r.getAttribute('data-glass')||'').indexOf('l-')===0;
@@ -3908,7 +3977,7 @@ function refreshWinnerHighlight(){
   }
   document.getElementById('m_labwinnerLbl').textContent=wl?('— เลือก: 🏆 '+wl):'';
 }
-function closeForm(){newJobTask=null;document.getElementById('modal').classList.remove('open');renderConf()}
+function closeForm(){newJobTask=null;document.getElementById('modal').classList.remove('open');renderConf();renderPrices()}
 
 /* ===== แนบไฟล์ (เก็บไฟล์จริงบน Google Drive ผ่าน Apps Script) ===== */
 /* ===== ชื่อผู้ใช้ในเครื่อง (ปูทางระบบแอคเคาท์อนาคต) 30 ก.ค. 2026 =====
