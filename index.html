@@ -119,7 +119,7 @@
   .lg-row{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
   .lg-row small{color:var(--muted);font-size:12px}
   .lg-row .lg-o{color:var(--muted);text-decoration:line-through}
-  #gate .gerr{color:#dc2626;font-size:12px;margin-top:10px;min-height:16px;font-weight:600}
+  #gate .gerr{color:#dc2626;font-size:12.5px;line-height:1.55;margin-top:10px;min-height:16px;font-weight:600}
   [data-theme="dark"] #gate .gerr{color:#fca5a5}
   .theme-toggle{position:relative;width:38px;height:38px;border-radius:11px;background:var(--card2);
     border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;padding:0}
@@ -977,6 +977,25 @@ html[data-theme="dark"] .sk text.now{fill:#93c5fd}html[data-theme="dark"] #total
 .tk-nolink{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--txt)}.tk-nolink button{white-space:nowrap}
 .nx-i.done .nx-st{text-decoration:none}#calModal .nx-st{display:block;width:auto;max-width:100%;margin-top:8px;padding:6px 10px;font-size:13.5px;font-weight:700;border-radius:9px;cursor:pointer}
 @media(max-width:760px){#calModal .nx-st{min-height:44px;font-size:16px}.tk-nolink button{min-height:44px}}
+/* ฟอร์มนัดแบบสั้น + กล่องขั้นต่อไป (26 ธ.ค. 2026) */
+#taskModal .sheet{padding:18px 20px 16px}#taskModal h2{margin-bottom:10px}#taskModal .field{margin-bottom:9px;min-width:0}#taskModal .field label{margin-bottom:3px}
+#tk_g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 10px}#tk_g>.a3,#tk_g>.a5{grid-column:span 4}#tk_g>.a4{grid-column:span 4}#tk_g>.a6{grid-column:span 6}
+#tk_g .thdate{gap:5px}#tk_g select,#tk_g input{min-width:0;max-width:100%}#tk_g .thdate-txt{padding-left:10px;padding-right:4px}#tk_hh,#tk_mm{padding-left:8px;padding-right:2px}#tk_type{padding-left:8px}
+#taskModal .sheet.fold .tk-d{display:none}#taskModal .sheet.fold #tk_stBox{grid-column:1/-1}
+#tk_sum{display:none}#taskModal .sheet.fold #tk_sum{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:11px;background:rgba(100,116,139,.1)}#tk_sum div{min-width:0}#tk_sum b{display:block;font-size:15.5px;line-height:1.4;color:var(--txt);overflow-wrap:anywhere}#tk_sum span{font-size:13px;line-height:1.45;color:var(--muted)}#tk_sum button{flex:0 0 auto;min-height:38px;padding:0 14px}
+.tk-dn{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px;min-height:32px}.tk-dn label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;min-height:32px}.tk-dn input{width:18px;height:18px}
+.ns-l{background:none!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;color:var(--accent);text-decoration:underline;font-size:13.5px;white-space:nowrap}
+.ns{padding:9px 12px 12px;border:1px solid var(--accent);border-radius:12px;background:var(--card);cursor:default}#tk_ns:not(:empty){margin-bottom:12px}
+.ns .h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:4px;font-size:14px;line-height:1.4;color:var(--muted)}.ns .h b{color:var(--txt)}
+.ns input.t{width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;font-size:15px;border-radius:10px;border:1px solid rgba(100,116,139,.45)!important;background:var(--card2);color:var(--txt)}
+.ns .d{display:grid;grid-template-columns:1fr 1.15fr 1fr 1fr auto;gap:6px;margin-top:7px;position:relative}.ns .d button{min-width:44px;min-height:42px;padding:0 4px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
+.ns .d button.on{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+.ns .e{margin:7px 0 0!important;font-size:13px!important;color:#b91c1c!important}.ns .e:empty{display:none}html[data-theme="dark"] .ns .e{color:#fca5a5!important}
+.ns .go{width:100%;min-height:42px;margin-top:7px;border-radius:10px;font-size:14.5px}
+.nx-i .ns{margin:9px 0 0 -33px}.nx-from{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+#nsBar{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:none;align-items:center;gap:12px;max-width:calc(100vw - 28px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:12px;background:#14213d;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(10,20,45,.3)}#nsBar.on{display:flex}#nsBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nsBar button{flex:0 0 auto;min-height:40px;padding:0 14px;border:0;border-radius:9px;background:#fff!important;color:#14213d!important;font-size:14px;font-weight:700}
+@media(max-width:760px){#tk_g>.a5{grid-column:span 7;order:1}#tk_g>.a4{grid-column:span 5;order:2}#tk_g>.a3{grid-column:span 6;order:3}#tk_g>.ow{order:4}#tk_g>.pr{order:5}#tk_g>.ln{order:6}#tk_stBox{grid-column:1/-1!important;order:7}
+ #tk_g .thdate-txt{padding-left:9px;padding-right:4px}#taskModal .sheet{padding:16px 16px 14px}.tk-dn label,.ns-l,#tk_sum button{min-height:44px}.ns .d button,.ns .go{min-height:44px}#nsBar{bottom:calc(92px + env(safe-area-inset-bottom))}}
 /* ===== หน้าสรุปงบ (25 ธ.ค. 2026) ===== กระจก = สีโปร่งแสงบนพื้นไล่สีนิ่งของธีม ไม่ใช้ backdrop-filter สักชิ้น จึงไม่วาดใหม่ตอนเลื่อน */
 #finPage{display:none}body.fin-on>header,body.fin-on>.wrap,body.fin-on>#bbar,body.fin-on>#fltBtn{display:none!important}
 body.fin-on>#finPage{display:block;--fg:#0f172a;--mu:#475569;--gl:rgba(255,255,255,.66);--gl2:rgba(255,255,255,.88);--ed:rgba(255,255,255,.95);--ln:rgba(71,85,105,.18);--up:#0b7350;--dn:#c02437;--lu:#0ea47a;--ld:#e5484d;--ba:#6d8bd6;--sh:0 10px 30px rgba(30,41,59,.09);
@@ -1215,6 +1234,7 @@ html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;bo
 
 <main id="finPage"></main>
 <div id="remindHost" aria-live="polite"></div>
+<div id="nsBar" role="status"></div>
 <div id="cheer" role="status" aria-live="polite"></div>
 <div id="mergeToast" role="status" aria-live="polite"></div>
 <div class="modal" id="confModal" role="dialog" aria-modal="true" aria-labelledby="confTitle"><div class="sheet" style="max-width:520px" id="confBox"></div></div>
@@ -1238,29 +1258,29 @@ html #totalBox button.rw{width:100%;margin:2px 0;padding:6px 8px;min-height:0;bo
 <!-- ===== นัด/งานย่อย: ฟอร์ม ===== -->
 <div class="modal" id="taskModal"><div class="sheet" style="max-width:520px">
   <h2 id="tk_hd">📅 เพิ่มนัด</h2>
-  <div class="field"><label>เรื่อง *</label><input id="tk_title" list="fuNoteList" autocomplete="off" placeholder="เช่น ตามใบเสนอราคา / ประชุมต่อรองราคา"></div>
-  <div class="grid2">
-    <div class="field"><label>ประเภท</label><select id="tk_type">
+  <div id="tk_sum"></div>
+  <div class="field tk-d"><label>เรื่อง *</label><input id="tk_title" list="fuNoteList" autocomplete="off" placeholder="เช่น ตามใบเสนอราคา / ประชุมต่อรองราคา"></div>
+  <div id="tk_g">
+  <div class="field tk-d a3"><label>ประเภท</label><select id="tk_type">
       <option value="follow">🔔 ตามงาน</option><option value="meet">👥 ประชุม</option><option value="talk">🤝 นัดคุย</option><option value="call">📞 โทร/ตามของ</option>
       <option value="site">🏗️ ลงไซต์</option><option value="other">📌 อื่นๆ</option></select></div>
-    <div class="field"><label>🕑 เวลา (24 ชม. · ไม่บังคับ)</label><div style="display:flex;gap:4px;align-items:center">
+  <div class="field tk-d a5"><label>📅 วันที่ *</label><div class="thdate"><input id="tk_date_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" oninput="onThInput('tk_date')" onchange="onThInput('tk_date',true)"><button type="button" class="thdate-btn" onclick="pickDate('tk_date')" aria-label="เลือกวันที่">📅</button><input type="date" id="tk_date" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="onNativeDate('tk_date')"></div></div>
+  <div class="field tk-d a4"><label>🕑 เวลา</label><div style="display:flex;gap:4px;align-items:center">
       <select id="tk_hh" style="flex:1" onchange="onTaskTimePick()" aria-label="ชั่วโมง"><option value="">ชม.</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><b>:</b>
       <select id="tk_mm" style="flex:1" onchange="onTaskTimePick()" aria-label="นาที"><option value="">นาที</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span style="font-size:13px">น.</span>
       <input type="hidden" id="tk_time"></div></div>
+  <div class="field tk-d a6 pr"><label>📁 โครงการ</label><input id="tk_project" list="projList" autocomplete="off" oninput="fillTaskLink()" onchange="fillTaskLink()"></div>
+  <div class="field tk-d a6 ln"><label>🔗 งานที่ผูก</label><select id="tk_link" onchange="tkStatus()"><option value="">— ไม่ผูก —</option></select></div>
+  <div class="field a6" id="tk_stBox"></div>
+  <div class="field tk-d a6 ow"><label>👤 ผู้เกี่ยวข้อง</label><input id="tk_owner" title="หลายคนคั่นด้วย ," list="ownerList" autocomplete="off" placeholder="เช่น ชา, พี่เอ"></div>
   </div>
-  <div class="field"><label>📅 วันที่ *</label><div class="thdate"><input id="tk_date_th" class="thdate-txt" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป" oninput="onThInput('tk_date')" onchange="onThInput('tk_date',true)"><button type="button" class="thdate-btn" onclick="pickDate('tk_date')" aria-label="เลือกวันที่">📅</button><input type="date" id="tk_date" class="thdate-native" tabindex="-1" aria-hidden="true" onchange="onNativeDate('tk_date')"></div></div>
-  <div class="field"><label>📍 สถานที่</label><input id="tk_place" autocomplete="off" placeholder="เช่น ไซต์งาน / ออฟฟิศ / Online"></div>
-  <div class="field"><label>👤 ผู้เกี่ยวข้อง (หลายคนคั่นด้วย , )</label><input id="tk_owner" list="ownerList" autocomplete="off" placeholder="เช่น ชา, พี่เอ"></div>
-  <div class="grid2">
-    <div class="field"><label>📁 โครงการ (ไม่บังคับ)</label><input id="tk_project" list="projList" autocomplete="off" oninput="fillTaskLink()" onchange="fillTaskLink()"></div>
-    <div class="field"><label>🔗 ผูกกับหัวข้องาน (ไม่บังคับ)</label><select id="tk_link" onchange="tkStatus()"><option value="">— ไม่ผูก —</option></select></div>
-  </div>
-  <div class="field" id="tk_stBox"></div>
-  <div class="field"><label>📝 สรุป / บันทึก</label><textarea id="tk_note" rows="3" placeholder="สรุปผลประชุม หรือสิ่งที่ต้องทำต่อ"></textarea></div>
-  <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:13px;cursor:pointer"><input type="checkbox" id="tk_done" style="width:18px;height:18px"> ✅ เสร็จแล้ว</label>
+  <div class="field tk-d" id="tk_placeBox"><label>📍 สถานที่</label><input id="tk_place" autocomplete="off" placeholder="เช่น ไซต์งาน / ออฟฟิศ / Online"></div>
+  <div class="field"><label>📝 สรุป / บันทึก</label><textarea id="tk_note" rows="2" placeholder="สรุปผลประชุม หรือสิ่งที่ต้องทำต่อ"></textarea></div>
+  <div class="tk-dn"><label><input type="checkbox" id="tk_done" onchange="tkDone()"> ✅ เสร็จแล้ว</label><button type="button" class="ns-l tk-d" id="tk_placeBtn" onclick="tkPlace(true);tk_place.focus()">+ สถานที่</button></div>
+  <div id="tk_ns"></div>
   <div class="modal-actions" style="display:flex;justify-content:space-between;gap:8px">
     <button id="tk_del" onclick="deleteTask()" style="color:#dc2626">🗑️ ลบ</button>
-    <span style="display:flex;gap:8px"><button onclick="closeTask()">ยกเลิก</button><button class="btn-primary" onclick="saveTask()">บันทึก</button></span>
+    <span style="display:flex;gap:8px"><button onclick="closeTask()">ยกเลิก</button><button class="btn-primary" id="tk_save" onclick="saveTask()">บันทึก</button></span>
   </div>
 </div></div>
 
@@ -1568,7 +1588,7 @@ function clearSecret(){try{localStorage.removeItem(SEC_KEY)}catch(e){}}
 /* ===== บัญชีรายคน (ธ.ค. 2026) =====
  * ล็อกอินแล้วเครื่องนี้เก็บ "ตั๋วเข้าใช้" ไม่ได้เก็บรหัส; เซิร์ฟเวอร์เป็นคนลงชื่อผู้แก้
  * ถ้ายังไม่มีบัญชี ใช้รหัสร่วมเดิมได้จนกว่าผู้ดูแลจะปิด */
-const TOK_KEY=KEY+'__tok', ME_KEY=KEY+'__me', QOWN_KEY=KEY+'__syncqOwner';
+const TOK_KEY=KEY+'__tok', ME_KEY=KEY+'__me', QOWN_KEY=KEY+'__syncqOwner', LNAME_KEY=KEY+'__loginName';
 let srv={v:0,accounts:false,legacy:true};      // เซิร์ฟเวอร์เวอร์ชันไหน / มีบัญชีหรือยัง / รหัสร่วมยังเปิดไหม
 function lsJson(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function getTok(){try{return localStorage.getItem(TOK_KEY)||''}catch(e){return''}}
@@ -1604,9 +1624,10 @@ function renderAccount(){
 
 // เซิร์ฟเวอร์ปฏิเสธเพราะรหัสผิด/ยังไม่ใส่ → ขอรหัสใหม่
 function isAuthErr(msg){return String(msg||'').indexOf('unauthorized')>=0}
-const AUTH_MSG={closed:'บัญชีนี้ถูกปิดแล้ว ติดต่อผู้ดูแล',expired:'กรุณาเข้าใช้งานอีกครั้ง',legacyOff:'รหัสร่วมเดิมปิดแล้ว กรุณาเข้าด้วยบัญชีของคุณ',badSecret:'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่'};
+const AUTH_MSG={closed:'บัญชีนี้ถูกปิดแล้ว ติดต่อผู้ดูแล',expired:'กรุณาเข้าใช้งานอีกครั้ง',legacyOff:'รหัสร่วมเดิมปิดแล้ว ใช้ไม่ได้อีก ถ้ายังไม่มีรหัสของตัวเอง ขอโค้ดเชิญจากผู้ดูแล แล้วกด "มีโค้ดเชิญ / ลืมรหัส"',badSecret:'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่'};
 function onAuthFail(j){
-  const had=getTok()||getSecret();
+  const had=getTok()||getSecret(),me=getMe();
+  if(me)try{localStorage.setItem(LNAME_KEY,me.name)}catch(e){}   // เด้งออกเอง → เติมชื่อให้ เหลือใส่แค่รหัส
   if(getTok())clearTok();else clearSecret();
   if(j&&(j.reason==='closed'||j.reason==='legacyOff')&&!loadQ().length){wipeLocal();render()}
   renderAccount();
@@ -1927,7 +1948,9 @@ function showGate(msg,mode){
   document.getElementById('gateBox').innerHTML='<div class="gicon">🔒</div><h3>Construction-Tracking</h3><div class="gsub">'+T[0]+'</div>'+f+
     '<button class="btn-primary" id="gateBtn" onclick="submitGate()">'+T[1]+'</button><div class="gerr" id="gateErr" role="alert"></div><div class="glinks">'+l+'</div>';
   g.classList.add('on');gateErr(msg||'');
-  const first=g.querySelector('input');if(first)setTimeout(()=>first.focus(),80);
+  let first=g.querySelector('input');
+  if(m==='login'){let n='';try{n=localStorage.getItem(LNAME_KEY)||''}catch(e){}if(n){first.value=n;first=document.getElementById('gPass')}}
+  if(first)setTimeout(()=>first.focus(),80);
 }
 function gateErr(t){const e=document.getElementById('gateErr');if(e)e.textContent=t||''}
 function hideGate(){const g=document.getElementById('gate');if(g)g.classList.remove('on');gateMode=''}
@@ -1954,7 +1977,11 @@ async function submitGate(){
     setMe(j.tok,j.me);clearSecret();srv.accounts=true;srv.v=srv.v||7;
     hideGate();renderAccount();render();
     pullFromSheet(true);
-  }catch(e){gateErr(e instanceof TypeError?'เชื่อมต่อไม่ได้ เช็กเน็ตแล้วลองใหม่':e.message)}
+    if(m==='invite')setTimeout(()=>alert('ตั้งรหัสเรียบร้อย\nครั้งต่อไปเข้าใช้งานด้วยชื่อ "'+j.me.name+'" กับรหัสที่เพิ่งตั้ง'),0);   // ฟอร์มโค้ดเชิญไม่ได้ให้พิมพ์ชื่อ เจ้าตัวจึงไม่เคยรู้ว่าต้องใช้ชื่ออะไร
+  }catch(e){
+    const bad=m==='login'&&e.message==='ชื่อหรือรหัสไม่ถูกต้อง';
+    gateErr(e instanceof TypeError?'เชื่อมต่อไม่ได้ เช็กเน็ตแล้วลองใหม่':bad?e.message+(srv.legacy?'':' (รหัสร่วมเดิมใช้ไม่ได้แล้ว)')+' ชื่อต้องตรงกับที่ผู้ดูแลตั้งไว้ทุกตัว ถ้าจำไม่ได้ ขอโค้ดใหม่จากผู้ดูแล':e.message);
+  }
   finally{gateBusy=false;if(btn)btn.disabled=false}
 }
 async function submitShared(v){
@@ -1976,6 +2003,7 @@ async function logout(){
   const t=getTok();
   if(t){try{await Promise.race([apiCall({action:'logout',tok:t}),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
   clearTok();clearSecret();if(!loadQ().length)wipeLocal();
+  try{localStorage.removeItem(LNAME_KEY)}catch(e){}
   location.reload();
 }
 
@@ -2900,9 +2928,9 @@ function tkStatus(){
   const id=document.getElementById('tk_link').value,d=id?data.find(x=>x.id===id):null;
   if(d&&tkSt&&tkSt.id===id&&document.getElementById('tk_status'))return;   // งานเดิม = เก็บค่าที่เลือกไว้
   tkSt=d?{id,from:d.status}:null;
-  if(d){el.innerHTML=`<label for="tk_status">🚦 สถานะงานจริง ของงานที่ผูก</label><select id="tk_status" class="s${+d.status||0}" onchange="this.className='s'+this.value">${stOpts(d.status)}</select><div class="tk-hint">เปลี่ยนตรงนี้ สถานะในหน้างานเปลี่ยนตามเมื่อกดบันทึก</div>`;return}
+  if(d){el.innerHTML=`<label for="tk_status">🚦 สถานะงานจริง</label><select id="tk_status" title="เปลี่ยนตรงนี้ สถานะในหน้างานเปลี่ยนตามเมื่อกดบันทึก" class="s${+d.status||0}" onchange="this.className='s'+this.value">${stOpts(d.status)}</select>`;return}
   const lost=taskOpen&&taskOpen.orig.linkId&&!data.some(x=>x.id===taskOpen.orig.linkId),busy=document.getElementById('modal').classList.contains('open');
-  el.innerHTML=`<label>🚦 สถานะงานจริง</label><div class="tk-nolink"><span>${lost?'ไม่พบงานที่ผูกไว้ (ถูกลบ หรือไม่ใช่งานของคุณ)':'นัดนี้ยังไม่ผูกกับงาน จึงไม่มีสถานะ'}</span>${lost||busy?'':'<button type="button" onclick="taskToJob()">+ เปิดเป็นงานใหม่</button>'}</div>`;
+  el.innerHTML=`<label>🚦 สถานะงานจริง</label><div class="tk-nolink"><span>${lost?'ไม่พบงานที่ผูกไว้ (ถูกลบ หรือไม่ใช่งานของคุณ)':'ยังไม่ผูกงาน'}</span>${lost||busy?'':'<button type="button" onclick="taskToJob()">+ เปิดเป็นงานใหม่</button>'}</div>`;
 }
 // บันทึกนัดแล้ว → เปลี่ยนสถานะงานที่ผูก (ส่งค่าเดิมที่เห็นไปด้วย ถ้าคนอื่นเพิ่งเปลี่ยน ระบบจะถามก่อนทับ)
 function tkApplyStatus(){
@@ -2930,26 +2958,26 @@ function openTask(id,preset){
   taskEditId=t?t.id:null;
   const g=k=>t?(t[k]==null?'':t[k]):'';
   document.getElementById('tk_hd').textContent=t?'📅 แก้ไขนัด':'📅 เพิ่มนัด';
-  document.getElementById('tk_title').value=g('pkg');
+  document.getElementById('tk_title').value=t?g('pkg'):(preset.title||'');tkPrev=t?'':(preset.prevId||'');
   document.getElementById('tk_type').value=t?(t.ttype||'other'):(preset.type||(preset.linkId?'follow':'meet'));
   setTaskTime(g('time'));
   document.getElementById('tk_date').value=t?toYMD(t.followup):(preset.date||todayStr());
   document.getElementById('tk_place').value=g('place');
-  document.getElementById('tk_owner').value=t?g('owner'):(getUserName()||'').trim();
+  document.getElementById('tk_owner').value=t?g('owner'):preset.exact?preset.owner:(getUserName()||'').trim();
   const lp=preset.linkId?data.find(d=>d.id===preset.linkId):null;
-  document.getElementById('tk_project').value=t?g('project'):(preset.project||(lp&&lp.project)||fProject.value||'');
+  document.getElementById('tk_project').value=t?g('project'):preset.exact?preset.project:(preset.project||(lp&&lp.project)||fProject.value||'');
   fillTaskLink(t?g('linkId'):(preset.linkId||''));
   document.getElementById('tk_note').value=g('note');
   document.getElementById('tk_done').checked=!!(t&&t.status>=10);
   document.getElementById('tk_del').style.visibility=t?'visible':'hidden';
   syncThaiDates(['tk_date']);
   taskOpen=t?{orig:JSON.parse(JSON.stringify(t)),view:readTask()}:null;
-  tkSt=null;document.getElementById('tk_stBox').innerHTML='';tkStatus();
+  tkSt=null;document.getElementById('tk_stBox').innerHTML='';tkStatus();tkPlace(!!g('place'));tkDone(1);nsBar();
   if(typeof fillOwnerList==='function')fillOwnerList();
   document.getElementById('taskModal').classList.add('open');
-  setTimeout(()=>{try{document.getElementById('tk_title').focus()}catch(e){}},50);
+  setTimeout(()=>{try{const f=document.querySelector('#taskModal .sheet.fold');if(!f)document.getElementById('tk_title').focus();else if(ns&&innerWidth>760)document.getElementById('ns_t').focus()}catch(e){}},50);
 }
-function closeTask(){document.getElementById('taskModal').classList.remove('open');taskEditId=null;renderConf();}
+function closeTask(){document.getElementById('taskModal').classList.remove('open');taskEditId=null;document.getElementById('tk_ns').innerHTML='';if(document.getElementById('nsCard')&&!(ns&&ns.w==='card'))renderBigCal();if(ns&&ns.w==='form')ns=null;renderConf();}
 function readTask(){
   const v=id=>document.getElementById(id).value;
   return {cat:'',pkg:v('tk_title').trim(),ttype:v('tk_type'),followup:toYMD(v('tk_date')),time:v('tk_time'),place:v('tk_place').trim(),
@@ -2959,16 +2987,19 @@ function readTask(){
 function saveTask(){
   const title=document.getElementById('tk_title').value.trim();
   const date=toYMD(document.getElementById('tk_date').value);
+  if(!title||!date)tkFold(false);
   if(!title){alert('กรุณาใส่ “เรื่อง”');document.getElementById('tk_title').focus();return}
   if(!date){alert('กรุณาใส่ “วันที่”');return}
+  const nx=ns&&ns.w==='form'&&document.getElementById('tk_done').checked;if(nx&&!nsCheck())return;
   const old=taskEditId?tasks.find(x=>x.id===taskEditId):null;
-  const rec=taskEditId?applyForm(old||taskOpen.orig,taskOpen,readTask()):Object.assign({id:uid(),kind:'task',by:getUserName()||''},readTask());
+  const rec=taskEditId?applyForm(old||taskOpen.orig,taskOpen,readTask()):Object.assign({id:uid(),kind:'task',by:getUserName()||''},tkPrev?{prevId:tkPrev}:{},readTask());
   rec.upd=Date.now();
   if(taskEditId&&!old){   // นัดถูกลบไประหว่างเปิดฟอร์ม
     delete editBase[rec.id];saveConf(loadConf().filter(x=>x.id!==rec.id).concat({gone:1,id:rec.id,rec,m:{},by:'',t:0}));closeTask();return;
   }
   if(rec.status>=10&&!(old&&old.status>=10))logTaskToPkg(rec);
   if(old)tasks=tasks.map(x=>x.id===old.id?rec:x);else tasks.push(rec);
+  if(nx&&ns.t.trim())tasks.push(nsMake(rec));
   const st=tkApplyStatus();
   save();closeTask();render();renderFormTasks();if(st)cheer(st.d,st.was);
   if(rec.time&&rec.status<10)askNotifyPermission(false);
@@ -2989,23 +3020,59 @@ function logTaskToPkg(t){
   if(typeof editId!=='undefined'&&editId===d.id&&document.getElementById('modal').classList.contains('open')&&Array.isArray(formHistory)){formHistory.push(entry);renderHistList();}
 }
 function toggleTaskDone(id,v){const t=tasks.find(x=>x.id===id);if(!t)return;const was=t.status>=10,ds=toYMD(t.followup);t.status=v?10:0;touch(t);if(v&&!was)logTaskToPkg(t);save();
-  skNew=v&&!was?ds:null;render();skNew=null;renderFormTasks();
+  const cal=document.getElementById('calModal').classList.contains('open');if(cal)ns=v&&!nsNext(t)?{id,w:'card',t:'',d:'',e:''}:ns&&ns.id===id?null:ns;
+  skNew=v&&!was?ds:null;render();skNew=null;renderFormTasks();if(!cal)nsBar(v&&!was?t:null);else if(v)nsShow();
   // งานของวันนี้หมดแล้ว = ฉลอง 1 ครั้ง
   if(v&&!was&&ds===todayStr()&&funOn()&&!(calByDay()[ds]||[]).some(x=>!nxDone(x))&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))setTimeout(confetti,500)}
-// "✓ ตามแล้ว → นัดต่อ": ปิดนัดนี้ + ตั้งนัดตามงานครั้งถัดไป (ใช้หน้าต่างเดิม apptDoneModal)
-let taskDoneId=null;
-function taskDone(id){const t=tasks.find(x=>x.id===id);if(!t)return;taskDoneId=id;
-  document.getElementById('ad_title').textContent=taskIcon(t)+' '+t.pkg+(linkedPkg(t)?' · '+linkedPkg(t).pkg:'');
-  document.getElementById('ad_date').value=addDaysYMD(todayStr(),7);
-  document.getElementById('ad_note').value=t.ttype==='follow'?t.pkg:'';
-  syncThaiDates(['ad_date']);document.getElementById('apptDoneModal').classList.add('open');}
-function taskDoneFinish(next){
-  const t=tasks.find(x=>x.id===taskDoneId);taskDoneId=null;if(!t)return;
-  if(t.status<10){t.status=10;touch(t);logTaskToPkg(t);}
-  if(next){const date=toYMD(document.getElementById('ad_date').value);const note=document.getElementById('ad_note').value.trim();
-    if(date)tasks.push({id:uid(),kind:'task',ttype:'follow',pkg:note||('ตามงาน '+((linkedPkg(t)||{}).pkg||t.pkg)),followup:date,time:'',place:'',owner:t.owner||'',project:t.project||'',linkId:t.linkId||'',note:'',status:0,by:getUserName()||'',upd:Date.now()});}
-  document.getElementById('apptDoneModal').classList.remove('open');save();render();renderFormTasks();
-}
+// ปุ่ม "✓ เสร็จ / ตามแล้ว" ในรายการนัด = เปิดฟอร์มนัดที่ติ๊กเสร็จให้แล้ว ใช้กล่องขั้นต่อไปเดียวกัน
+function taskDone(id){openTask(id);if(taskEditId!==id)return;document.getElementById('tk_done').checked=true;tkDone()}
+// ===== ขั้นต่อไป (26 ธ.ค. 2026): นัดเสร็จแล้วตั้งนัดต่อได้เลย โครงการ งานที่ผูก และผู้เกี่ยวข้องมาจากนัดเดิม =====
+// ns = กล่องที่กำลังเปิด {id: นัดเดิม, w:'form'|'card', t: เรื่อง, d: วันที่, e: ข้อความเตือน}  นัดใหม่จำนัดเดิมไว้ในช่อง prevId
+let ns=null,tkPrev='',nsBarT=0;
+const nsNext=t=>tasks.filter(x=>x.prevId&&x.prevId===t.id).sort((a,b)=>toYMD(a.followup)<toYMD(b.followup)?-1:1)[0];
+const nsDow=v=>DOW_S[ymdDt(v).getDay()]+'. '+(+v.slice(8));
+function nsLink(t){
+  const p=t.prevId&&tasks.find(x=>x.id===t.prevId),n=t.status>=10&&nsNext(t),l=(a,x)=>`<span class="nx-from">${a} ${esc(x.pkg)} (${finD(toYMD(x.followup))})</span>`;
+  return (p?l('↩ ต่อจาก',p):'')+(n?l('→ ขั้นต่อไป',n):'')}
+function nsHTML(){
+  const T=todayStr(),ds=[0,1,3,7].map(n=>addDaysYMD(T,n)),o=ns.d&&!ds.includes(ns.d),card=ns.w==='card';
+  return `<div class="ns" onclick="event.stopPropagation()"><div class="h"><span><b>ขั้นต่อไป</b> ไม่มีก็เว้นว่าง</span>${card?'<button type="button" class="ns-l" style="text-decoration:none;font-size:17px;min-width:36px" aria-label="ไม่มีขั้นต่อไป" onclick="nsClose()">✕</button>':'<button type="button" class="ns-l" onclick="nsFull()">แก้รายละเอียด</button>'}</div>
+   <input class="t" id="ns_t" autocomplete="off" aria-label="เรื่องของนัดครั้งต่อไป" placeholder="เช่น สรุปราคากับเจ้านาย" value="${esc(ns.t)}" oninput="ns.t=this.value;nsBtn()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();ns.w==='card'?nsGo():saveTask()}">
+   <div class="d" role="group" aria-label="วันที่ของนัดครั้งต่อไป">${ds.map((v,i)=>`<button type="button" class="${ns.d===v?'on':''}" aria-pressed="${ns.d===v}" title="${finD(v,1)}" aria-label="${['วันนี้','พรุ่งนี้','อีก 3 วัน','อีก 7 วัน'][i]} ${finD(v,1)}" onclick="nsDay('${v}')">${i<2?['วันนี้','พรุ่งนี้'][i]:nsDow(v)}</button>`).join('')}<button type="button" class="${o?'on':''}" aria-label="เลือกวันอื่น${o?' '+finD(ns.d,1):''}" onclick="pickDate('ns_d')">${o?finD(ns.d):'📅'}</button><input type="date" id="ns_d" class="thdate-native" tabindex="-1" aria-hidden="true" min="${T}" value="${ns.d}" onchange="if(this.value)nsDay(this.value,1)"></div>
+   <p class="e" role="alert">${ns.e||''}</p>${card?'<button type="button" class="btn-primary go" onclick="nsGo()">ตั้งนัดต่อ</button>':''}</div>`}
+function nsDraw(){const el=ns&&(ns.w==='form'?document.getElementById('tk_ns'):document.getElementById('nsCard'));if(el)el.innerHTML=nsHTML();nsBtn()}
+function nsBtn(){const b=document.getElementById('tk_save');if(b)b.textContent=ns&&ns.w==='form'&&ns.t.trim()?'บันทึก + ตั้งนัดต่อ':'บันทึก'}
+function nsDay(v,keep){ns.d=ns.d===v&&!keep?'':v;ns.e='';nsDraw()}
+// ครบพอจะตั้งนัดไหม: ว่างทั้งคู่ = ไม่มีนัดต่อ
+function nsCheck(need){
+  const t=ns.t.trim();ns.e=t&&!ns.d?'เลือกวันด้วย':!t&&(ns.d||need)?'ใส่เรื่องที่ต้องทำต่อด้วย':'';
+  if(!ns.e)return true;nsDraw();if(!t){const i=document.getElementById('ns_t');if(i)i.focus()}const b=document.querySelector('.ns');if(b)b.scrollIntoView({block:'nearest'});return false}
+function nsMake(t){return {id:uid(),kind:'task',cat:'',pkg:ns.t.trim(),ttype:t.ttype||'follow',followup:ns.d,time:'',place:'',owner:t.owner||'',project:t.project||'',linkId:t.linkId||'',note:'',status:0,prevId:t.id,by:getUserName()||'',upd:Date.now()}}
+function nsClose(){ns=null;render()}
+function nsOpen(id){ns={id,w:'card',t:'',d:'',e:''};renderBigCal();nsShow()}
+function nsShow(){const c=document.getElementById('nsCard');if(!c)return;c.closest('.nx-i').scrollIntoView({block:'nearest'});if(innerWidth>760)document.getElementById('ns_t').focus({preventScroll:true})}
+function nsGo(){const t=ns&&tasks.find(x=>x.id===ns.id);if(!t){ns=null;render();return}if(!nsCheck(1))return;tasks.push(nsMake(t));ns=null;save();render();renderFormTasks()}
+// ในฟอร์มนัด: ติ๊กเสร็จ = พับรายละเอียดเหลือบรรทัดสรุป แล้วเปิดกล่องขั้นต่อไป
+function tkDone(first){
+  const on=document.getElementById('tk_done').checked,box=document.getElementById('tk_ns'),t=taskEditId&&tasks.find(x=>x.id===taskEditId),n=t&&nsNext(t);
+  const c=document.getElementById('nsCard');if(c)c.innerHTML='';   // กล่องบนการ์ดข้างหลังปิดเมื่อเปิดฟอร์ม
+  tkFold(on&&!!taskEditId);
+  if(!on||n){ns=null;box.innerHTML=on?nsLink({id:t.id,status:10}):'';nsBtn();return}
+  ns={id:taskEditId,w:'form',t:'',d:'',e:''};nsDraw();
+  if(!first&&innerWidth>760)document.getElementById('ns_t').focus()}
+function tkFold(on){
+  document.querySelector('#taskModal .sheet').classList.toggle('fold',on);if(!on)return;
+  const r=readTask(),d=r.linkId&&data.find(x=>x.id===r.linkId);
+  document.getElementById('tk_sum').innerHTML=`<div><b>${taskIcon(r)} ${esc(r.pkg)}</b><span>${[r.followup?nsDow(r.followup).split(' ')[0]+' '+finD(r.followup):'',thTime(r.time),esc(r.project),d&&!r.pkg.includes(d.pkg)?esc(d.pkg):'',esc(r.place)].filter(Boolean).join(' ')}</span></div><button type="button" onclick="tkFold(false)">แก้</button>`}
+function tkPlace(show){document.getElementById('tk_placeBox').style.display=show?'':'none';document.getElementById('tk_placeBtn').style.display=show?'none':''}
+// อยากใส่เวลา/เปลี่ยนคน: บันทึกนัดเดิมก่อน แล้วเปิดฟอร์มนัดใหม่ที่เติมให้แล้ว
+function nsFull(){
+  const k=ns;ns=null;const id=saveTask();if(!id){ns=k;return}const t=tasks.find(x=>x.id===id);if(!t)return;
+  openTask(null,{title:k.t.trim(),date:k.d||addDaysYMD(todayStr(),1),type:t.ttype,owner:t.owner||'',project:t.project||'',linkId:t.linkId||'',prevId:id,exact:1})}
+// ติ๊กเสร็จจากกล่องหน้าแรก/รายการนัด/ใบงาน: แถบเล็กด้านล่างให้กดตั้งนัดต่อ หายเองใน 7 วินาที
+function nsBar(t){
+  const b=document.getElementById('nsBar');clearTimeout(nsBarT);if(!t||nsNext(t)){b.classList.remove('on');return}
+  b.innerHTML=`<span>เสร็จแล้ว ${esc(t.pkg)}</span><button type="button" onclick="nsBar();openTask('${t.id}')">+ ตั้งนัดต่อ</button>`;b.classList.add('on');nsBarT=setTimeout(()=>b.classList.remove('on'),7000)}
 /* ===== แจ้งเตือนก่อนนัด 30 นาที (6 พ.ย. 2026) =====
  * ทำงานเมื่อเปิดเว็บค้างไว้ (ย่อแท็บ/ย่อหน้าต่างได้) — ปิดเว็บแล้วจะไม่เด้ง
  * เตือนเฉพาะนัดที่มี "เวลา" + ยังไม่เสร็จ + ชื่อเราอยู่ในผู้เกี่ยวข้อง (ถ้ายังไม่ตั้งชื่อ = เตือนทุกนัด)
@@ -3190,10 +3257,10 @@ function apptDone(id){const d=data.find(x=>x.id===id);if(!d)return;apptDoneId=id
   document.getElementById('ad_note').value=(d.followupNote||'').trim();
   syncThaiDates(['ad_date']);
   document.getElementById('apptDoneModal').classList.add('open');}
-function apptDoneSave(){if(taskDoneId)return taskDoneFinish(true);const d=data.find(x=>x.id===apptDoneId);if(!d)return;apptLogDone(d);
+function apptDoneSave(){const d=data.find(x=>x.id===apptDoneId);if(!d)return;apptLogDone(d);
   d.followup=document.getElementById('ad_date').value;d.followupNote=document.getElementById('ad_note').value.trim();
   touch(d);save();document.getElementById('apptDoneModal').classList.remove('open');renderAppts();render();}
-function apptDoneNoNext(){if(taskDoneId)return taskDoneFinish(false);const d=data.find(x=>x.id===apptDoneId);if(!d)return;apptLogDone(d);
+function apptDoneNoNext(){const d=data.find(x=>x.id===apptDoneId);if(!d)return;apptLogDone(d);
   d.followup='';d.followupNote='';touch(d);save();document.getElementById('apptDoneModal').classList.remove('open');renderAppts();render();}
 function calByDay(){const by={};filtered().filter(d=>d.followup).concat(visibleTasks()).forEach(d=>{const k=toYMD(d.followup);if(!k)return;(by[k]=by[k]||[]).push(d)});return by}
 // ลากการ์ดงาน/รายการปฏิทิน ไปวางบนวันที่ เพื่อกำหนด "วันตามงาน" โดยไม่ต้องเปิดฟอร์มแก้ไข
@@ -3262,7 +3329,7 @@ function ymdDt(ds){const q=ds.split('-').map(Number);return new Date(q[0],q[1]-1
 function calWeeks(y,m){return Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7)}
 function selectCalDay(ds){selCalDay=ds;renderBigCal()}
 function setCalView(v){calView=v;renderBigCal()}
-function openBigCal(ds){if(ds){const s=ymdDt(ds);calMonth=new Date(s.getFullYear(),s.getMonth(),1);renderMiniCal()}const now=todayStr().slice(0,7)===dtYMD(calMonth).slice(0,7);selCalDay=ds||(now?todayStr():dtYMD(calMonth));
+function openBigCal(ds){if(ns&&ns.w==='card')ns=null;nsBar();if(ds){const s=ymdDt(ds);calMonth=new Date(s.getFullYear(),s.getMonth(),1);renderMiniCal()}const now=todayStr().slice(0,7)===dtYMD(calMonth).slice(0,7);selCalDay=ds||(now?todayStr():dtYMD(calMonth));
   document.getElementById('calModal').classList.add('open');renderBigCal()}
 function bigShift(n){
   if(calView==='week')selCalDay=addDaysYMD(selCalDay,7*n);
@@ -3291,8 +3358,9 @@ function nxChip(x,ds,names){
   return `<div class="nx-c k-${nxKind(x,ds)}" ${nxDrag(x)} onclick="event.stopPropagation();${nxOpen(x)}" title="${esc(isTask(x)?taskLabel(x):x.sup?x.t:x.pkg)}"><span class="tt">${nxTitle(x)}</span>${p?`<small>${esc(p)}</small>`:''}</div>`}
 function nxCard(x,late){
   const r=x.sup?x.d:x,done=nxDone(x),line=[r.project?'📁 '+esc(r.project):'',x.place?'📍 '+esc(x.place):'',r.owner?'👤 '+esc(r.owner):'',!isTask(x)?esc(STATUSES[r.status]||''):''].filter(Boolean).join(' ');
-  const act=done?'':isTask(x)?`<div class="nx-a"><button onclick="event.stopPropagation();taskSnooze('${x.id}',1)">เลื่อน 1 วัน</button><button onclick="event.stopPropagation();taskSnooze('${x.id}',7)">เลื่อน 7 วัน</button></div>`:x.sup&&waiting(r)?`<div class="nx-a">${arrivedBtn(r)}</div>`:'';
-  return `<div class="nx-i ${done?'done':''}" tabindex="0" role="button" ${nxDrag(x)} onclick="${nxOpen(x)}" onkeydown="if(event.key==='Enter'&&event.target===this){${nxOpen(x)}}">${nxBox(x)}<div><h4>${nxTitle(x)}</h4><p>${late?`<b class="nx-late">${fmtDate(late)}</b> `:''}${line}</p>${!isTask(x)&&!x.sup&&x.followupNote?`<p>🎯 ${esc(x.followupNote)}</p>`:''}${nxStatus(x)}${act}</div></div>`}
+  const nb=ns&&ns.w==='card'&&ns.id===x.id;
+  const act=done?(isTask(x)?nb?'<div id="nsCard">'+nsHTML()+'</div>':nsNext(x)?'':`<div class="nx-a"><button onclick="event.stopPropagation();nsOpen('${x.id}')">+ นัดต่อ</button></div>`:''):isTask(x)?`<div class="nx-a"><button onclick="event.stopPropagation();taskSnooze('${x.id}',1)">เลื่อน 1 วัน</button><button onclick="event.stopPropagation();taskSnooze('${x.id}',7)">เลื่อน 7 วัน</button></div>`:x.sup&&waiting(r)?`<div class="nx-a">${arrivedBtn(r)}</div>`:'';
+  return `<div class="nx-i ${done?'done':''}" tabindex="0" role="button" ${nb?'':nxDrag(x)} onclick="${nxOpen(x)}" onkeydown="if(event.key==='Enter'&&event.target===this){${nxOpen(x)}}">${nxBox(x)}<div><h4>${nxTitle(x)}</h4><p>${late?`<b class="nx-late">${fmtDate(late)}</b> `:''}${line}</p>${isTask(x)?nsLink(x):''}${!isTask(x)&&!x.sup&&x.followupNote?`<p>🎯 ${esc(x.followupNote)}</p>`:''}${nxStatus(x)}${act}</div></div>`}
 function nxDots(l,ds){const p=l.filter(x=>!nxDone(x));
   return `<em>${p.length?p.slice(0,3).map(x=>`<i style="background:${NX_COL[nxKind(x,ds)]}"></i>`).join(''):l.length?'<i style="background:#b6c0ce"></i>':''}</em>`}
 // ตารางเดือนย่อ: fn = ชื่อฟังก์ชันตอนกดวัน, week = วันแรกของสัปดาห์ (ถ้าดูแบบสัปดาห์)
@@ -3348,12 +3416,14 @@ function renderBigCal(){
     const cols=wide?`;grid-template-columns:minmax(0,.62fr) ${[1,2,3,4,5].map(i=>i===td?'minmax(0,1.5fr)':'minmax(0,1fr)').join(' ')} minmax(0,.62fr)`:'';
     h+=`<div class="nx-m" style="grid-template-rows:${rows}${cols}">${DOW_L.map((d,i)=>`<div class="cdow ${i%6?'':'wend'}">${i%6?d:DOW_S[i]}</div>`).join('')}${c}</div>`}
   el.innerHTML=h;
-  const days=ph&&wk?Array.from({length:7},(_,i)=>dtYMD(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i))):[selCalDay],rest=late.filter(([k])=>!days.includes(k));
+  const days=ph&&wk?Array.from({length:7},(_,i)=>dtYMD(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i))):[selCalDay],rest=late.filter(([k])=>!days.includes(k)),kp=ns&&ns.w==='card'?keys.filter(k=>k<T&&!days.includes(k)).flatMap(k=>by[k].filter(x=>x.id===ns.id&&nxDone(x)).map(x=>[k,x])):[];   // kp = นัดค้างที่เพิ่งติ๊กเสร็จและกำลังตั้งขั้นต่อไป
+  const fe=document.activeElement,fc=fe&&fe.id==='ns_t'&&sd.contains(fe)?[fe.selectionStart,fe.selectionEnd]:null;
   const nm=ds=>{const dt=ymdDt(ds);return DOW_L[dt.getDay()]+' '+dt.getDate()+' '+MONTHS_TH[dt.getMonth()]};
   sd.innerHTML=`<div class="nx-sh"><b>${days.length<2?nm(selCalDay):days.includes(T)?'งานสัปดาห์นี้':'งานในสัปดาห์'}</b><button class="btn-primary" onclick="openTask(null,{date:'${selCalDay}'})">+ เพิ่มนัด</button></div>`+
     (days.length>1?days.filter(d=>by[d]).map(d=>`<div class="nx-g">${d===T?'วันนี้ ':''}${nm(d)}</div>`+by[d].map(x=>nxCard(x)).join('')).join(''):(by[selCalDay]||[]).map(x=>nxCard(x)).join(''))+
     (days.some(d=>by[d])?'':'<div class="cs-empty">ยังไม่มีนัด กด + เพิ่มนัด ได้เลย</div>')+
-    (rest.length?`<div class="nx-g r">ค้างจากวันก่อน (${rest.length})</div>`+rest.map(([k,x])=>nxCard(x,k)).join(''):'')}
+    (rest.length||kp.length?`<div class="nx-g r">ค้างจากวันก่อน (${rest.length})</div>`+kp.concat(rest).map(([k,x])=>nxCard(x,k)).join(''):'')
+  if(fc){const i=document.getElementById('ns_t');if(i){i.focus({preventScroll:true});i.setSelectionRange(fc[0],fc[1])}}}
 // ===== กดจากสรุปยอด → รายการงานที่ราคายังขาด พร้อมช่องใส่ราคา (25 ธ.ค. 2026) =====
 // wait = มี BOQ ยังไม่มีราคา, part = มีงบทั้งวัสดุและค่าแรงแต่ใส่ราคาอย่างเดียว (ยกเว้นกดบอกว่าเป็นราคารวม), noBoq = มีราคาแต่ไม่มี BOQ
 // งานเพิ่ม/ตกหล่นที่ไม่มีใน BOQ = ใส่ BOQ เป็น 0 ชัดเจน และมีราคาจริง → ราคาจริงทั้งก้อนถูกหักจากยอดประหยัด (เว้นว่าง = ยังไม่ได้ใส่ ไม่นับ)
